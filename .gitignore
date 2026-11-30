@@ -1,0 +1,10 @@
+node_modules/
+temporal/
+
+# Lo que genera la herramienta al usarla
+.servidor.log
+eleccion.json
+historial.jsonl
+foto*.png
+# Capturas de sitios de terceros: se miran en local, no se publican
+referencias/

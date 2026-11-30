@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" width="400" height="180">
+  <!-- Dibujo para el ejemplo: un cajón de verduras sobre la mesada -->
+  <rect width="400" height="180" fill="#f3dcc7"/>
+  <rect y="128" width="400" height="52" fill="#c98b5b"/>
+  <rect y="128" width="400" height="6" fill="#b37445"/>
+  <circle cx="122" cy="102" r="30" fill="#d9472b"/>
+  <circle cx="166" cy="96" r="34" fill="#e2582f"/>
+  <path d="M160 62c4-10 12-14 20-14-2 8-8 14-20 14z" fill="#3f7d3a"/>
+  <circle cx="214" cy="104" r="28" fill="#c93a24"/>
+  <ellipse cx="262" cy="108" rx="34" ry="24" fill="#e6b54a"/>
+  <ellipse cx="300" cy="112" rx="26" ry="20" fill="#d9a23c"/>
+  <path d="M316 60c-30 18-52 44-56 68h18c6-22 22-46 44-62z" fill="#5c9a46"/>
+  <path d="M330 72c-24 14-38 34-40 56h14c4-18 14-36 32-50z" fill="#4a8a3a"/>
+  <rect x="84" y="118" width="250" height="30" rx="4" fill="#a8683b"/>
+  <rect x="84" y="118" width="250" height="6" rx="3" fill="#bd7c4b"/>
+</svg>

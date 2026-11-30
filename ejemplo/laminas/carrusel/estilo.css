@@ -1,0 +1,36 @@
+/* Lo común a todas las opciones: la tarjeta de cada nota. Variables y clases de texto: tokens.css del ejemplo (llega por sistema.css). */
+body { padding: 24px; }
+.nota { background: var(--hoja); border-radius: var(--radio-14); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.nota .cuerpo { padding: var(--aire-16) var(--aire-20) var(--aire-20); display: grid; gap: var(--aire-8); align-content: start; }
+.foto { display: block; width: 100%; object-fit: cover; background: var(--linea); }
+.titular { margin: 0; color: var(--tinta); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.tapa .titular { -webkit-line-clamp: 5; }
+.porque { margin: 0; color: var(--tinta-2); }
+/* Un renglón siempre: si no entra, se acorta el nombre del diario (nunca queda la línea colgando al final) */
+.meta { display: flex; align-items: center; gap: var(--aire-8); color: var(--tinta-3); white-space: nowrap; min-width: 0; }
+.meta > * { flex: none; }
+.meta .diario { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.meta .sep { width: 1px; height: 12px; background: var(--linea); }
+.meta .diario { color: var(--acento-texto); }
+.chapa { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--aire-8); border-radius: var(--radio-6); background: var(--papel); color: var(--tinta-2); }
+.chapa.sr { background: var(--acento-claro); color: var(--acento-oscuro); }
+.guardada { margin-left: auto; color: var(--acento-texto); display: inline-flex; }
+.guardada svg { width: 16px; height: 16px; }
+/* Sin foto: el diario manda arriba, en lugar de un hueco gris */
+.suelta .cuerpo { padding-top: var(--aire-20); }
+.suelta .fuente-grande { color: var(--acento-texto); }
+/* Cifra sacada de una nota: el número es la foto */
+.cifra { padding: var(--aire-20); display: grid; gap: var(--aire-8); align-content: space-between; }
+.cifra .num { color: inherit; white-space: nowrap; }
+.cifra.oscura { background: var(--barra); color: var(--sobre-oscuro); }
+.cifra.oscura .porque, .cifra.oscura .meta { color: var(--barra-apagado); }
+.cifra.oscura .meta .diario { color: var(--acento-sobre-oscuro); }
+.cifra.oscura .meta .sep { background: #ffffff33; }
+.cifra.clara { background: var(--acento-claro); }
+.cifra.clara .num { color: var(--acento-oscuro); }
+.cifra.clara .meta { color: var(--tinta-2); }
+.seccion { display: flex; align-items: baseline; gap: var(--aire-12); margin: 0 0 var(--aire-12); }
+.seccion { align-items: center; }
+.seccion .flecha { width: 16px; height: 16px; color: var(--tinta-2); flex: none; }
+/* La cantidad de una sección va en Pastilla (regla de secciones plegables), no suelta en gris */
+.cuenta { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--aire-8); border-radius: var(--radio-6); background: var(--hoja); color: var(--tinta-2); justify-self: start; }

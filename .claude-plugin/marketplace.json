@@ -1,0 +1,12 @@
+{
+  "name": "vibracodeador",
+  "owner": { "name": "vibracodeador", "url": "https://github.com/vibracodeador" },
+  "plugins": [
+    {
+      "name": "design-selector",
+      "source": "./",
+      "description": "Opciones de diseño como láminas en HTML: el usuario elige en su navegador y solo la elegida pasa a Figma o al código.",
+      "category": "design"
+    }
+  ]
+}

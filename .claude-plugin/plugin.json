@@ -1,0 +1,10 @@
+{
+  "name": "design-selector",
+  "version": "0.1.0",
+  "description": "Opciones de diseño como láminas en HTML: el usuario elige en su navegador y solo la elegida pasa a Figma o al código. Investiga antes de dibujar.",
+  "author": { "name": "vibracodeador", "url": "https://github.com/vibracodeador" },
+  "homepage": "https://github.com/vibracodeador/design-selector",
+  "repository": "https://github.com/vibracodeador/design-selector",
+  "license": "MIT",
+  "keywords": ["diseño", "design", "ui", "opciones", "figma", "playwright", "skill"]
+}
