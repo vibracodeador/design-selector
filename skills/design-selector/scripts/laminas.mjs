@@ -185,10 +185,11 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 .cnota::placeholder,.campo input::placeholder{color:var(--t3)}
 @media (hover:hover){.cambio:not(:has(input:checked)):hover{background:var(--l2)}}
 /* Barra de abajo, siempre a la vista: pasar de una a otra, escribir cambios y comparar */
-.barra{position:fixed;left:calc((100% - var(--panel)) / 2);bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;width:min(620px,calc(100% - var(--panel) - 32px));background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%)}
+.barra{position:fixed;left:calc((100% - var(--panel)) / 2);bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;width:min(760px,calc(100% - var(--panel) - 32px));background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%)}
 .cual{white-space:nowrap;padding:0 6px;color:var(--t2);font-variant-numeric:tabular-nums}.cual b{color:var(--t)}
 .campo{flex:1;min-width:0;display:flex}
 .campo input{width:100%;height:36px;padding:0 12px;border:1px solid var(--lc);border-radius:9px;background:var(--s)}
+.barra .btn{height:36px;padding:0 14px;margin-left:6px}
 .sep{width:1px;height:22px;background:var(--l);flex:none;margin:0 4px}
 .ib{all:unset;flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--t2);cursor:pointer;transition:background-color .15s,transform .12s ease-out}
 .ib svg{width:20px;height:20px}
@@ -259,7 +260,8 @@ body.pc .barra,body.pc .panel,body.pc .bpc,body.foto .barra,body.foto .panel,bod
   .barra{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:none}
   .ib{width:44px;height:44px}
   .barra .sep{display:none}
-  .campo{min-width:120px}
+  .cual{display:none}
+  .campo{min-width:96px}
   .teclas{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
@@ -291,6 +293,7 @@ function docLamina(l) {
   <button class="ib" data-accion="siguiente" aria-label="Siguiente" title="Siguiente (→)">${ICONOS.der}</button>
   <span class="sep"></span>
   <label class="campo"><span class="vh" id="campo-et">Cambios para esta opción</span><input id="nota" type="text" maxlength="2000" autocomplete="off" aria-labelledby="campo-et"></label>
+  <span id="elegir-barra"></span>
   <span class="sep"></span>
   <button class="ib" data-accion="comparar" aria-pressed="false" aria-label="Ver todas juntas (G)" title="Ver todas juntas (G)">${ICONOS.grilla}</button>
 </nav>
@@ -443,7 +446,8 @@ function pintarPanel() {
 function pintarPie() {
   const o = D.opciones[actual], ks = marcadas(), ya = elegida(o) === "entera";
   const de = [...new Set(ks.map(k => k.split(":")[0]))];
-  conFoco(() => { $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + (ks.length === 1 ? " cambio" : " cambios") + " de " + de.join(", ").replace(/, ([^,]*)$/, " y $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">Desmarcar todo</button></div>' : "") +
+  const btn = ks.length ? '<button class="btn lleno" data-elegir="marcado">Elegir lo marcado</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? "Elegida" : "Elegir " + escH(o.id)) + "</button>";
+  conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + (ks.length === 1 ? " cambio" : " cambios") + " de " + de.join(", ").replace(/, ([^,]*)$/, " y $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">Desmarcar todo</button></div>' : "") +
     '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">Elegir lo marcado</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? "Elegida" : "Elegir " + escH(o.id)) + "</button>") +
     '<button class="btn borde" data-elegir="">Ninguna me sirve</button></div>'; });
 }
