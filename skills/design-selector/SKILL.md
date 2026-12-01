@@ -120,8 +120,10 @@ node S parar                                             # apaga el servidor (de
 ```
 
 - `ancho`: el ancho real de la muestra en píxeles (una opción puede tener el suyo, por ejemplo un celular a 390).
-  De a una, una opción de hasta 600 de ancho (celular, video vertical) se ve entera; las más anchas llenan el ancho
-  y se bajan. `"ajuste": "alto"` (en la lámina o en una opción) fuerza verla entera en cualquier ancho.
+  De a una, la vista ajustada (por defecto) la muestra entera y centrada si achicarla hasta un 40 % alcanza; si no,
+  llena el ancho y se baja. Una opción de hasta 600 de ancho (celular, video vertical) se ve siempre entera. El botón
+  de vistas de la barra (o V) pasa a ancho completo o entera.
+  `"ajuste": "alto"` (en la lámina o en una opción) fuerza verla entera en cualquier ancho.
 - La página muestra una opción por vez, entera y estirada al ancho que queda. A la derecha, siempre a la vista, un
   panel con la pregunta, el rótulo y las pastillas (Recomendada, Estándar, La tuya, Con referencias o Sin
   referencias), «Qué trae» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la
@@ -129,7 +131,7 @@ node S parar                                             # apaga el servidor (de
   sirve». Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa opción y el mismo botón de elegir, por si
   el panel queda lejos. Comparar pone todas en una pantalla, cada una con sus cambios al lado para marcarlos ahí, y el panel lista
   lo marcado. El botón de arriba a la izquierda pone pantalla completa (esconde todo); Escape lo vuelve.
-  Teclas: flechas o 1 a 9 cambian de opción, G compara, F pantalla completa.
+  Teclas: flechas o 1 a 9 cambian de opción, V cambia la vista, G compara, F pantalla completa.
 - `columnas`: cuántas opciones por fila en la captura de comparar (`foto` sin `--opcion`).
 - `"confirmacion": true`: una lámina con una sola opción para confirmar lo que el usuario ya eligió. No se controla.
 - La elección queda en `eleccion.json`: `{ opcion, rotulo, cambios: [{ opcion, cambio, nota }], notas: { C1: "…" }, nota, hora }`.

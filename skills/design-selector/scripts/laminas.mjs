@@ -271,6 +271,7 @@ const ICONOS = {
   izq: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg>',
   der: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
   grilla: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
+  vista: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7.5 8l-2 2 2 2M12.5 8l2 2-2 2"/></svg>',
   completa: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>',
 };
 
@@ -295,6 +296,7 @@ function docLamina(l) {
   <label class="campo"><span class="vh" id="campo-et">Cambios para esta opción</span><input id="nota" type="text" maxlength="2000" autocomplete="off" aria-labelledby="campo-et"></label>
   <span id="elegir-barra"></span>
   <span class="sep"></span>
+  <button class="ib" data-accion="vista" id="vista" aria-label="Vista: ajustada a la pantalla (V)" title="Vista: ajustada a la pantalla (V)">${ICONOS.vista}</button>
   <button class="ib" data-accion="comparar" aria-pressed="false" aria-label="Ver todas juntas (G)" title="Ver todas juntas (G)">${ICONOS.grilla}</button>
 </nav>
 <aside class="panel" id="panel" aria-label="Para decidir">
@@ -321,6 +323,8 @@ for (const k of Object.keys(marcas)) if (!validas.has(k)) delete marcas[k];
 for (const k of Object.keys(notas)) if (!D.opciones.some(o => o.id === k)) delete notas[k];
 const cambioDe = k => { const [id, h] = k.split(":"), o = D.opciones.find(x => x.id === id), i = o ? o.cambios.findIndex(c => huella(c) === h) : -1; return { o, i, c: i >= 0 ? o.cambios[i] : "" }; };
 const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); };
+const VISTAS = { auto: "ajustada a la pantalla", ancho: "ancho completo", entera: "entera" };
+let vista = VISTAS[mem.get("vista")] ? mem.get("vista") : "auto";
 if (FOTO) document.body.classList.add("foto");
 const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id);
 const activo = "/l/" + encodeURIComponent(D.nombre) + "/a/";
@@ -373,11 +377,15 @@ function acomodar() {
   const vw = document.documentElement.clientWidth - (FOTO || completa || innerWidth < 900 ? 0 : 420), vh = innerHeight;
   const m = 16, arriba = FOTO || completa ? 16 : 60, abajo = FOTO || completa ? 16 : 96, gap = 24;
   if (!comparar) {
-    // Una página web llena el ancho y se baja; una opción angosta (celular, video vertical) o con "ajuste": "alto" se ve entera
-    const { o } = cartas[actual], kAncho = (vw - 2 * m) / o.ancho, kAlto = (vh - arriba - abajo) / (o.alto || 900);
-    const k = o.ancho <= 600 || (o.ajuste || D.ajuste) === "alto" ? Math.min(kAncho, kAlto) : kAncho, alto = (o.alto || 900) * k;
-    cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + arriba + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + arriba + "px)"; });
-    escena.style.height = alto + arriba + abajo + "px";
+    // Vista ajustada (la de siempre): entera y centrada si achicarla hasta un 40 % alcanza; si no, llena el ancho y se baja.
+    // Una opción angosta (celular, video vertical) o con "ajuste": "alto" se ve siempre entera.
+    // Con V se elige ancho completo o entera para todas.
+    const { o } = cartas[actual], H = vh - arriba - abajo, kAncho = (vw - 2 * m) / o.ancho, kAlto = H / (o.alto || 900);
+    const entera = vista === "entera" || (vista === "auto" && (o.ancho <= 600 || (o.ajuste || D.ajuste) === "alto" || kAlto >= 0.6 * kAncho));
+    const k = vista === "ancho" || !entera ? kAncho : Math.min(kAncho, kAlto), alto = (o.alto || 900) * k;
+    const y0 = arriba + Math.max(0, (H - alto) / 2);
+    cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + y0 + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + y0 + "px)"; });
+    escena.style.height = Math.max(alto + arriba + abajo, y0 + alto + abajo) + "px";
     return;
   }
   // Todas en una pantalla. Cada carta lleva sus cambios al lado (columna de L px) o, si no entra, debajo.
@@ -420,7 +428,7 @@ function acomodar() {
 function pintarPanel() {
   const o = D.opciones[actual], cuerpo = $("cuerpo");
   const lista = '<section><h3>Opciones</h3><div>' + D.opciones.map((x, i) => '<button class="op" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (x.recomendada ? '<span class="pastilla recomendada">Recomendada</span>' : "<span></span>") + "</button>").join("") + "</div></section>";
-  const teclas = '<p class="teclas meta">Flechas o 1 a 9 cambian de opción, G las muestra juntas y F pone pantalla completa (Escape la saca).</p>';
+  const teclas = '<p class="teclas meta">Flechas o 1 a 9 cambian de opción, V cambia la vista, G las muestra juntas y F pone pantalla completa (Escape la saca).</p>';
   const preg = D.pregunta ? '<p class="preg">' + escH(D.pregunta) + "</p>" : "";
   if (comparar) {
     const ks = marcadas();
@@ -461,6 +469,12 @@ function pintar() {
   nota.value = notas[o.id] || ""; nota.placeholder = "Cambios para " + o.id + " (opcional)"; $("campo-et").textContent = "Cambios para " + o.id;
   conFoco(pintarPanel); acomodar();
 }
+function cambiarVista() {
+  const ks = Object.keys(VISTAS); vista = ks[(ks.indexOf(vista) + 1) % ks.length]; mem.set("vista", vista);
+  const t = "Vista: " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t);
+  if (comparar) verComparar(false); else acomodar();
+  avisar("Vista: " + VISTAS[vista]);
+}
 function ir(i) { actual = (i + N) % N; mem.set("actual", actual); sinAnimar(); pintar(); }
 function verComparar(si) { comparar = si; mem.set("modo", si ? "comparar" : "una"); if (si) scrollTo({ top: 0 }); pintar(); }
 // Pantalla completa: esconde todo; Escape (o salir de la pantalla completa del navegador) lo vuelve
@@ -500,6 +514,7 @@ document.addEventListener("click", ev => {
   if (a === "anterior") ir(actual - 1);
   else if (a === "siguiente") ir(actual + 1);
   else if (a === "comparar") verComparar(!comparar);
+  else if (a === "vista") cambiarVista();
   else if (a === "completa") completa(true);
   else if (a === "desmarcar") { for (const k of marcadas()) delete marcas[k]; guardar(); pintarEtq(); pintar(); }
 });
@@ -523,6 +538,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowLeft") ir(actual - 1);
   else if (/^[1-9]$/.test(e.key) && +e.key <= N) ir(+e.key - 1);
   else if (k === "g") verComparar(!comparar);
+  else if (k === "v") cambiarVista();
   else if (k === "f") completa(!document.body.classList.contains("pc"));
   else return;
   e.preventDefault();
@@ -534,7 +550,7 @@ cambiosSrv.onmessage = () => location.reload();
 // Primera vez sin animar (que no se vea todo volando al cargar)
 document.body.style.setProperty("--sale", "steps(1,start)");
 document.querySelectorAll(".carta").forEach(c => c.style.transition = "none");
-pintarEtq(); pintar();
+pintarEtq(); pintar(); { const t = "Vista: " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t); }
 requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.removeProperty("--sale"); document.querySelectorAll(".carta").forEach(c => c.style.transition = ""); }));
 </script></body></html>`;
 }
