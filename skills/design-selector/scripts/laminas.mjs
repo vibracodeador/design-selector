@@ -158,7 +158,7 @@ button,textarea{font:inherit;color:inherit}
 body.comparar .carta{cursor:pointer}
 body.comparar .carta iframe{pointer-events:none}
 body.comparar .carta.actual{box-shadow:0 0 0 3px var(--a)}
-.etq{position:absolute;left:0;top:0;opacity:0;pointer-events:none;transition:opacity .2s ease-out;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--t2)}.etq b{margin-right:6px}
+.etq{position:absolute;left:0;top:0;opacity:0;pointer-events:none;transition:opacity .2s ease-out;color:var(--t2);text-wrap:pretty}.etq b{margin-right:6px}.etq .pastilla{margin-left:6px;vertical-align:1px}
 .etq b{color:var(--at)}
 body.comparar .etq{opacity:1;transition-delay:.18s}
 /* Barra de abajo: solo pasar de una a otra y la descripción corta */
@@ -184,6 +184,13 @@ body.con-panel .lengueta{left:calc((100vw - var(--panel)) / 2)}
 body.plegada .lengueta{transform:translate(-50%,0);transition-delay:.12s}
 .lengueta svg{width:18px;height:18px}
 .lengueta:focus-visible{outline:2px solid var(--a)}
+/* Lengüeta de la derecha: avisa que hay un panel que se abre */
+.lengueta-der{all:unset;position:fixed;right:0;top:50%;z-index:19;display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:12px 0 0 12px;background:var(--s);box-shadow:var(--sombra);color:var(--t2);cursor:pointer;transform:translateY(-50%);transition:transform .3s var(--sale)}
+.lengueta-der span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;font-weight:600;letter-spacing:.02em}
+.lengueta-der svg{width:16px;height:16px}
+.lengueta-der:focus-visible{outline:2px solid var(--a)}
+body.con-panel .lengueta-der{transform:translate(110%,-50%)}
+body.oculto .lengueta-der,body.foto .lengueta-der{display:none}
 /* Panel del costado: todo lo que sirve para decidir */
 :root{--panel:min(420px,100vw)}
 .panel{position:fixed;top:0;right:0;bottom:0;z-index:30;width:var(--panel);background:var(--s);box-shadow:var(--sombra);display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .34s var(--sale);visibility:hidden}
@@ -267,6 +274,7 @@ function docLamina(l) {
   <button class="ib" data-accion="plegar" aria-label="Plegar la barra (B)" title="Plegar la barra (B)">${ICONOS.abajo}</button>
 </nav>
 <button class="lengueta" data-accion="desplegar" aria-label="Mostrar la barra (B)" title="Mostrar la barra (B)">${ICONOS.arriba}</button>
+<button class="lengueta-der" data-accion="panel" aria-label="Ver todo para decidir (I)" title="Ver todo para decidir (I)">${ICONOS.izq}<span>Elegir</span></button>
 <aside class="panel" id="panel" aria-label="Para decidir">
   <div class="cab"><h1>${esc(l.titulo)}</h1><button class="ib" data-accion="panel" aria-label="Cerrar (Esc)" title="Cerrar (Esc)">${ICONOS.cerrar}</button></div>
   <div class="cuerpo">
@@ -307,41 +315,51 @@ const cartas = D.opciones.map((o, i) => {
   const c = document.createElement("div"); c.className = "carta fuera"; c.dataset.i = i; c.style.width = o.ancho + "px";
   const f = document.createElement("iframe"); f.src = url(o.id); f.title = "Opción " + o.id; f.tabIndex = -1; f.style.width = o.ancho + "px"; f.style.height = "900px"; c.style.height = "900px";
   c.appendChild(f);
-  const e = document.createElement("div"); e.className = "etq meta"; e.innerHTML = "<b>" + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span>";
+  const e = document.createElement("div"); e.className = "etq"; const t0 = tipo(o); e.innerHTML = "<b>" + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span>" + (t0 ? '<span class="pastilla ' + t0[0] + '">' + t0[1] + "</span>" : "");
   escena.append(c, e);
   const medir = () => { const d = f.contentDocument; if (!d || !d.body) return; const h = Math.ceil(d.body.getBoundingClientRect().height); if (h && h !== o.alto) { o.alto = h; f.style.height = h + "px"; c.style.height = h + "px"; acomodar(); } };
   f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); });
   return { c, e, o };
 });
 function acomodar() {
-  const vw = document.documentElement.clientWidth - (document.body.classList.contains("con-panel") && innerWidth >= 900 ? Math.min(420, innerWidth) : 0), vh = innerHeight, m = 16, abajo = FOTO ? 16 : 96, etq = 44, gap = 20;
+  const vw = document.documentElement.clientWidth - (document.body.classList.contains("con-panel") && innerWidth >= 900 ? Math.min(420, innerWidth) : 0), vh = innerHeight, m = 16, abajo = FOTO ? 16 : 96, gap = 20;
   if (!comparar) {
     const { o } = cartas[actual], k = (vw - 2 * m) / o.ancho, alto = (o.alto || 900) * k;
     cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + m + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + m + "px)"; });
     escena.style.height = alto + m + abajo + "px";
     return;
   }
-  // Todas en una sola pantalla: se prueba cada cantidad de columnas y gana la que las deja más grandes
-  const W = vw - 2 * m, H = FOTO ? Infinity : vh - m - abajo;
-  let mejor = null;
-  for (let cols = 1; cols <= N; cols++) {
-    const filas = Math.ceil(N / cols), cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (filas - 1)) / filas - etq;
-    const k = Math.min(...cartas.map(({ o }) => Math.min(cw / o.ancho, ch / (o.alto || 900))), 1);
-    if (!mejor || k > mejor.k + 1e-4) mejor = { cols, filas, cw, k };
-    if (FOTO) { mejor = { cols: D.columnas || Math.min(N, 2), cw: 0, k: 0 }; break; }
+  // Todas en una sola pantalla, centradas: se prueba cada cantidad de columnas y gana la que las deja más grandes.
+  // Debajo de cada una, su descripción entera; en cada fila las descripciones arrancan a la misma altura.
+  const W = vw - 2 * m, H = FOTO ? Infinity : vh - m - abajo, anchoMax = Math.max(...cartas.map(({ o }) => o.ancho));
+  const altoDe = o => o.alto || 900;
+  const medirEtq = w => { cartas.forEach(({ e }) => { e.style.width = w + "px"; }); return Math.max(...cartas.map(({ e }) => e.offsetHeight)) + 12; };
+  let etq = 56, mejor = null;
+  for (let pasada = 0; pasada < 2; pasada++) {
+    mejor = null;
+    for (let cols = 1; cols <= N; cols++) {
+      const filas = Math.ceil(N / cols), cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (filas - 1)) / filas - etq;
+      const k = Math.min(...cartas.map(({ o }) => Math.min(cw / o.ancho, ch / altoDe(o))), 1);
+      if (!mejor || k > mejor.k + 1e-4) mejor = { cols, k };
+    }
+    if (FOTO) mejor = { cols: D.columnas || Math.min(N, 2), k: Math.min(1, ((W - gap * ((D.columnas || Math.min(N, 2)) - 1)) / (D.columnas || Math.min(N, 2))) / anchoMax) };
+    etq = medirEtq(anchoMax * mejor.k);
   }
-  if (FOTO) { mejor.cw = (W - gap * (mejor.cols - 1)) / mejor.cols; mejor.k = Math.min(1, ...cartas.map(({ o }) => mejor.cw / o.ancho)); }
-  const { cols, cw, k } = mejor;
-  let y = m, fila = [];
-  const altoFila = f => Math.max(...f.map(({ o }) => (o.alto || 900) * k)) + etq + gap;
-  cartas.forEach((t, i) => {
-    const col = i % cols, x = m + col * (cw + gap) + (cw - t.o.ancho * k) / 2;
-    if (col === 0 && fila.length) { y += altoFila(fila); fila = []; }
-    fila.push(t);
-    t.c.style.transform = "translate(" + x + "px," + y + "px) scale(" + k + ")"; t.c.classList.remove("fuera"); t.c.classList.toggle("actual", i === actual);
-    t.e.style.transform = "translate(" + x + "px," + (y + (t.o.alto || 900) * k + 6) + "px)"; t.e.style.maxWidth = cw + "px";
+  const { cols, k } = mejor, celda = anchoMax * k, filas = [];
+  for (let i = 0; i < N; i += cols) filas.push(cartas.slice(i, i + cols));
+  const altosFila = filas.map(f => Math.max(...f.map(({ o }) => altoDe(o) * k)));
+  const total = altosFila.reduce((a, h) => a + h + etq, 0) + gap * (filas.length - 1);
+  const x0 = m + (W - (cols * celda + gap * (cols - 1))) / 2;
+  let y = m + (FOTO ? 0 : Math.max(0, (H - total) / 2));
+  filas.forEach((f, r) => {
+    f.forEach((t, col) => {
+      const i = r * cols + col, x = x0 + col * (celda + gap) + (celda - t.o.ancho * k) / 2;
+      t.c.style.transform = "translate(" + x + "px," + y + "px) scale(" + k + ")"; t.c.classList.remove("fuera"); t.c.classList.toggle("actual", i === actual);
+      t.e.style.transform = "translate(" + (x0 + col * (celda + gap)) + "px," + (y + altosFila[r] + 8) + "px)";
+    });
+    y += altosFila[r] + etq + gap;
   });
-  escena.style.height = y + altoFila(fila) + abajo + "px";
+  escena.style.height = (FOTO ? y : Math.max(y, vh - abajo)) + abajo + "px";
 }
 function pintar(cambio) {
   const o = D.opciones[actual], e = D.eleccion, ya = !!e && e.opcion === o.id;
@@ -358,7 +376,7 @@ function pintar(cambio) {
     (o.fuente ? '<p class="fuente">' + conLinks(o.fuente) + "</p>" : "") +
     (refs.length ? '<div class="refs">' + refs.map(r => '<div class="ref"><a href="' + activo + "referencias/" + encodeURIComponent(r.capturas[0]) + '" target="_blank" rel="noopener"><img src="' + activo + "referencias/" + encodeURIComponent(r.capturas[0]) + '" alt="Captura de ' + escH(r.nombre) + '" loading="lazy"></a><span class="sitio meta">' + escH(r.nombre) + ' <a href="' + escH(r.url) + '" target="_blank" rel="noopener">' + escH(corto(r.url)) + "</a></span></div>").join("") + "</div>" : "");
   if (cambio) { det.classList.add("cambiando"); setTimeout(() => { det.innerHTML = html; det.classList.remove("cambiando"); }, 160); } else det.innerHTML = html;
-  const b = $("elegir"); b.dataset.elegir = o.id; b.textContent = ya ? "Elegida " + o.id : "Elijo " + o.id; b.classList.toggle("ya", ya);
+  const b = $("elegir"); b.dataset.elegir = o.id; b.textContent = ya ? "Opción elegida" : "Elegir opción"; b.classList.toggle("ya", ya);
   acomodar();
 }
 function ir(i) { actual = (i + N) % N; mem.set("actual", actual); pintar(true); }
