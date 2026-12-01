@@ -247,6 +247,8 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 .btn.borde{box-shadow:inset 0 0 0 1px var(--l);color:var(--t)}
 .btn.texto-btn{height:32px;padding:0 6px;color:var(--t2);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .btn:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.fin{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;text-align:center}
+.fin h1{font-size:22px;font-weight:650;margin:0}.fin p{color:var(--t2)}
 .aviso{position:fixed;left:calc((100% - var(--panel)) / 2);top:16px;z-index:40;transform:translate(-50%,-8px);background:var(--t);color:var(--f);padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--sale)}
 .aviso.ver{opacity:1;transform:translate(-50%,0)}
 body.pc,body.foto{--panel:0px}
@@ -494,6 +496,17 @@ function marcar(k, si) {
   if (comparar) conFoco(pintarPanel); else { pintarPie(); const dd = $("estado"); if (dd) dd.textContent = estadoDe(D.opciones[actual]); }
   acomodar();
 }
+// Elegido: la página se cierra para que una versión nueva de la lámina no se confunda con esta. Si el navegador no
+// deja cerrar la pestaña, queda «Listo» en su lugar. Lo marcado y escrito ya está en la elección: se olvida acá.
+function terminar(que) {
+  cambiosSrv.close();
+  for (const k of Object.keys(marcas)) delete marcas[k];
+  for (const k of Object.keys(notas)) delete notas[k];
+  guardar();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  window.close();
+  setTimeout(() => { document.body.className = ""; document.body.innerHTML = '<main class="fin"><h1>Listo: ' + escH(que.charAt(0).toLowerCase() + que.slice(1)) + '</h1><p>Claude ya lo ve. Podés cerrar esta pestaña.</p></main>'; document.title = "Listo · " + D.titulo; }, 200);
+}
 async function elegir(cual) {
   const ks = cual === "marcado" ? marcadas() : [];
   const cambios = ks.map(k => { const { o, i } = cambioDe(k); return o && i >= 0 ? { opcion: o.id, i, nota: marcas[k] || "" } : null; }).filter(Boolean);
@@ -501,7 +514,7 @@ async function elegir(cual) {
   const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
   try {
     const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, cambios, notas: conNota, nota: opcion ? (notas[opcion] || "").trim() : "" }) });
-    if (r.ok) { D.eleccion = await r.json(); pintarEtq(); pintar(); avisar(opcion ? "Elegiste " + opcion + ". Claude ya lo ve." : cambios.length ? "Elegiste " + cambios.length + (cambios.length === 1 ? " cambio" : " cambios") + ". Claude ya lo ve." : "Marcaste que ninguna sirve. Claude ya lo ve."); }
+    if (r.ok) { D.eleccion = await r.json(); terminar(opcion ? "Elegiste " + opcion : cambios.length ? "Elegiste " + cambios.length + (cambios.length === 1 ? " cambio" : " cambios") : "Marcaste que ninguna sirve"); }
     else avisar("No se pudo guardar: " + (await r.text()));
   } catch { avisar("No se pudo guardar: el servidor no responde."); }
 }

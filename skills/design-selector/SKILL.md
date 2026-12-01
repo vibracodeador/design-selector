@@ -137,7 +137,8 @@ node S parar                                             # apaga el servidor (de
 - La elección queda en `eleccion.json`: `{ opcion, rotulo, cambios: [{ opcion, cambio, nota }], notas: { C1: "…" }, nota, hora }`.
   Opción entera: `opcion` es su id y `cambios` va vacío. Cambios sueltos: `opcion: null` y `cambios` con cada uno.
   Ninguna: `opcion: null` y `cambios` vacío. `notas` es lo que escribió en la barra para cada opción. `leer` lo
-  imprime armado.
+  imprime armado. Al elegir, la página se cierra (o queda «Listo» si el navegador no deja cerrarla) y olvida lo
+  marcado y escrito: una versión nueva de la lámina se abre de cero.
 
 El repo trae un ejemplo completo en `ejemplo/` (seis formas de moverse en un carrusel de notas). Para verlo:
 `cd ejemplo` y `node ../skills/design-selector/scripts/laminas.mjs abrir carrusel`.
