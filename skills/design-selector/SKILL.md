@@ -104,9 +104,9 @@ node S parar                                             # apaga el servidor (de
 
 - `ancho`: el ancho real de la muestra en píxeles (una opción puede tener el suyo, por ejemplo un celular a 390).
   La página muestra una opción por vez, entera y a ese ancho (más chica solo si no entra en la pantalla). Abajo va una
-  barra flotante con el título, la «i» (la pregunta, de dónde sale la opción, la nota y «Ninguna me sirve»), ‹ C1 de 4 ›,
-  el rótulo, comparar y «Elijo C1». La barra se pliega a una lengüeta: al pasar el mouse sube y al apretarla queda.
-  Teclas: flechas o 1 a 9 cambian, G compara todas, I pliega la explicación, B pliega la barra, H esconde todo, Enter elige.
+  barra flotante para pasar de una a otra (‹ C1 de 4 ›) con la descripción corta; al tocarla sale un panel del costado
+  con la pregunta, pastillas, fuentes con la captura de cada referencia, la nota y «Elijo». La barra se pliega a una lengüeta.
+  Comparar pone todas en una sola pantalla. Teclas: flechas o 1 a 9, G compara, I abre el panel, B pliega la barra, H esconde todo.
 - `columnas`: cuántas opciones por fila en el modo comparar (por defecto, hasta 4 en una fila).
 - `"confirmacion": true`: una lámina con una sola opción para confirmar lo que el usuario ya eligió. No se controla.
 - La elección queda en `eleccion.json`: `{ opcion, rotulo, nota, hora }` (`opcion: null` = «ninguna me sirve»).

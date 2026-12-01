@@ -138,221 +138,276 @@ function docOpcion(l, o) {
 }
 
 // La página de elegir tiene su propio estilo: no depende de los tokens del proyecto.
-// La opción se ve entera, a tamaño real; los controles van en una barra flotante abajo que se pliega.
+// La opción se ve entera, a su ancho. Abajo, una barra chica para pasar de una a otra; al tocar la descripción
+// sale un panel del costado con todo lo que sirve para decidir y el lugar para elegir. Comparar pone todas en
+// una sola pantalla: cada página viaja a su lugar en la grilla (las mismas páginas, movidas con transform).
 const SHELL_CSS = `
-:root{color-scheme:light;--f:#e8e7e3;--s:#fff;--t:#1c1c1a;--t2:#4f4f4a;--t3:#5f5f59;--l:#d6d5cf;--a:#3346c4;--sa:#fff;--ac:#e9ecfb;--at:#28379e;--ok:#1c6e43;--okc:#e1f2e8;--sombra:0 8px 28px rgb(0 0 0/.16),0 0 0 1px rgb(0 0 0/.06)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--f:#141413;--s:#252521;--t:#ededea;--t2:#c4c4be;--t3:#a6a6a0;--l:#3a3a35;--a:#8c9bff;--sa:#10131f;--ac:#2d3355;--at:#cdd3ff;--ok:#7fd3a5;--okc:#173426;--sombra:0 8px 28px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08)}}
+:root{color-scheme:light;--f:#e8e7e3;--s:#fff;--t:#1c1c1a;--t2:#4f4f4a;--t3:#5f5f59;--l:#d6d5cf;--a:#3346c4;--sa:#fff;--ac:#e9ecfb;--at:#28379e;--ok:#1c6e43;--okc:#e1f2e8;--mi:#7a4b00;--mic:#fbeed6;--sombra:0 8px 28px rgb(0 0 0/.16),0 0 0 1px rgb(0 0 0/.06);--sale:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--f:#141413;--s:#252521;--t:#ededea;--t2:#c4c4be;--t3:#a6a6a0;--l:#3a3a35;--a:#8c9bff;--sa:#10131f;--ac:#2d3355;--at:#cdd3ff;--ok:#7fd3a5;--okc:#173426;--mi:#f3c77d;--mic:#3a2c12;--sombra:0 8px 28px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08)}}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--f);color:var(--t);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--f);color:var(--t);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .meta{font-size:13px;line-height:1.35}.fuerte{font-weight:600}
-#vista{padding:16px 16px 112px}
-.una{display:grid;justify-items:center}
-.marco{border-radius:10px;overflow:hidden;position:relative;width:100%;box-shadow:0 0 0 1px var(--l)}
-.marco iframe{border:0;display:block;transform-origin:0 0;background:${FONDO}}
-.comparar{display:grid;gap:28px 20px;align-items:start}
-.mini{all:unset;display:grid;gap:8px;min-width:0;cursor:pointer;border-radius:12px;padding:8px;margin:-8px}
-.mini:focus-visible{outline:2px solid var(--a)}
-@media (hover:hover){.mini:hover{background:rgb(127 127 127/.1)}}
-.mini.actual .marco{box-shadow:0 0 0 2px var(--a)}
-.mini iframe{pointer-events:none}
-.mini .que{color:var(--t)}.mini .que b{color:var(--at);margin-right:6px}
-.mini .de{color:var(--t3);overflow-wrap:anywhere}
-.pastilla{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;background:var(--okc);color:var(--ok);font-weight:600;font-size:12px}
-/* Barra flotante */
-.barra{position:fixed;left:50%;bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;max-width:calc(100vw - 32px);background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-body.plegada .barra{transform:translate(-50%,calc(100% + 24px))}
-body.plegada.asoma .barra{transform:translateX(-50%)}
-.barra .tit{font-weight:600;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px 0 10px}
-.barra .rot{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2);padding:0 6px}
-.barra .cual{white-space:nowrap;padding:0 4px;color:var(--t2);font-variant-numeric:tabular-nums}.barra .cual b{color:var(--t)}
+/* Escena: cada opción es una carta con su iframe a tamaño real; se mueve y se achica con transform */
+#escena{position:relative;width:100%;transition:height .38s var(--sale)}
+.carta{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:10px;overflow:hidden;background:${FONDO};box-shadow:0 0 0 1px var(--l);transition:transform .42s var(--sale),opacity .24s ease-out,box-shadow .2s;will-change:transform}
+.carta iframe{border:0;display:block;background:${FONDO}}
+.carta.fuera{opacity:0;pointer-events:none}
+body.comparar .carta{cursor:pointer}
+body.comparar .carta iframe{pointer-events:none}
+body.comparar .carta.actual{box-shadow:0 0 0 3px var(--a)}
+.etq{position:absolute;left:0;top:0;opacity:0;pointer-events:none;transition:opacity .2s ease-out;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--t2)}.etq b{margin-right:6px}
+.etq b{color:var(--at)}
+body.comparar .etq{opacity:1;transition-delay:.18s}
+/* Barra de abajo: solo pasar de una a otra y la descripción corta */
+.barra{position:fixed;left:50%;bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;max-width:calc(100vw - 32px);background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%);transition:transform .32s var(--sale),left .32s var(--sale),opacity .2s}
+body.con-panel .barra{left:calc((100vw - var(--panel)) / 2)}
+body.plegada .barra{transform:translate(-50%,calc(100% + 28px))}
+.cual{white-space:nowrap;padding:0 6px;color:var(--t2);font-variant-numeric:tabular-nums}.cual b{color:var(--t)}
+.desc{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;max-width:440px;min-height:36px;padding:0 10px;border-radius:9px;color:var(--t);transition:background-color .15s}
+.desc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desc svg{flex:none;width:16px;height:16px;color:var(--t3);transition:transform .32s var(--sale)}
+.desc[aria-expanded=true]{background:var(--ac);color:var(--at)}.desc[aria-expanded=true] svg{transform:rotate(180deg);color:var(--at)}
+.desc:focus-visible{outline:2px solid var(--a)}
 .sep{width:1px;height:22px;background:var(--l);flex:none;margin:0 4px}
-.ib{all:unset;flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--t2);cursor:pointer;transition:background-color .12s,transform .12s ease-out}
+.ib{all:unset;flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--t2);cursor:pointer;transition:background-color .15s,transform .12s ease-out}
 .ib svg{width:20px;height:20px}
 .ib[aria-pressed=true]{background:var(--ac);color:var(--at)}
-@media (hover:hover){.ib:hover{background:rgb(127 127 127/.12)}}
-.ib:active,.elegir:active{transform:scale(.96)}
+.ib:active,.elegir:active,.desc:active{transform:scale(.96)}
 .ib:focus-visible{outline:2px solid var(--a);outline-offset:1px}
-.elegir{border:0;flex:none;border-radius:10px;background:var(--a);color:var(--sa);font-weight:600;height:40px;padding:0 16px;cursor:pointer;margin-left:4px;transition:transform .12s ease-out;white-space:nowrap}
-.elegir.ya{background:var(--okc);color:var(--ok)}
-/* Lengüeta: lo que queda de la barra plegada */
-.lengueta{all:unset;position:fixed;left:50%;bottom:0;z-index:19;transform:translateX(-50%);width:64px;height:24px;border-radius:12px 12px 0 0;background:var(--s);box-shadow:var(--sombra);display:none;place-items:center;color:var(--t2);cursor:pointer}
+.ya-elegida{flex:none;margin-right:4px}
+/* Lengüeta: lo que queda de la barra plegada; se aprieta para volver a abrirla */
+.lengueta{all:unset;position:fixed;left:50%;bottom:0;z-index:19;width:64px;height:26px;border-radius:12px 12px 0 0;background:var(--s);box-shadow:var(--sombra);display:grid;place-items:center;color:var(--t2);cursor:pointer;transform:translate(-50%,100%);transition:transform .32s var(--sale),left .32s var(--sale)}
+body.con-panel .lengueta{left:calc((100vw - var(--panel)) / 2)}
+body.plegada .lengueta{transform:translate(-50%,0);transition-delay:.12s}
 .lengueta svg{width:18px;height:18px}
-body.plegada .lengueta{display:grid}
-body.plegada.asoma .lengueta{opacity:0}
 .lengueta:focus-visible{outline:2px solid var(--a)}
-/* Explicación: pregunta, de dónde sale, nota y «Ninguna me sirve» */
-.globo{position:fixed;left:50%;bottom:76px;z-index:21;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;transform:translateX(-50%);background:var(--s);border-radius:14px;box-shadow:var(--sombra);padding:14px 16px 16px;display:grid;gap:10px}
-.globo[hidden],body.plegada:not(.asoma) .globo{display:none}
-.globo .cab{display:flex;align-items:flex-start;gap:8px}.globo h1{margin:0;font-size:16px;line-height:1.3;font-weight:650;flex:1;text-wrap:balance}
-.globo .cab .ib{width:32px;height:32px;margin:-4px -6px 0 0}
-.globo p{margin:0}.globo .pregunta{color:var(--t2);text-wrap:pretty}
-.globo .de{color:var(--t2);border-top:1px solid var(--l);padding-top:10px;overflow-wrap:anywhere}.globo a{color:var(--at)}
-.nota{font:inherit;color:var(--t);background:transparent;border:1px solid var(--l);border-radius:9px;padding:8px 10px;min-height:38px;resize:vertical;width:100%}
+/* Panel del costado: todo lo que sirve para decidir */
+:root{--panel:min(420px,100vw)}
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:30;width:var(--panel);background:var(--s);box-shadow:var(--sombra);display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .34s var(--sale);visibility:hidden}
+body.con-panel .panel{transform:none;visibility:visible}
+.panel .cab{display:flex;align-items:center;gap:8px;padding:14px 12px 10px 20px;border-bottom:1px solid var(--l)}
+.panel .cab h1{margin:0;font-size:15px;font-weight:650;flex:1;line-height:1.3}
+.panel .cuerpo{flex:1;overflow:auto;padding:16px 20px 20px;display:grid;gap:18px;align-content:start}
+.panel h2{margin:0 0 6px;font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--t3);text-transform:uppercase}
+.panel p{margin:0}
+.pregunta{color:var(--t2);text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer}.pregunta.entera{-webkit-line-clamp:unset}
+.lista{display:grid;gap:2px;margin:0 -8px}
+.item span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.lista+.teclas{margin-top:14px}
+.item{all:unset;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:8px;border-radius:9px;color:var(--t2);transition:background-color .15s}
+.item b{color:var(--t)}
+.item[aria-current=true]{background:var(--ac);color:var(--at)}.item[aria-current=true] b{color:var(--at)}
+.item:focus-visible{outline:2px solid var(--a)}
+.detalle{display:grid;gap:10px;transition:opacity .2s ease-out}
+.detalle.cambiando{opacity:0}
+.detalle .titulo{font-size:16px;font-weight:650;line-height:1.35;color:var(--t)}
+.pastillas{display:flex;flex-wrap:wrap;gap:6px}
+.pastilla{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-weight:600;font-size:12px;background:var(--l);color:var(--t2)}
+.pastilla.estandar{background:var(--okc);color:var(--ok)}.pastilla.tuya{background:var(--mic);color:var(--mi)}.pastilla.elegida{background:var(--ac);color:var(--at)}
+.fuente{color:var(--t2);overflow-wrap:anywhere}.fuente a,.ref a{color:var(--at)}
+.refs{display:grid;gap:10px}
+.ref{display:grid;gap:6px}
+.ref img{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:8px;box-shadow:0 0 0 1px var(--l);display:block}
+.ref .sitio{color:var(--t3)}
+.eleccion{display:grid;gap:10px;border-top:1px solid var(--l);padding:12px 20px 16px;background:var(--s)}
+.nota{font:inherit;color:var(--t);background:transparent;border:1px solid var(--l);border-radius:9px;padding:9px 11px;min-height:44px;max-height:30vh;resize:vertical;width:100%}
 .nota::placeholder{color:var(--t3)}
-.globo .pie{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ninguna{all:unset;cursor:pointer;color:var(--t2);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.acciones{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.elegir{border:0;border-radius:10px;background:var(--a);color:var(--sa);font-weight:600;height:42px;padding:0 18px;cursor:pointer;transition:transform .12s ease-out,background-color .2s,color .2s;white-space:nowrap}
+.elegir.ya{background:var(--okc);color:var(--ok)}
+.ninguna{all:unset;cursor:pointer;color:var(--t2);text-decoration:underline;text-underline-offset:3px;min-height:36px;display:inline-flex;align-items:center}
 .ninguna:focus-visible{outline:2px solid var(--a)}
 .teclas{color:var(--t3)}
-.aviso{position:fixed;left:50%;top:16px;z-index:22;transform:translateX(-50%);background:var(--t);color:var(--f);padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
-.aviso.ver{opacity:1}
-body.oculto .barra,body.oculto .lengueta,body.oculto .globo,body.foto .barra,body.foto .lengueta,body.foto .globo{display:none}
+.aviso{position:fixed;left:50%;top:16px;z-index:40;transform:translate(-50%,-8px);background:var(--t);color:var(--f);padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--sale)}
+.aviso.ver{opacity:1;transform:translate(-50%,0)}
+body.oculto .barra,body.oculto .lengueta{opacity:0;pointer-events:none}
+body.foto .barra,body.foto .lengueta,body.foto .panel{display:none}
 @media (max-width:700px){
-  #vista{padding:8px 8px 96px}
-  .barra{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:none;transform:none;justify-content:space-between}
-  body.plegada .barra{transform:translateY(calc(100% + 24px))}body.plegada.asoma .barra{transform:none}
-  .barra .tit,.barra .rot,.barra .sep{display:none}
-  .ib{width:44px;height:44px}.elegir{height:44px}
-  .globo{left:8px;right:8px;width:auto;transform:none;bottom:calc(72px + env(safe-area-inset-bottom))}
+  .barra{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:none;transform:none;justify-content:space-between}
+  body.plegada .barra{transform:translateY(calc(100% + 28px))}
+  .desc{max-width:none;flex:1;min-width:0}
+  .ib{width:44px;height:44px}
   .teclas{display:none}
 }
-@media (prefers-reduced-motion:reduce){.barra,.ib,.elegir,.aviso{transition:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}html{scroll-behavior:auto}}
 `;
 
 const ICONOS = {
-  info: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 9v5M10 6.2v.1"/><rect x="3" y="3" width="14" height="14" rx="5"/></svg>',
   izq: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg>',
   der: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
   grilla: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
   abajo: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>',
   arriba: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5-5 5 5"/></svg>',
+  abrir: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
+  cerrar: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>',
 };
 
+// Las capturas de cada referencia que ya bajó `investigar` (referencias/<nombre>.png o <nombre>-1.png…)
+function capturasDe(l) {
+  const dir = path.join(dirDe(l.nombre), "referencias");
+  const hay = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+  return (l.referencias || []).map(r => ({ nombre: r.nombre, url: r.url, capturas: hay.filter(f => f === r.nombre + ".png" || (f.startsWith(r.nombre + "-") && /-\d+\.png$/.test(f))) }));
+}
+
 function docLamina(l) {
-  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar }) => ({ id, rotulo, ancho, fuente, estandar })), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
+  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar }) => ({ id, rotulo, ancho, fuente, estandar })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · Láminas</title><style>${SHELL_CSS}</style></head><body>
-<main id="vista"></main>
-<section class="globo" id="globo" aria-label="Explicación" hidden>
-  <div class="cab"><h1>${esc(l.titulo)}</h1><button class="ib" data-accion="explicacion" aria-label="Plegar la explicación (I)" title="Plegar (I)">${ICONOS.abajo}</button></div>
-  ${l.pregunta ? `<p class="pregunta">${esc(l.pregunta)}</p>` : ""}
-  <p class="de meta" id="de"></p>
-  <textarea class="nota meta" rows="1" placeholder="¿Algo para cambiarle a la que elegís? (opcional)" aria-label="Nota para Claude">${esc(l.eleccion?.nota || "")}</textarea>
-  <div class="pie"><button class="ninguna meta" data-elegir="">Ninguna me sirve</button><span class="estado meta fuerte" aria-live="polite"></span></div>
-  <p class="teclas meta">Flechas o 1 a 9 cambian de opción, G compara, I pliega esto, B pliega la barra, H esconde todo, Enter elige.</p>
-</section>
+<main id="escena"></main>
 <nav class="barra" aria-label="Opciones">
-  <span class="tit">${esc(l.titulo)}</span>
-  <button class="ib" data-accion="explicacion" aria-label="Explicación (I)" title="Explicación (I)">${ICONOS.info}</button>
-  <span class="sep"></span>
   <button class="ib" data-accion="anterior" aria-label="Anterior" title="Anterior (←)">${ICONOS.izq}</button>
   <span class="cual meta" id="cual"></span>
   <button class="ib" data-accion="siguiente" aria-label="Siguiente" title="Siguiente (→)">${ICONOS.der}</button>
   <span class="sep"></span>
-  <span class="rot" id="rot"></span>
-  <button class="ib" data-accion="comparar" aria-label="Comparar todas (G)" title="Comparar todas (G)">${ICONOS.grilla}</button>
-  <button class="elegir" id="elegir"></button>
+  <button class="desc" data-accion="panel" aria-expanded="false" aria-controls="panel" title="Ver todo para decidir (I)"><span id="corta"></span>${ICONOS.abrir}</button>
+  <span class="sep"></span>
+  <button class="ib" data-accion="comparar" aria-pressed="false" aria-label="Ver todas juntas (G)" title="Ver todas juntas (G)">${ICONOS.grilla}</button>
   <button class="ib" data-accion="plegar" aria-label="Plegar la barra (B)" title="Plegar la barra (B)">${ICONOS.abajo}</button>
 </nav>
 <button class="lengueta" data-accion="desplegar" aria-label="Mostrar la barra (B)" title="Mostrar la barra (B)">${ICONOS.arriba}</button>
+<aside class="panel" id="panel" aria-label="Para decidir">
+  <div class="cab"><h1>${esc(l.titulo)}</h1><button class="ib" data-accion="panel" aria-label="Cerrar (Esc)" title="Cerrar (Esc)">${ICONOS.cerrar}</button></div>
+  <div class="cuerpo">
+    ${l.pregunta ? `<section><h2>La pregunta</h2><p class="pregunta" title="Tocá para leerla entera">${esc(l.pregunta)}</p></section>` : ""}
+    <section class="detalle" id="detalle" aria-live="polite"></section>
+    <section><h2>Todas las opciones</h2><div class="lista" id="lista"></div>
+      <p class="teclas meta">Flechas o 1 a 9 cambian de opción, G las muestra juntas, I abre y cierra esto, B pliega la barra, H esconde todo.</p>
+    </section>
+  </div>
+  <section class="eleccion" aria-label="Elegir">
+    <textarea class="nota" placeholder="¿Algo para cambiarle a la que elegís? (opcional)" aria-label="Nota para Claude">${esc(l.eleccion?.nota || "")}</textarea>
+    <div class="acciones"><button class="ninguna meta" data-elegir="">Ninguna me sirve</button><button class="elegir" id="elegir"></button></div>
+  </section>
+</aside>
 <div class="aviso" id="aviso" role="status"></div>
 <script>
 const D = ${datos};
 const $ = id => document.getElementById(id);
-const vista = $("vista"), globo = $("globo"), nota = document.querySelector(".nota"), estado = document.querySelector(".estado");
-const ses = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k + ":" + D.nombre, v); } catch {} } };
-const q = new URLSearchParams(location.search);
-let modo = q.get("modo") || ses.get("modo") || "una", actual = Math.min(+(ses.get("actual") || 0), D.opciones.length - 1);
-if (q.has("foto")) document.body.classList.add("foto");
-if (ses.get("plegada") === "1") document.body.classList.add("plegada");
-globo.hidden = ses.get("explicacion") ? ses.get("explicacion") === "0" : innerWidth < 700;
+const escena = $("escena"), nota = document.querySelector(".nota");
+const mem = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k + ":" + D.nombre, v); } catch {} } };
+const q = new URLSearchParams(location.search), FOTO = q.has("foto"), N = D.opciones.length;
+let comparar = (q.get("modo") || mem.get("modo")) === "comparar", actual = Math.min(+(mem.get("actual") || 0), N - 1);
+if (FOTO) document.body.classList.add("foto");
+if (mem.get("plegada") === "1") document.body.classList.add("plegada");
+const panelAbierto = mem.get("panel") ? mem.get("panel") === "1" : innerWidth >= 900;
 const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id);
+const activo = "/l/" + encodeURIComponent(D.nombre) + "/a/";
 const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const conLinks = t => String(t).split(/(https?:\\/\\/[^\\s,;)]+)/).map((p, i) => i % 2 ? '<a href="' + escH(p) + '" target="_blank" rel="noopener">' + escH(p.replace(/^https?:\\/\\/(www\\.)?/, "").slice(0, 48)) + '</a>' : escH(p)).join("");
-function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2600); }
-function marco(o) {
-  const m = document.createElement("div"); m.className = "marco"; m.style.maxWidth = o.ancho + "px";
-  const f = document.createElement("iframe"); f.src = url(o.id); f.title = "Opción " + o.id; f.tabIndex = -1;
-  m.appendChild(f);
-  const ajustar = () => {
-    const doc = f.contentDocument; if (!doc || !doc.body) return;
-    const alto = Math.ceil(doc.body.getBoundingClientRect().height), k = Math.min(1, m.clientWidth / o.ancho);
-    f.style.width = o.ancho + "px"; f.style.height = alto + "px"; f.style.transform = "scale(" + k + ")"; m.style.height = Math.ceil(alto * k) + "px";
-  };
-  f.addEventListener("load", () => { ajustar(); new ResizeObserver(ajustar).observe(f.contentDocument.body); });
-  new ResizeObserver(ajustar).observe(m);
-  return m;
-}
-function pintarEstado() {
-  const e = D.eleccion, o = D.opciones[actual], b = $("elegir"), ya = !!e && e.opcion === o.id;
-  b.dataset.elegir = o.id; b.textContent = ya ? "Elegida " + o.id : "Elijo " + o.id; b.classList.toggle("ya", ya);
-  estado.textContent = !e ? "" : e.opcion ? "Elegiste " + e.opcion + ". Claude ya lo ve." : "Marcaste que ninguna sirve. Claude ya lo ve.";
-}
-function pintar() {
-  const o = D.opciones[actual], n = D.opciones.length;
-  document.querySelector('[data-accion="comparar"]').setAttribute("aria-pressed", modo === "comparar");
-  document.querySelectorAll('[data-accion="explicacion"]').forEach(b => b.setAttribute("aria-expanded", !globo.hidden));
-  document.querySelector('.barra [data-accion="explicacion"]').setAttribute("aria-pressed", !globo.hidden);
-  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> de " + n;
-  $("rot").textContent = o.rotulo || ""; $("rot").title = o.rotulo || "";
-  $("de").innerHTML = "<b>" + escH(o.id) + "</b> " + escH(o.rotulo || "") + (o.fuente ? "<br>Sale de: " + conLinks(o.fuente) : "") + (o.estandar ? ' <span class="pastilla">Estándar</span>' : "");
-  vista.innerHTML = "";
-  if (modo === "comparar") {
-    const g = document.createElement("div"); g.className = "comparar";
-    const cols = innerWidth < 700 ? Math.min(2, n) : D.columnas || (n <= 4 ? n : 3);
-    g.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0,1fr))";
-    D.opciones.forEach((x, i) => {
-      const c = document.createElement("button"); c.className = "mini" + (i === actual ? " actual" : ""); c.dataset.i = i;
-      c.setAttribute("aria-label", "Ver " + x.id);
-      c.appendChild(marco(x));
-      c.insertAdjacentHTML("beforeend", '<span class="que"><b>' + escH(x.id) + "</b>" + escH(x.rotulo || "") + (x.estandar ? ' <span class="pastilla">Estándar</span>' : "") + "</span>" + (x.fuente ? '<span class="de meta">Sale de: ' + escH(x.fuente) + "</span>" : ""));
-      g.appendChild(c);
-    });
-    vista.appendChild(g);
-  } else {
-    const u = document.createElement("div"); u.className = "una"; u.appendChild(marco(o)); vista.appendChild(u);
+const URLS = /(https?:\\/\\/[^\\s,;)]+)/;
+const corto = u => u.replace(/^https?:\\/\\/(www\\.)?/, "").slice(0, 48);
+const conLinks = t => String(t).split(URLS).map((p, i) => i % 2 ? '<a href="' + escH(p) + '" target="_blank" rel="noopener">' + escH(corto(p)) + "</a>" : escH(p)).join("");
+const tipo = o => /^usuario/i.test(o.fuente || "") ? ["tuya", "La tuya"] : /^propia/i.test(o.fuente || "") ? ["", "Propia"] : o.estandar ? ["estandar", "Estándar"] : o.fuente ? ["", "De fuentes"] : null;
+function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2400); }
+
+// Cartas: una por opción, todas cargadas desde el principio para pasar sin esperas
+const cartas = D.opciones.map((o, i) => {
+  const c = document.createElement("div"); c.className = "carta fuera"; c.dataset.i = i; c.style.width = o.ancho + "px";
+  const f = document.createElement("iframe"); f.src = url(o.id); f.title = "Opción " + o.id; f.tabIndex = -1; f.style.width = o.ancho + "px"; f.style.height = "900px"; c.style.height = "900px";
+  c.appendChild(f);
+  const e = document.createElement("div"); e.className = "etq meta"; e.innerHTML = "<b>" + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span>";
+  escena.append(c, e);
+  const medir = () => { const d = f.contentDocument; if (!d || !d.body) return; const h = Math.ceil(d.body.getBoundingClientRect().height); if (h && h !== o.alto) { o.alto = h; f.style.height = h + "px"; c.style.height = h + "px"; acomodar(); } };
+  f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); });
+  return { c, e, o };
+});
+function acomodar() {
+  const vw = document.documentElement.clientWidth - (document.body.classList.contains("con-panel") && innerWidth >= 900 ? Math.min(420, innerWidth) : 0), vh = innerHeight, m = 16, abajo = FOTO ? 16 : 96, etq = 44, gap = 20;
+  if (!comparar) {
+    const { o } = cartas[actual], k = Math.min(1, (vw - 2 * m) / o.ancho), alto = (o.alto || 900) * k;
+    cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + m + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + m + "px)"; });
+    escena.style.height = alto + m + abajo + "px";
+    return;
   }
-  pintarEstado();
+  // Todas en una sola pantalla: se prueba cada cantidad de columnas y gana la que las deja más grandes
+  const W = vw - 2 * m, H = FOTO ? Infinity : vh - m - abajo;
+  let mejor = null;
+  for (let cols = 1; cols <= N; cols++) {
+    const filas = Math.ceil(N / cols), cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (filas - 1)) / filas - etq;
+    const k = Math.min(...cartas.map(({ o }) => Math.min(cw / o.ancho, ch / (o.alto || 900))), 1);
+    if (!mejor || k > mejor.k + 1e-4) mejor = { cols, filas, cw, k };
+    if (FOTO) { mejor = { cols: D.columnas || Math.min(N, 2), cw: 0, k: 0 }; break; }
+  }
+  if (FOTO) { mejor.cw = (W - gap * (mejor.cols - 1)) / mejor.cols; mejor.k = Math.min(1, ...cartas.map(({ o }) => mejor.cw / o.ancho)); }
+  const { cols, cw, k } = mejor;
+  let y = m, fila = [];
+  const altoFila = f => Math.max(...f.map(({ o }) => (o.alto || 900) * k)) + etq + gap;
+  cartas.forEach((t, i) => {
+    const col = i % cols, x = m + col * (cw + gap) + (cw - t.o.ancho * k) / 2;
+    if (col === 0 && fila.length) { y += altoFila(fila); fila = []; }
+    fila.push(t);
+    t.c.style.transform = "translate(" + x + "px," + y + "px) scale(" + k + ")"; t.c.classList.remove("fuera"); t.c.classList.toggle("actual", i === actual);
+    t.e.style.transform = "translate(" + x + "px," + (y + (t.o.alto || 900) * k + 6) + "px)"; t.e.style.maxWidth = cw + "px";
+  });
+  escena.style.height = y + altoFila(fila) + abajo + "px";
 }
-const cambiar = i => { actual = (i + D.opciones.length) % D.opciones.length; ses.set("actual", actual); if (modo === "comparar") { modo = "una"; ses.set("modo", modo); } pintar(); scrollTo(0, 0); avisar(D.opciones[actual].id + "  " + (D.opciones[actual].rotulo || "")); };
-const alternarExplicacion = () => { globo.hidden = !globo.hidden; ses.set("explicacion", globo.hidden ? "0" : "1"); pintar(); };
-const plegar = si => { document.body.classList.toggle("plegada", si); document.body.classList.remove("asoma"); ses.set("plegada", si ? "1" : "0"); };
+function pintar(cambio) {
+  const o = D.opciones[actual], e = D.eleccion, ya = !!e && e.opcion === o.id;
+  document.body.classList.toggle("comparar", comparar);
+  document.querySelector('[data-accion="comparar"]').setAttribute("aria-pressed", comparar);
+  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> de " + N + (ya ? ' <span class="pastilla elegida ya-elegida">Elegida</span>' : "");
+  $("corta").textContent = o.rotulo || "Ver todo para decidir";
+  $("lista").innerHTML = D.opciones.map((x, i) => { const t = tipo(x); return '<button class="item" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (t ? '<span class="pastilla ' + t[0] + '">' + t[1] + "</span>" : "<span></span>") + "</button>"; }).join("");
+  const det = $("detalle"), t = tipo(o);
+  const urls = (o.fuente || "").match(new RegExp(URLS.source, "g")) || [];
+  const refs = D.refs.filter(r => r.capturas.length && urls.some(u => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
+  const html = "<h2>" + escH(o.id) + "</h2><p class=\\"titulo\\">" + escH(o.rotulo || "") + "</p>" +
+    '<div class="pastillas">' + (t ? '<span class="pastilla ' + t[0] + '">' + t[1] + "</span>" : "") + (ya ? '<span class="pastilla elegida">Elegida</span>' : "") + "</div>" +
+    (o.fuente ? '<p class="fuente">' + conLinks(o.fuente) + "</p>" : "") +
+    (refs.length ? '<div class="refs">' + refs.map(r => '<div class="ref"><a href="' + activo + "referencias/" + encodeURIComponent(r.capturas[0]) + '" target="_blank" rel="noopener"><img src="' + activo + "referencias/" + encodeURIComponent(r.capturas[0]) + '" alt="Captura de ' + escH(r.nombre) + '" loading="lazy"></a><span class="sitio meta">' + escH(r.nombre) + ' <a href="' + escH(r.url) + '" target="_blank" rel="noopener">' + escH(corto(r.url)) + "</a></span></div>").join("") + "</div>" : "");
+  if (cambio) { det.classList.add("cambiando"); setTimeout(() => { det.innerHTML = html; det.classList.remove("cambiando"); }, 160); } else det.innerHTML = html;
+  const b = $("elegir"); b.dataset.elegir = o.id; b.textContent = ya ? "Elegida " + o.id : "Elijo " + o.id; b.classList.toggle("ya", ya);
+  acomodar();
+}
+function ir(i) { actual = (i + N) % N; mem.set("actual", actual); pintar(true); }
+function verComparar(si) { comparar = si; mem.set("modo", si ? "comparar" : "una"); if (si) scrollTo({ top: 0 }); pintar(); }
+function panel(si) { document.body.classList.toggle("con-panel", si); document.querySelectorAll('[data-accion="panel"].desc').forEach(b => b.setAttribute("aria-expanded", si)); mem.set("panel", si ? "1" : "0"); acomodar(); }
+function plegar(si) { document.body.classList.toggle("plegada", si); mem.set("plegada", si ? "1" : "0"); }
 async function elegir(opcion) {
   try {
     const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, nota: nota.value.trim() }) });
-    if (r.ok) { D.eleccion = await r.json(); pintarEstado(); avisar(opcion ? "Elegiste " + opcion + ". Claude ya lo ve." : "Marcaste que ninguna sirve."); }
+    if (r.ok) { D.eleccion = await r.json(); pintar(); avisar(opcion ? "Elegiste " + opcion + ". Claude ya lo ve." : "Marcaste que ninguna sirve. Claude ya lo ve."); }
     else avisar("No se pudo guardar: " + (await r.text()));
   } catch { avisar("No se pudo guardar: el servidor no responde."); }
 }
 document.addEventListener("click", ev => {
-  const mini = ev.target.closest(".mini"); if (mini) { modo = "una"; ses.set("modo", modo); return cambiar(+mini.dataset.i); }
+  const carta = ev.target.closest(".carta"); if (carta && comparar) { actual = +carta.dataset.i; mem.set("actual", actual); return verComparar(false); }
+  const preg = ev.target.closest(".pregunta"); if (preg) return preg.classList.toggle("entera");
+  const item = ev.target.closest(".item"); if (item) return ir(+item.dataset.i);
   const el = ev.target.closest("[data-elegir]"); if (el) return elegir(el.dataset.elegir || null);
   const a = ev.target.closest("[data-accion]")?.dataset.accion; if (!a) return;
-  if (a === "anterior") cambiar(actual - 1);
-  else if (a === "siguiente") cambiar(actual + 1);
-  else if (a === "comparar") { modo = modo === "comparar" ? "una" : "comparar"; ses.set("modo", modo); pintar(); }
-  else if (a === "explicacion") alternarExplicacion();
+  if (a === "anterior") ir(actual - 1);
+  else if (a === "siguiente") ir(actual + 1);
+  else if (a === "comparar") verComparar(!comparar);
+  else if (a === "panel") panel(!document.body.classList.contains("con-panel"));
   else if (a === "plegar") plegar(true);
   else if (a === "desplegar") plegar(false);
 });
-// Plegada: al pasar el mouse por la lengüeta la barra sube; al apretarla queda arriba
-const lengueta = document.querySelector(".lengueta"), barra = document.querySelector(".barra");
-let bajar;
-const asomar = () => { clearTimeout(bajar); if (document.body.classList.contains("plegada")) document.body.classList.add("asoma"); };
-const soltar = () => { clearTimeout(bajar); bajar = setTimeout(() => document.body.classList.remove("asoma"), 350); };
-lengueta.addEventListener("mouseenter", asomar); barra.addEventListener("mouseenter", asomar); globo.addEventListener("mouseenter", asomar);
-lengueta.addEventListener("mouseleave", soltar); barra.addEventListener("mouseleave", soltar); globo.addEventListener("mouseleave", soltar);
 document.addEventListener("keydown", e => {
   if (e.target === nota || e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = e.key.toLowerCase(), n = D.opciones.length;
-  if (e.key === "ArrowRight") cambiar(actual + 1);
-  else if (e.key === "ArrowLeft") cambiar(actual - 1);
-  else if (/^[1-9]$/.test(e.key) && +e.key <= n) cambiar(+e.key - 1);
-  else if (k === "g") { modo = modo === "comparar" ? "una" : "comparar"; ses.set("modo", modo); pintar(); }
-  else if (k === "i") alternarExplicacion();
+  const k = e.key.toLowerCase();
+  if (e.key === "ArrowRight") ir(actual + 1);
+  else if (e.key === "ArrowLeft") ir(actual - 1);
+  else if (/^[1-9]$/.test(e.key) && +e.key <= N) ir(+e.key - 1);
+  else if (k === "g") verComparar(!comparar);
+  else if (k === "i") panel(!document.body.classList.contains("con-panel"));
   else if (k === "b") plegar(!document.body.classList.contains("plegada"));
   else if (k === "h") document.body.classList.toggle("oculto");
-  else if (e.key === "Escape") { if (!globo.hidden) alternarExplicacion(); else document.body.classList.remove("oculto"); }
-  else if (e.key === "Enter" && !e.target.closest("button,a")) elegir(D.opciones[actual].id);
+  else if (e.key === "Escape") { if (document.body.classList.contains("con-panel")) panel(false); else if (comparar) verComparar(false); else document.body.classList.remove("oculto"); }
   else return;
   e.preventDefault();
 });
+addEventListener("resize", acomodar);
 // Si Claude cambia un archivo de la lámina, se recarga sola (la nota escrita se guarda antes).
 const cambios = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
 cambios.onmessage = () => { try { sessionStorage.setItem("nota:" + D.nombre, nota.value); } catch {} location.reload(); };
 try { const g = sessionStorage.getItem("nota:" + D.nombre); if (g) { nota.value = g; sessionStorage.removeItem("nota:" + D.nombre); } } catch {}
-pintar();
+// Primera vez sin animar (que no se vea todo volando al cargar)
+document.body.style.setProperty("--sale", "steps(1,start)");
+document.querySelectorAll(".carta").forEach(c => c.style.transition = "none");
+pintar(); panel(panelAbierto && !FOTO);
+requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.removeProperty("--sale"); document.querySelectorAll(".carta").forEach(c => c.style.transition = ""); }));
 </script></body></html>`;
 }
 
