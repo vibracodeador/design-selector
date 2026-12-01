@@ -120,6 +120,8 @@ node S parar                                             # apaga el servidor (de
 ```
 
 - `ancho`: el ancho real de la muestra en píxeles (una opción puede tener el suyo, por ejemplo un celular a 390).
+  De a una, una opción de hasta 600 de ancho (celular, video vertical) se ve entera; las más anchas llenan el ancho
+  y se bajan. `"ajuste": "alto"` (en la lámina o en una opción) fuerza verla entera en cualquier ancho.
 - La página muestra una opción por vez, entera y estirada al ancho que queda. A la derecha, siempre a la vista, un
   panel con la pregunta, el rótulo y las pastillas (Recomendada, Estándar, La tuya, Con referencias o Sin
   referencias), «Qué trae» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la

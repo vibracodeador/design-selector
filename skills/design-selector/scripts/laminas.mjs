@@ -282,7 +282,7 @@ function capturasDe(l) {
 }
 
 function docLamina(l) {
-  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, fundamentos }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, cambios: cambios || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
+  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · Láminas</title><style>${SHELL_CSS}</style></head><body>
 <button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="Pantalla completa (F)" title="Pantalla completa (F). Escape vuelve">${ICONOS.completa}</button>
@@ -373,7 +373,9 @@ function acomodar() {
   const vw = document.documentElement.clientWidth - (FOTO || completa || innerWidth < 900 ? 0 : 420), vh = innerHeight;
   const m = 16, arriba = FOTO || completa ? 16 : 60, abajo = FOTO || completa ? 16 : 96, gap = 24;
   if (!comparar) {
-    const { o } = cartas[actual], k = (vw - 2 * m) / o.ancho, alto = (o.alto || 900) * k;
+    // Una página web llena el ancho y se baja; una opción angosta (celular, video vertical) o con "ajuste": "alto" se ve entera
+    const { o } = cartas[actual], kAncho = (vw - 2 * m) / o.ancho, kAlto = (vh - arriba - abajo) / (o.alto || 900);
+    const k = o.ancho <= 600 || (o.ajuste || D.ajuste) === "alto" ? Math.min(kAncho, kAlto) : kAncho, alto = (o.alto || 900) * k;
     cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + arriba + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + arriba + "px)"; });
     escena.style.height = alto + arriba + abajo + "px";
     return;
