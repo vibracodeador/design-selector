@@ -138,117 +138,139 @@ function docOpcion(l, o) {
 }
 
 // La página de elegir tiene su propio estilo: no depende de los tokens del proyecto.
-// La opción se ve entera, a su ancho. Abajo, una barra chica para pasar de una a otra; al tocar la descripción
-// sale un panel del costado con todo lo que sirve para decidir y el lugar para elegir. Comparar pone todas en
-// una sola pantalla: cada página viaja a su lugar en la grilla (las mismas páginas, movidas con transform).
+// La opción se ve entera, a su ancho. A la derecha, siempre, el panel con todo lo que sirve para decidir: la pregunta,
+// lo que trae la opción (cada cambio con su casilla, para elegir partes de varias), sus fundamentos, de dónde sale,
+// las demás opciones y, fijos al pie, los botones. Abajo, siempre, la barra para pasar de una a otra con un campo
+// para escribir cambios. Comparar pone todas en una pantalla, cada una con sus cambios al lado para marcarlos ahí.
+// Pantalla completa (botón arriba a la izquierda o F) esconde todo; Escape lo vuelve.
 const SHELL_CSS = `
-:root{color-scheme:light;--f:#e8e7e3;--s:#fff;--t:#1c1c1a;--t2:#4f4f4a;--t3:#5f5f59;--l:#d6d5cf;--a:#3346c4;--sa:#fff;--ac:#e9ecfb;--at:#28379e;--ok:#1c6e43;--okc:#e1f2e8;--mi:#7a4b00;--mic:#fbeed6;--sombra:0 8px 28px rgb(0 0 0/.16),0 0 0 1px rgb(0 0 0/.06);--sale:cubic-bezier(.2,.8,.2,1)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--f:#141413;--s:#252521;--t:#ededea;--t2:#c4c4be;--t3:#a6a6a0;--l:#3a3a35;--a:#8c9bff;--sa:#10131f;--ac:#2d3355;--at:#cdd3ff;--ok:#7fd3a5;--okc:#173426;--mi:#f3c77d;--mic:#3a2c12;--sombra:0 8px 28px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08)}}
+:root{color-scheme:light;--f:#e8e7e3;--s:#fff;--t:#1c1c1a;--t2:#4f4f4a;--t3:#5f5f59;--l:#d6d5cf;--l2:#ecebe6;--a:#3346c4;--sa:#fff;--ac:#e9ecfb;--at:#28379e;--ok:#1c6e43;--okc:#e1f2e8;--mi:#7a4b00;--mic:#fbeed6;--sombra:0 8px 28px rgb(0 0 0/.16),0 0 0 1px rgb(0 0 0/.06);--sale:cubic-bezier(.2,.8,.2,1);--panel:420px;--lc:#838380;--fondo:${FONDO}}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--f:#141413;--s:#252521;--t:#ededea;--t2:#c4c4be;--t3:#a6a6a0;--l:#3a3a35;--l2:#30302b;--lc:#75756e;--a:#8c9bff;--sa:#10131f;--ac:#2d3355;--at:#cdd3ff;--ok:#7fd3a5;--okc:#173426;--mi:#f3c77d;--mic:#3a2c12;--sombra:0 8px 28px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08)}}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--f);color:var(--t);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-button,textarea{font:inherit;color:inherit}
+html{overflow-x:clip}
+body{margin:0;background:var(--f);color:var(--t);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:clip;accent-color:var(--a)}
+button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
-.meta{font-size:13px;line-height:1.35}.fuerte{font-weight:600}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
+.meta{font-size:13px;line-height:1.4}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Escena: cada opción es una carta con su iframe a tamaño real; se mueve y se achica con transform */
-#escena{position:relative;width:100%;transition:height .38s var(--sale)}
-.carta{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:10px;overflow:hidden;background:${FONDO};box-shadow:0 0 0 1px var(--l);transition:transform .42s var(--sale),opacity .24s ease-out,box-shadow .2s}
-.carta iframe{border:0;display:block;background:${FONDO}}
+#escena{position:relative;width:100%}
+.carta{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:10px;overflow:hidden;background:var(--fondo);box-shadow:0 0 0 1px var(--l);transition:transform .42s var(--sale),opacity .24s ease-out,box-shadow .2s}
+.carta iframe{border:0;display:block;background:var(--fondo)}
+/* Pasar con flechas o números es instantáneo; solo comparar se anima. Al cambiar el tamaño de la ventana, tampoco */
+body.sin-anim .carta,body.sin-anim .etq{transition:none!important}
 .carta.fuera{opacity:0;pointer-events:none}
 body.comparar .carta{cursor:pointer}
 body.comparar .carta iframe{pointer-events:none}
 body.comparar .carta.actual{box-shadow:0 0 0 3px var(--a)}
-.etq{position:absolute;left:0;top:0;opacity:0;pointer-events:none;transition:opacity .2s ease-out;color:var(--t2);text-wrap:pretty}.etq b{margin-right:6px}.etq .pastilla{margin-left:6px;vertical-align:1px}
-.etq b{color:var(--at)}
-body.comparar .etq{opacity:1;transition-delay:.18s}
-/* Barra de abajo: solo pasar de una a otra y la descripción corta */
-.barra{position:fixed;left:50%;bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;max-width:calc(100vw - 32px);background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%);transition:transform .32s var(--sale),left .32s var(--sale),opacity .2s}
-body.con-panel .barra{left:calc((100vw - var(--panel)) / 2)}
-body.plegada .barra{transform:translate(-50%,calc(100% + 28px))}
+/* Al lado (o debajo) de cada carta en comparar: su rótulo, sus pastillas y sus cambios para marcar */
+.etq{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transition:opacity .2s ease-out;display:grid;gap:8px;align-content:start}
+body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
+.etq .ecab{display:flex;gap:8px;align-items:baseline}.etq .ecab b{color:var(--at);flex:none}.etq .ecab span{font-weight:600;text-wrap:pretty}
+/* Pastillas */
+.pastillas{display:flex;flex-wrap:wrap;gap:6px}
+.pastilla{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-weight:600;font-size:12px;line-height:18px;background:var(--l2);color:var(--t2);white-space:nowrap}
+.pastilla.estandar{background:var(--okc);color:var(--ok)}.pastilla.recomendada{background:var(--ac);color:var(--at)}.pastilla.tuya{background:var(--mic);color:var(--mi)}.pastilla.elegida{background:var(--t);color:var(--s)}
+/* Cambios con casilla; al marcar aparece el campo para pedirle un cambio a ese punto */
+.cambios{display:grid;gap:2px}
+.cambio{border-radius:9px;transition:background-color .15s}
+.cambio label{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start;padding:7px 8px;border-radius:9px;cursor:pointer;text-wrap:pretty;transition:background-color .12s}
+.cambio label:active{background:var(--l2)}
+.cambio input[type=checkbox]{width:18px;height:18px;margin:1px 0 0}
+.cambio input[type=checkbox]:focus-visible{outline:none}
+.cambio:has(input[type=checkbox]:focus-visible){outline:2px solid var(--a);outline-offset:-2px}
+.cambio .cnota{display:none;width:calc(100% - 46px);margin:0 8px 8px 38px;height:32px;padding:0 10px;border:1px solid var(--lc);border-radius:8px;background:var(--s);font-size:13px}
+.cambio:has(input[type=checkbox]:checked){background:var(--ac)}
+.cambio:has(input[type=checkbox]:checked) .cnota{display:block}
+.cnota::placeholder,.campo input::placeholder{color:var(--t3)}
+@media (hover:hover){.cambio:not(:has(input:checked)):hover{background:var(--l2)}}
+/* Barra de abajo, siempre a la vista: pasar de una a otra, escribir cambios y comparar */
+.barra{position:fixed;left:calc((100% - var(--panel)) / 2);bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;width:min(620px,calc(100% - var(--panel) - 32px));background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%)}
 .cual{white-space:nowrap;padding:0 6px;color:var(--t2);font-variant-numeric:tabular-nums}.cual b{color:var(--t)}
-.desc{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;max-width:440px;min-height:36px;padding:0 10px;border-radius:9px;color:var(--t);transition:background-color .15s}
-.desc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.desc svg{flex:none;width:16px;height:16px;color:var(--t3);transition:transform .32s var(--sale)}
-.desc[aria-expanded=true]{background:var(--ac);color:var(--at)}.desc[aria-expanded=true] svg{transform:rotate(180deg);color:var(--at)}
-.desc:focus-visible{outline:2px solid var(--a)}
+.campo{flex:1;min-width:0;display:flex}
+.campo input{width:100%;height:36px;padding:0 12px;border:1px solid var(--lc);border-radius:9px;background:var(--s)}
 .sep{width:1px;height:22px;background:var(--l);flex:none;margin:0 4px}
 .ib{all:unset;flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--t2);cursor:pointer;transition:background-color .15s,transform .12s ease-out}
 .ib svg{width:20px;height:20px}
 .ib[aria-pressed=true]{background:var(--ac);color:var(--at)}
-.ib:active,.elegir:active,.desc:active{transform:scale(.96)}
+@media (hover:hover){.ib:hover{background:var(--l2)}}
+.ib:active,.btn:active{transform:scale(.97)}
 .ib:focus-visible{outline:2px solid var(--a);outline-offset:1px}
 .ya-elegida{flex:none;margin-right:4px}
-/* Lengüeta: lo que queda de la barra plegada; se aprieta para volver a abrirla */
-.lengueta{all:unset;position:fixed;left:50%;bottom:0;z-index:19;width:64px;height:26px;border-radius:12px 12px 0 0;background:var(--s);box-shadow:var(--sombra);display:grid;place-items:center;color:var(--t2);cursor:pointer;transform:translate(-50%,100%);transition:transform .32s var(--sale),left .32s var(--sale)}
-body.con-panel .lengueta{left:calc((100vw - var(--panel)) / 2)}
-body.plegada .lengueta{transform:translate(-50%,0);transition-delay:.12s}
-.lengueta svg{width:18px;height:18px}
-.lengueta:focus-visible{outline:2px solid var(--a)}
-/* Lengüeta de la derecha: avisa que hay un panel que se abre */
-.lengueta-der{all:unset;position:fixed;right:0;top:50%;z-index:19;display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:12px 0 0 12px;background:var(--s);box-shadow:var(--sombra);color:var(--t2);cursor:pointer;transform:translateY(-50%);transition:transform .3s var(--sale)}
-.lengueta-der span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;font-weight:600;letter-spacing:.02em}
-.lengueta-der svg{width:16px;height:16px}
-.lengueta-der:focus-visible{outline:2px solid var(--a)}
-body.con-panel .lengueta-der{transform:translate(110%,-50%)}
-body.oculto .lengueta-der,body.foto .lengueta-der{display:none}
-/* Panel del costado: todo lo que sirve para decidir */
-:root{--panel:min(420px,100vw)}
-.panel{position:fixed;top:0;right:0;bottom:0;z-index:30;width:var(--panel);background:var(--s);box-shadow:var(--sombra);display:flex;flex-direction:column;transform:translateX(calc(100% + 24px));transition:transform .34s var(--sale);visibility:hidden}
-body.con-panel .panel{transform:none;visibility:visible}
-.panel .cab{display:flex;align-items:center;gap:8px;padding:14px 12px 10px 20px;border-bottom:1px solid var(--l)}
-.panel .cab h1{margin:0;font-size:15px;font-weight:650;flex:1;line-height:1.3}
-.panel .cuerpo{flex:1;overflow:auto;padding:16px 20px 20px;display:grid;gap:18px;align-content:start}
-.panel h2{margin:0 0 6px;font-size:12px;font-weight:650;letter-spacing:.02em;color:var(--t3);text-transform:uppercase}
-.panel p{margin:0}
-.pregunta{color:var(--t2);text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;cursor:pointer}.pregunta.entera{-webkit-line-clamp:unset}
-.lista{display:grid;gap:2px;margin:0 -8px}
-.item span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.lista+.teclas{margin-top:14px}
-.item{all:unset;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:8px;border-radius:9px;color:var(--t2);transition:background-color .15s}
-.item b{color:var(--t)}
-.item[aria-current=true]{background:var(--ac);color:var(--at)}.item[aria-current=true] b{color:var(--at)}
-.item:focus-visible{outline:2px solid var(--a)}
-.detalle{display:grid;gap:10px;transition:opacity .2s ease-out}
-.detalle.cambiando{opacity:0}
-.detalle .titulo{font-size:16px;font-weight:650;line-height:1.35;color:var(--t)}
-.pastillas{display:flex;flex-wrap:wrap;gap:6px}
-.pastilla{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-weight:600;font-size:12px;background:var(--l);color:var(--t2)}
-.pastilla.estandar{background:var(--okc);color:var(--ok)}.pastilla.tuya{background:var(--mic);color:var(--mi)}.pastilla.elegida{background:var(--ac);color:var(--at)}
-.fuente{color:var(--t2);overflow-wrap:anywhere}.fuente a,.ref a{color:var(--at)}
-.refs{display:grid;gap:10px}
-.ref{display:grid;gap:6px}
-.ref img{width:100%;height:120px;object-fit:cover;object-position:top;border-radius:8px;box-shadow:0 0 0 1px var(--l);display:block}
-.ref .sitio{color:var(--t3)}
-.eleccion{display:grid;gap:10px;border-top:1px solid var(--l);padding:12px 20px 16px;background:var(--s)}
-.nota{font:inherit;color:var(--t);background:transparent;border:1px solid var(--l);border-radius:9px;padding:9px 11px;min-height:44px;max-height:30vh;resize:vertical;width:100%}
-.nota::placeholder{color:var(--t3)}
-.acciones{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.elegir{border:0;border-radius:10px;background:var(--a);color:var(--sa);font-weight:600;height:42px;padding:0 18px;cursor:pointer;transition:transform .12s ease-out,background-color .2s,color .2s;white-space:nowrap}
-.elegir.ya{background:var(--okc);color:var(--ok)}
-.ninguna{all:unset;cursor:pointer;color:var(--t2);text-decoration:underline;text-underline-offset:3px;min-height:36px;display:inline-flex;align-items:center}
-.ninguna:focus-visible{outline:2px solid var(--a)}
-.teclas{color:var(--t3)}
-.aviso{position:fixed;left:50%;top:16px;z-index:40;transform:translate(-50%,-8px);background:var(--t);color:var(--f);padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--sale)}
+/* Botón de pantalla completa: arriba a la izquierda */
+.bpc{position:fixed;left:12px;top:10px;z-index:20;background:var(--s);box-shadow:var(--sombra)}
+/* Panel de la derecha, siempre a la vista */
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:30;width:var(--panel);background:var(--s);box-shadow:-1px 0 0 var(--l);display:flex;flex-direction:column}
+.panel .cab{display:flex;align-items:center;min-height:56px;padding:8px 24px;border-bottom:1px solid var(--l)}
+.panel .cab h1{font-size:14px;font-weight:600;color:var(--t2);line-height:1.3}
+.panel .cuerpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 24px 20px;display:grid;gap:20px;align-content:start}
+.panel .cuerpo:focus-visible{outline-offset:-2px}
+.panel section{border-top:1px solid var(--l);padding-top:16px;display:grid;gap:10px}
+.panel h3{font-size:14px;font-weight:650;color:var(--t)}
+.panel .cuenta{color:var(--t3);font-weight:500;margin-left:4px}
+.preg{font-size:14px;color:var(--t2);text-wrap:pretty}
+.tit{display:grid;gap:8px}
+.tit .id{font-size:13px;font-weight:600;color:var(--at)}
+.tit h2{font-size:18px;line-height:1.4;font-weight:600;text-wrap:pretty}
+.props{display:grid;grid-template-columns:72px 1fr;row-gap:2px;align-items:center}
+.props dt{color:var(--t3);min-height:30px;display:flex;align-items:center}
+.panel .cambios{margin:0 -8px}
+.texto{color:var(--t2);text-wrap:pretty}
+.fund{display:grid;gap:2px}
+.fund a{font-weight:600;color:var(--at);text-decoration:none;justify-self:start;display:inline-flex;align-items:center;min-height:24px}
+@media (hover:hover){.fund a:hover,.fila a:hover{text-decoration:underline}}
+.fund p{color:var(--t2);text-wrap:pretty}
+.filas{display:grid;gap:4px;margin:0 -8px}
+.fila{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:6px 8px;border-radius:9px}
+.fila .mini{display:block;width:88px;height:56px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--l);background:var(--l2)}
+.fila img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.fila a.nom{display:block;min-height:24px;padding-top:2px;font-weight:600;color:var(--t);text-decoration:none;overflow-wrap:anywhere}
+.fila .sitio{color:var(--t3)}
+.op{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;min-height:38px;padding:9px 8px;margin:0 -8px;border-radius:9px;color:var(--t2);transition:background-color .15s;text-wrap:pretty}
+.op .pastillas{flex-wrap:nowrap}
+.op b{color:var(--t)}
+.op[aria-current=true]{background:var(--ac);color:var(--at)}.op[aria-current=true] b{color:var(--at)}
+@media (hover:hover){.op:not([aria-current=true]):hover{background:var(--l2)}}
+.op:focus-visible{outline:2px solid var(--a)}
+.marcados{display:grid;gap:10px}
+.marcados li{display:grid;gap:2px}.marcados .de{color:var(--at);font-weight:600}.marcados .su{color:var(--t3);font-size:13px}
+.vacio{color:var(--t3);text-wrap:pretty}
+.teclas{color:var(--t3);text-wrap:pretty}
+.panel .pie{border-top:1px solid var(--l);padding:14px 24px 18px;display:grid;gap:10px}
+.pie .resumen{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--t2)}
+.botones{display:flex;gap:12px}
+@media (hover:hover){.btn.lleno:not(.ya):hover{background:var(--at)}.btn.borde:hover{background:var(--l2)}}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:10px;font-weight:600;white-space:nowrap;transition:transform .12s ease-out,background-color .2s,color .2s}
+.btn.lleno{background:var(--a);color:var(--sa)}
+.btn.lleno.ya{background:var(--okc);color:var(--ok)}
+.btn.borde{box-shadow:inset 0 0 0 1px var(--l);color:var(--t)}
+.btn.texto-btn{height:32px;padding:0 6px;color:var(--t2);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.btn:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.aviso{position:fixed;left:calc((100% - var(--panel)) / 2);top:16px;z-index:40;transform:translate(-50%,-8px);background:var(--t);color:var(--f);padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--sale)}
 .aviso.ver{opacity:1;transform:translate(-50%,0)}
-body.oculto .barra,body.oculto .lengueta{opacity:0;pointer-events:none}
-body.foto .barra,body.foto .lengueta,body.foto .panel{display:none}
+body.pc,body.foto{--panel:0px}
+body.pc .barra,body.pc .panel,body.pc .bpc,body.foto .barra,body.foto .panel,body.foto .bpc{display:none}
+@media (max-width:899px){
+  :root{--panel:0px}
+  .panel{position:static;width:auto;box-shadow:none;border-top:1px solid var(--l);margin-bottom:96px}
+  .panel .cuerpo{overflow:visible}
+}
 @media (max-width:700px){
-  .barra{left:8px!important;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:none;transform:none;justify-content:space-between}
-  body.plegada .barra{transform:translateY(calc(100% + 28px))}
-  .desc{max-width:none;flex:1;min-width:0}
+  .barra{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:none}
   .ib{width:44px;height:44px}
+  .barra .sep{display:none}
+  .campo{min-width:120px}
   .teclas{display:none}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
 `;
 
 const ICONOS = {
   izq: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg>',
   der: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
   grilla: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
-  abajo: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>',
-  arriba: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5-5 5 5"/></svg>',
-  abrir: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
-  cerrar: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>',
+  completa: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>',
 };
 
 // Las capturas de cada referencia que ya bajó `investigar` (referencias/<nombre>.png o <nombre>-1.png…)
@@ -259,173 +281,255 @@ function capturasDe(l) {
 }
 
 function docLamina(l) {
-  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar }) => ({ id, rotulo, ancho, fuente, estandar })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
+  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, fundamentos }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, cambios: cambios || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · Láminas</title><style>${SHELL_CSS}</style></head><body>
+<button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="Pantalla completa (F)" title="Pantalla completa (F). Escape vuelve">${ICONOS.completa}</button>
 <main id="escena"></main>
 <nav class="barra" aria-label="Opciones">
   <button class="ib" data-accion="anterior" aria-label="Anterior" title="Anterior (←)">${ICONOS.izq}</button>
   <span class="cual meta" id="cual"></span>
   <button class="ib" data-accion="siguiente" aria-label="Siguiente" title="Siguiente (→)">${ICONOS.der}</button>
   <span class="sep"></span>
-  <button class="desc" data-accion="panel" aria-expanded="false" aria-controls="panel" title="Ver todo para decidir (I)"><span id="corta"></span>${ICONOS.abrir}</button>
+  <label class="campo"><span class="vh" id="campo-et">Cambios para esta opción</span><input id="nota" type="text" maxlength="2000" autocomplete="off" aria-labelledby="campo-et"></label>
   <span class="sep"></span>
   <button class="ib" data-accion="comparar" aria-pressed="false" aria-label="Ver todas juntas (G)" title="Ver todas juntas (G)">${ICONOS.grilla}</button>
-  <button class="ib" data-accion="plegar" aria-label="Plegar la barra (B)" title="Plegar la barra (B)">${ICONOS.abajo}</button>
 </nav>
-<button class="lengueta" data-accion="desplegar" aria-label="Mostrar la barra (B)" title="Mostrar la barra (B)">${ICONOS.arriba}</button>
-<button class="lengueta-der" data-accion="panel" aria-label="Ver todo para decidir (I)" title="Ver todo para decidir (I)">${ICONOS.izq}<span>Elegir</span></button>
 <aside class="panel" id="panel" aria-label="Para decidir">
-  <div class="cab"><h1>${esc(l.titulo)}</h1><button class="ib" data-accion="panel" aria-label="Cerrar (Esc)" title="Cerrar (Esc)">${ICONOS.cerrar}</button></div>
-  <div class="cuerpo">
-    ${l.pregunta ? `<section><h2>La pregunta</h2><p class="pregunta" title="Tocá para leerla entera">${esc(l.pregunta)}</p></section>` : ""}
-    <section class="detalle" id="detalle" aria-live="polite"></section>
-    <section><h2>Todas las opciones</h2><div class="lista" id="lista"></div>
-      <p class="teclas meta">Flechas o 1 a 9 cambian de opción, G las muestra juntas, I abre y cierra esto, B pliega la barra, H esconde todo.</p>
-    </section>
-  </div>
-  <section class="eleccion" aria-label="Elegir">
-    <textarea class="nota" placeholder="¿Algo para cambiarle a la que elegís? (opcional)" aria-label="Nota para Claude">${esc(l.eleccion?.nota || "")}</textarea>
-    <div class="acciones"><button class="ninguna meta" data-elegir="">Ninguna me sirve</button><button class="elegir" id="elegir"></button></div>
-  </section>
+  <header class="cab"><h1>${esc(l.titulo)}</h1></header>
+  <div class="cuerpo" id="cuerpo" tabindex="0"></div>
+  <footer class="pie" id="pie"></footer>
 </aside>
 <div class="aviso" id="aviso" role="status"></div>
 <script>
 const D = ${datos};
 const $ = id => document.getElementById(id);
-const escena = $("escena"), nota = document.querySelector(".nota");
+const escena = $("escena"), nota = $("nota");
 const mem = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k + ":" + D.nombre, v); } catch {} } };
+const memJ = (k, d) => { try { return JSON.parse(mem.get(k)) || d; } catch { return d; } };
 const q = new URLSearchParams(location.search), FOTO = q.has("foto"), N = D.opciones.length;
 let comparar = (q.get("modo") || mem.get("modo")) === "comparar", actual = Math.min(+(mem.get("actual") || 0), N - 1);
+// Lo que escribió y marcó el usuario: notas por opción y cambios marcados ("C1:<huella del texto>" → su nota).
+// La huella es del texto: si Claude cambia ese renglón, la marca vieja se cae sola en vez de apuntar a otro.
+const huella = s => { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return h.toString(36); };
+const clave = (o, c) => o.id + ":" + huella(c);
+const notas = memJ("notas", {}), marcas = memJ("marcas", {});
+const validas = new Set(D.opciones.flatMap(o => o.cambios.map(c => clave(o, c))));
+for (const k of Object.keys(marcas)) if (!validas.has(k)) delete marcas[k];
+for (const k of Object.keys(notas)) if (!D.opciones.some(o => o.id === k)) delete notas[k];
+const cambioDe = k => { const [id, h] = k.split(":"), o = D.opciones.find(x => x.id === id), i = o ? o.cambios.findIndex(c => huella(c) === h) : -1; return { o, i, c: i >= 0 ? o.cambios[i] : "" }; };
+const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); };
 if (FOTO) document.body.classList.add("foto");
-// Arrancan plegadas: la barra como lengüeta y el panel cerrado, para ver la página sola
-if (!FOTO) document.body.classList.add("plegada");
-const panelAbierto = false;
 const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id);
 const activo = "/l/" + encodeURIComponent(D.nombre) + "/a/";
 const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const URLS = /(https?:\\/\\/[^\\s,;)]+)/;
-const corto = u => u.replace(/^https?:\\/\\/(www\\.)?/, "").slice(0, 48);
-const conLinks = t => String(t).split(URLS).map((p, i) => i % 2 ? '<a href="' + escH(p) + '" target="_blank" rel="noopener">' + escH(corto(p)) + "</a>" : escH(p)).join("");
-const tipo = o => /^usuario/i.test(o.fuente || "") ? ["tuya", "La tuya"] : /^propia/i.test(o.fuente || "") ? ["", "Propia"] : o.estandar ? ["estandar", "Estándar"] : o.fuente ? ["", "De fuentes"] : null;
+const URLS = /(https?:\\/\\/[^\\s,;)]+)/g;
+const sitio = u => { try { return new URL(u).hostname.replace(/^www\\./, ""); } catch { return u; } };
+const nombreDe = n => (n.charAt(0).toUpperCase() + n.slice(1)).replace(/-/g, " ");
+// La fuente sin direcciones: cada dirección pasa a su fila en «De dónde sale»
+const prosa = f => { let t = String(f || "").replace(/\\s*\\(\\s*https?:\\/\\/[^\\s)]+\\s*\\)/g, "").replace(URLS, "").replace(/^propia:\\s*/i, "").replace(/^usuario:\\s*/i, "Lo que trajiste: ").replace(/\\s+([,.;])/g, "$1").replace(/\\(\\s*\\)/g, "").replace(/:\\s*(?=[,.;]|$)/g, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const pastillas = o => { const p = []; if (o.recomendada) p.push(["recomendada", "Recomendada"]); if (/^usuario/i.test(o.fuente || "")) p.push(["tuya", "La tuya"]); else if (o.estandar) p.push(["estandar", "Estándar"]); else if (/^propia/i.test(o.fuente || "")) p.push(["", "Sin referencias"]); else if (o.fuente) p.push(["", "Con referencias"]); return p; };
+const htmlPas = (o, extra = "") => '<span class="pastillas">' + pastillas(o).map(([c, t]) => '<span class="pastilla ' + c + '">' + t + "</span>").join("") + extra + "</span>";
+// "entera" si eligió la opción, "partes" si eligió cambios sueltos de ella
+const elegida = o => { const e = D.eleccion; return !e ? "" : e.opcion === o.id ? "entera" : (e.cambios || []).some(c => c.opcion === o.id) ? "partes" : ""; };
+const marcaElegida = o => ({ entera: '<span class="pastilla elegida">Elegida</span>', partes: '<span class="pastilla elegida">Partes elegidas</span>' })[elegida(o)] || "";
+const estadoDe = o => { const nM = o.cambios.filter(c => clave(o, c) in marcas).length; return { entera: "Elegida", partes: "Elegiste partes" }[elegida(o)] || (nM ? nM + (nM === 1 ? " cambio marcado" : " cambios marcados") : "Sin elegir"); };
+const marcadas = () => Object.keys(marcas);
+// Repintar con innerHTML no tiene que sacarle el foco a quien usa el teclado: vuelve al botón equivalente
+function conFoco(fn) {
+  const a = document.activeElement, d = a?.dataset || {};
+  const sel = d.elegir !== undefined ? '[data-elegir="' + d.elegir + '"]' : d.accion ? '[data-accion="' + d.accion + '"]' : a?.classList?.contains("op") ? '.op[data-i="' + d.i + '"]' : null;
+  const enPie = !!a?.closest?.("#pie");
+  fn();
+  if (sel && !a.isConnected) (document.querySelector(sel) || (enPie && $("pie").querySelector(".btn")))?.focus({ preventScroll: true });
+}
+function sinAnimar() { document.body.classList.add("sin-anim"); clearTimeout(sinAnimar.t); sinAnimar.t = setTimeout(() => document.body.classList.remove("sin-anim"), 160); }
 function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2400); }
+
+// Los cambios de una opción, cada uno con su casilla y el campo para pedirle algo (aparece al marcar)
+function htmlCambios(o) {
+  if (!o.cambios.length) return '<p class="texto">' + escH(o.rotulo) + "</p>";
+  return '<ul class="cambios">' + o.cambios.map(c => { const k = clave(o, c), si = k in marcas;
+    return '<li class="cambio"><label><input type="checkbox" data-k="' + k + '"' + (si ? " checked" : "") + "><span>" + escH(c) + '</span></label><input class="cnota" type="text" data-kn="' + k + '" value="' + escH(marcas[k] || "") + '" placeholder="Qué le cambiarías (opcional)" aria-label="Cambio para ' + escH(o.id) + ": " + escH(c) + '"></li>'; }).join("") + "</ul>";
+}
 
 // Cartas: una por opción, todas cargadas desde el principio para pasar sin esperas
 const cartas = D.opciones.map((o, i) => {
   const c = document.createElement("div"); c.className = "carta fuera"; c.dataset.i = i; c.style.width = o.ancho + "px";
   const f = document.createElement("iframe"); f.src = url(o.id); f.title = "Opción " + o.id; f.tabIndex = -1; f.style.width = o.ancho + "px"; f.style.height = "900px"; c.style.height = "900px";
   c.appendChild(f);
-  const e = document.createElement("div"); e.className = "etq"; const t0 = tipo(o); e.innerHTML = "<b>" + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span>" + (t0 ? '<span class="pastilla ' + t0[0] + '">' + t0[1] + "</span>" : "");
+  const e = document.createElement("div"); e.className = "etq";
   escena.append(c, e);
   const medir = () => { const d = f.contentDocument; if (!d || !d.body) return; const h = Math.ceil(d.body.getBoundingClientRect().height); if (h && h !== o.alto) { o.alto = h; f.style.height = h + "px"; c.style.height = h + "px"; acomodar(); } };
   f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); });
   return { c, e, o };
 });
+function pintarEtq() { cartas.forEach(({ e, o }) => { e.innerHTML = '<div class="ecab"><b>' + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span></div>" + htmlPas(o, marcaElegida(o)) + htmlCambios(o); }); }
+
 function acomodar() {
-  const vw = document.documentElement.clientWidth - (document.body.classList.contains("con-panel") && innerWidth >= 900 ? Math.min(420, innerWidth) : 0), vh = innerHeight, m = 16, abajo = FOTO ? 16 : 96, gap = 20;
+  const B = document.body.classList, completa = B.contains("pc");
+  const vw = document.documentElement.clientWidth - (FOTO || completa || innerWidth < 900 ? 0 : 420), vh = innerHeight;
+  const m = 16, arriba = FOTO || completa ? 16 : 60, abajo = FOTO || completa ? 16 : 96, gap = 24;
   if (!comparar) {
     const { o } = cartas[actual], k = (vw - 2 * m) / o.ancho, alto = (o.alto || 900) * k;
-    cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + m + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + m + "px)"; });
-    escena.style.height = alto + m + abajo + "px";
+    cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + arriba + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + arriba + "px)"; });
+    escena.style.height = alto + arriba + abajo + "px";
     return;
   }
-  // Todas en una sola pantalla, centradas: se prueba cada cantidad de columnas y gana la que las deja más grandes.
-  // Debajo de cada una, su descripción entera; en cada fila las descripciones arrancan a la misma altura.
-  const W = vw - 2 * m, H = FOTO ? Infinity : vh - m - abajo, anchoMax = Math.max(...cartas.map(({ o }) => o.ancho));
+  // Todas en una pantalla. Cada carta lleva sus cambios al lado (columna de L px) o, si no entra, debajo.
+  // Se prueba cada cantidad de columnas y cada forma, y gana la que deja las cartas más grandes.
+  const W = vw - 2 * m, H = FOTO ? Infinity : vh - arriba - abajo, anchoMax = Math.max(...cartas.map(({ o }) => o.ancho)), L = 280;
   const altoDe = o => o.alto || 900;
-  const medirEtq = w => { cartas.forEach(({ e }) => { e.style.width = w + "px"; }); return Math.max(...cartas.map(({ e }) => e.offsetHeight)) + 12; };
-  let etq = 56, mejor = null;
+  const medirEtq = w => { cartas.forEach(({ e }) => { e.style.width = w + "px"; }); return Math.max(...cartas.map(({ e }) => e.offsetHeight)); };
+  const etqAlLado = medirEtq(L);
+  let mejor = null, etqAbajo = 120;
   for (let pasada = 0; pasada < 2; pasada++) {
     mejor = null;
     for (let cols = 1; cols <= N; cols++) {
-      const filas = Math.ceil(N / cols), cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (filas - 1)) / filas - etq;
-      const k = Math.min(...cartas.map(({ o }) => Math.min(cw / o.ancho, ch / altoDe(o))), 1);
-      if (!mejor || k > mejor.k + 1e-4) mejor = { cols, k };
+      const filas = Math.ceil(N / cols), cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (filas - 1)) / filas;
+      const kAbajo = Math.min(...cartas.map(({ o }) => Math.min(cw / o.ancho, (ch - etqAbajo - 12) / altoDe(o))), 1);
+      const kLado = cw - L - 20 > 160 && etqAlLado <= ch ? Math.min(...cartas.map(({ o }) => Math.min((cw - L - 20) / o.ancho, ch / altoDe(o))), 1) : 0;
+      for (const [k, lado] of [[kAbajo, false], [kLado, true]]) if (k > 0 && (!mejor || k > mejor.k + 1e-4)) mejor = { cols, k, lado };
     }
-    if (FOTO) mejor = { cols: D.columnas || Math.min(N, 2), k: Math.min(1, ((W - gap * ((D.columnas || Math.min(N, 2)) - 1)) / (D.columnas || Math.min(N, 2))) / anchoMax) };
-    etq = medirEtq(anchoMax * mejor.k);
+    if (FOTO) { const cols = D.columnas || Math.min(N, 2); mejor = { cols, k: Math.min(1, ((W - gap * (cols - 1)) / cols) / anchoMax), lado: false }; }
+    if (!mejor.lado) etqAbajo = medirEtq(anchoMax * mejor.k);
   }
-  const { cols, k } = mejor, celda = anchoMax * k, filas = [];
+  const { cols, k, lado } = mejor, celda = anchoMax * k + (lado ? L + 20 : 0), filas = [];
+  if (lado) medirEtq(L); else medirEtq(anchoMax * k);
   for (let i = 0; i < N; i += cols) filas.push(cartas.slice(i, i + cols));
-  const altosFila = filas.map(f => Math.max(...f.map(({ o }) => altoDe(o) * k)));
-  const total = altosFila.reduce((a, h) => a + h + etq, 0) + gap * (filas.length - 1);
+  const altosFila = filas.map(f => Math.max(...f.map(({ o, e }) => lado ? Math.max(altoDe(o) * k, e.offsetHeight) : altoDe(o) * k + 12 + e.offsetHeight)));
+  const total = altosFila.reduce((a, h) => a + h, 0) + gap * (filas.length - 1);
   const x0 = m + (W - (cols * celda + gap * (cols - 1))) / 2;
-  let y = m + (FOTO ? 0 : Math.max(0, (H - total) / 2));
+  let y = arriba + (FOTO ? 0 : Math.max(0, (H - total) / 2));
   filas.forEach((f, r) => {
     f.forEach((t, col) => {
-      const i = r * cols + col, x = x0 + col * (celda + gap) + (celda - t.o.ancho * k) / 2;
+      const i = r * cols + col, xc = x0 + col * (celda + gap), x = lado ? xc + anchoMax * k - t.o.ancho * k : xc + (anchoMax * k - t.o.ancho * k) / 2;
       t.c.style.transform = "translate(" + x + "px," + y + "px) scale(" + k + ")"; t.c.classList.remove("fuera"); t.c.classList.toggle("actual", i === actual);
-      t.e.style.transform = "translate(" + (x0 + col * (celda + gap)) + "px," + (y + altosFila[r] + 8) + "px)";
+      t.e.style.transform = lado ? "translate(" + (xc + anchoMax * k + 20) + "px," + y + "px)" : "translate(" + xc + "px," + (y + altoDe(t.o) * k + 12) + "px)";
     });
-    y += altosFila[r] + etq + gap;
+    y += altosFila[r] + gap;
   });
   escena.style.height = (FOTO ? y : Math.max(y, vh - abajo)) + abajo + "px";
 }
-function pintar(cambio) {
-  const o = D.opciones[actual], e = D.eleccion, ya = !!e && e.opcion === o.id;
+
+// Panel: con una opción, todo lo de esa opción; comparando, lo que marcaste y la lista
+function pintarPanel() {
+  const o = D.opciones[actual], cuerpo = $("cuerpo");
+  const lista = '<section><h3>Opciones</h3><div>' + D.opciones.map((x, i) => '<button class="op" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (x.recomendada ? '<span class="pastilla recomendada">Recomendada</span>' : "<span></span>") + "</button>").join("") + "</div></section>";
+  const teclas = '<p class="teclas meta">Flechas o 1 a 9 cambian de opción, G las muestra juntas y F pone pantalla completa (Escape la saca).</p>';
+  const preg = D.pregunta ? '<p class="preg">' + escH(D.pregunta) + "</p>" : "";
+  if (comparar) {
+    const ks = marcadas();
+    const lo = ks.length ? '<ul class="marcados">' + ks.map(k => { const { o: x, c } = cambioDe(k); return x ? '<li data-km="' + escH(k) + '"><span><span class="de">' + escH(x.id) + "</span> " + escH(c) + '</span><span class="su">' + (marcas[k] ? "Cambio: " + escH(marcas[k]) : "") + "</span></li>" : ""; }).join("") + "</ul>"
+      : '<p class="vacio">Marcá al lado de cada opción los cambios que querés. Podés juntar partes de varias. Tocá una opción para verla entera.</p>';
+    const ns = Object.entries(notas).filter(([, v]) => v.trim());
+    const lasNotas = ns.length ? '<section><h3>Tus notas</h3><ul class="marcados">' + ns.map(([id, v]) => '<li><span><span class="de">' + escH(id) + "</span> " + escH(v) + "</span></li>").join("") + "</ul></section>" : "";
+    cuerpo.innerHTML = preg + '<section><h3>Lo que marcaste' + (ks.length ? '<span class="cuenta">' + ks.length + "</span>" : "") + "</h3>" + lo + "</section>" + lasNotas + lista + teclas;
+  } else {
+    const urls = (o.fuente || "").match(URLS) || [];
+    const refs = D.refs.filter(r => urls.some(u => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
+    const sueltas = urls.filter(u => !refs.some(r => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
+    const fila = (n, u, cap) => '<div class="fila">' + (cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="Ver la captura de ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini"></span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span></span></div>";
+    const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0])).concat(sueltas.map(u => fila(sitio(u), u)));
+    cuerpo.innerHTML = preg +
+      '<div class="tit"><span class="id">' + escH(o.id) + "</span><h2>" + escH(o.rotulo || "") + "</h2></div>" +
+      '<dl class="props"><dt>Tipo</dt><dd>' + htmlPas(o) + '</dd><dt>Estado</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" +
+      "<section><h3>Qué trae</h3>" + htmlCambios(o) + "</section>" +
+      (o.fundamentos.length ? "<section><h3>Por qué funciona</h3>" + o.fundamentos.map(f => '<div class="fund">' + (f.url ? '<a href="' + escH(f.url) + '" target="_blank" rel="noopener">' + escH(f.nombre) + "</a>" : "<b>" + escH(f.nombre) + "</b>") + '<p class="meta">' + escH(f.texto || "") + "</p></div>").join("") + "</section>" : "") +
+      (o.fuente ? '<section><h3>De dónde sale' + (fuentes.length ? '<span class="cuenta">' + fuentes.length + "</span>" : "") + "</h3>" + (fuentes.length ? '<div class="filas">' + fuentes.join("") + "</div>" : "") + '<p class="texto">' + escH(prosa(o.fuente)) + "</p></section>" : "") +
+      lista + teclas;
+  }
+  pintarPie();
+}
+function pintarPie() {
+  const o = D.opciones[actual], ks = marcadas(), ya = elegida(o) === "entera";
+  const de = [...new Set(ks.map(k => k.split(":")[0]))];
+  conFoco(() => { $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + (ks.length === 1 ? " cambio" : " cambios") + " de " + de.join(", ").replace(/, ([^,]*)$/, " y $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">Desmarcar todo</button></div>' : "") +
+    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">Elegir lo marcado</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? "Elegida" : "Elegir " + escH(o.id)) + "</button>") +
+    '<button class="btn borde" data-elegir="">Ninguna me sirve</button></div>'; });
+}
+function pintar() {
+  const o = D.opciones[actual];
   document.body.classList.toggle("comparar", comparar);
   document.querySelector('[data-accion="comparar"]').setAttribute("aria-pressed", comparar);
-  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> de " + N + (ya ? ' <span class="pastilla elegida ya-elegida">Elegida</span>' : "");
-  $("corta").textContent = o.rotulo || "Ver todo para decidir";
-  $("lista").innerHTML = D.opciones.map((x, i) => { const t = tipo(x); return '<button class="item" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (t ? '<span class="pastilla ' + t[0] + '">' + t[1] + "</span>" : "<span></span>") + "</button>"; }).join("");
-  const det = $("detalle"), t = tipo(o);
-  const urls = (o.fuente || "").match(new RegExp(URLS.source, "g")) || [];
-  const refs = D.refs.filter(r => r.capturas.length && urls.some(u => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
-  const html = "<h2>" + escH(o.id) + "</h2><p class=\\"titulo\\">" + escH(o.rotulo || "") + "</p>" +
-    '<div class="pastillas">' + (t ? '<span class="pastilla ' + t[0] + '">' + t[1] + "</span>" : "") + (ya ? '<span class="pastilla elegida">Elegida</span>' : "") + "</div>" +
-    (o.fuente ? '<p class="fuente">' + conLinks(o.fuente) + "</p>" : "") +
-    (refs.length ? '<div class="refs">' + refs.map(r => '<div class="ref"><a href="' + activo + "referencias/" + encodeURIComponent(r.capturas[0]) + '" target="_blank" rel="noopener"><img src="' + activo + "referencias/" + encodeURIComponent(r.capturas[0]) + '" alt="Captura de ' + escH(r.nombre) + '" loading="lazy"></a><span class="sitio meta">' + escH(r.nombre) + ' <a href="' + escH(r.url) + '" target="_blank" rel="noopener">' + escH(corto(r.url)) + "</a></span></div>").join("") + "</div>" : "");
-  if (cambio) { det.classList.add("cambiando"); setTimeout(() => { det.innerHTML = html; det.classList.remove("cambiando"); }, 160); } else det.innerHTML = html;
-  const b = $("elegir"); b.dataset.elegir = o.id; b.textContent = ya ? "Opción elegida" : "Elegir opción"; b.classList.toggle("ya", ya);
+  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> de " + N + (marcaElegida(o) ? " " + marcaElegida(o).replace("pastilla elegida", "pastilla elegida ya-elegida") : "");
+  nota.value = notas[o.id] || ""; nota.placeholder = "Cambios para " + o.id + " (opcional)"; $("campo-et").textContent = "Cambios para " + o.id;
+  conFoco(pintarPanel); acomodar();
+}
+function ir(i) { actual = (i + N) % N; mem.set("actual", actual); sinAnimar(); pintar(); }
+function verComparar(si) { comparar = si; mem.set("modo", si ? "comparar" : "una"); if (si) scrollTo({ top: 0 }); pintar(); }
+// Pantalla completa: esconde todo; Escape (o salir de la pantalla completa del navegador) lo vuelve
+function completa(si) {
+  document.body.classList.toggle("pc", si);
+  document.querySelector(".bpc").setAttribute("aria-pressed", si);
+  if (si && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  if (!si && document.fullscreenElement) document.exitFullscreen().catch(() => {});
   acomodar();
 }
-function ir(i) { actual = (i + N) % N; mem.set("actual", actual); pintar(true); }
-function verComparar(si) { comparar = si; mem.set("modo", si ? "comparar" : "una"); if (si) scrollTo({ top: 0 }); pintar(); }
-function panel(si) { document.body.classList.toggle("con-panel", si); document.querySelectorAll('[data-accion="panel"].desc').forEach(b => b.setAttribute("aria-expanded", si)); mem.set("panel", si ? "1" : "0"); acomodar(); }
-function plegar(si) { document.body.classList.toggle("plegada", si); mem.set("plegada", si ? "1" : "0"); }
-async function elegir(opcion) {
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("pc")) completa(false); });
+// Marcar un cambio desde el panel o desde comparar: las dos casillas quedan iguales
+function marcar(k, si) {
+  if (si) marcas[k] = marcas[k] || ""; else delete marcas[k];
+  guardar();
+  document.querySelectorAll('[data-k="' + k + '"]').forEach(x => { x.checked = si; });
+  if (comparar) conFoco(pintarPanel); else { pintarPie(); const dd = $("estado"); if (dd) dd.textContent = estadoDe(D.opciones[actual]); }
+  acomodar();
+}
+async function elegir(cual) {
+  const ks = cual === "marcado" ? marcadas() : [];
+  const cambios = ks.map(k => { const { o, i } = cambioDe(k); return o && i >= 0 ? { opcion: o.id, i, nota: marcas[k] || "" } : null; }).filter(Boolean);
+  const opcion = cual && cual !== "marcado" ? cual : null;
+  const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
   try {
-    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, nota: nota.value.trim() }) });
-    if (r.ok) { D.eleccion = await r.json(); pintar(); avisar(opcion ? "Elegiste " + opcion + ". Claude ya lo ve." : "Marcaste que ninguna sirve. Claude ya lo ve."); }
+    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, cambios, notas: conNota, nota: opcion ? (notas[opcion] || "").trim() : "" }) });
+    if (r.ok) { D.eleccion = await r.json(); pintarEtq(); pintar(); avisar(opcion ? "Elegiste " + opcion + ". Claude ya lo ve." : cambios.length ? "Elegiste " + cambios.length + (cambios.length === 1 ? " cambio" : " cambios") + ". Claude ya lo ve." : "Marcaste que ninguna sirve. Claude ya lo ve."); }
     else avisar("No se pudo guardar: " + (await r.text()));
   } catch { avisar("No se pudo guardar: el servidor no responde."); }
 }
 document.addEventListener("click", ev => {
+  if (ev.target.closest(".cambio, .etq input")) return;
   const carta = ev.target.closest(".carta"); if (carta && comparar) { actual = +carta.dataset.i; mem.set("actual", actual); return verComparar(false); }
-  const preg = ev.target.closest(".pregunta"); if (preg) return preg.classList.toggle("entera");
-  const item = ev.target.closest(".item"); if (item) return ir(+item.dataset.i);
+  const op = ev.target.closest(".op"); if (op) { actual = +op.dataset.i; mem.set("actual", actual); return comparar ? verComparar(false) : ir(actual); }
   const el = ev.target.closest("[data-elegir]"); if (el) return elegir(el.dataset.elegir || null);
   const a = ev.target.closest("[data-accion]")?.dataset.accion; if (!a) return;
   if (a === "anterior") ir(actual - 1);
   else if (a === "siguiente") ir(actual + 1);
   else if (a === "comparar") verComparar(!comparar);
-  else if (a === "panel") panel(!document.body.classList.contains("con-panel"));
-  else if (a === "plegar") plegar(true);
-  else if (a === "desplegar") plegar(false);
+  else if (a === "completa") completa(true);
+  else if (a === "desmarcar") { for (const k of marcadas()) delete marcas[k]; guardar(); pintarEtq(); pintar(); }
+});
+document.addEventListener("change", ev => { const k = ev.target.dataset?.k; if (k) marcar(k, ev.target.checked); });
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t === nota) { notas[D.opciones[actual].id] = t.value; guardar(); return; }
+  const k = t.dataset?.kn; if (!k) return;
+  marcas[k] = t.value; guardar();
+  document.querySelectorAll('[data-kn="' + k + '"]').forEach(x => { if (x !== t) x.value = t.value; });
+  if (comparar) { const su = [...document.querySelectorAll(".marcados li")].find(li => li.dataset.km === k)?.querySelector(".su"); if (su) su.textContent = t.value ? "Cambio: " + t.value : ""; }
 });
 document.addEventListener("keydown", e => {
-  if (e.target === nota || e.ctrlKey || e.metaKey || e.altKey) return;
+  // Escribir en un campo no dispara atajos; una casilla marcada con el teclado, sí deja usarlos
+  const escribiendo = e.target.matches?.("input:not([type=checkbox]),textarea,select,[contenteditable]");
+  if (e.key === "Escape") { if (document.body.classList.contains("pc")) completa(false); else if (escribiendo) e.target.blur(); else if (comparar) verComparar(false); return; }
+  if (escribiendo || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
+  if (e.repeat && !/^arrow/.test(k)) return;
   if (e.key === "ArrowRight") ir(actual + 1);
   else if (e.key === "ArrowLeft") ir(actual - 1);
   else if (/^[1-9]$/.test(e.key) && +e.key <= N) ir(+e.key - 1);
   else if (k === "g") verComparar(!comparar);
-  else if (k === "i") panel(!document.body.classList.contains("con-panel"));
-  else if (k === "b") plegar(!document.body.classList.contains("plegada"));
-  else if (k === "h") document.body.classList.toggle("oculto");
-  else if (e.key === "Escape") { if (document.body.classList.contains("con-panel")) panel(false); else if (comparar) verComparar(false); else document.body.classList.remove("oculto"); }
+  else if (k === "f") completa(!document.body.classList.contains("pc"));
   else return;
   e.preventDefault();
 });
-addEventListener("resize", acomodar);
-// Si Claude cambia un archivo de la lámina, se recarga sola (la nota escrita se guarda antes).
-const cambios = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
-cambios.onmessage = () => { try { sessionStorage.setItem("nota:" + D.nombre, nota.value); } catch {} location.reload(); };
-try { const g = sessionStorage.getItem("nota:" + D.nombre); if (g) { nota.value = g; sessionStorage.removeItem("nota:" + D.nombre); } } catch {}
+addEventListener("resize", () => { sinAnimar(); acomodar(); });
+// Si Claude cambia un archivo de la lámina, se recarga sola (lo escrito y marcado ya está guardado).
+const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
+cambiosSrv.onmessage = () => location.reload();
 // Primera vez sin animar (que no se vea todo volando al cargar)
 document.body.style.setProperty("--sale", "steps(1,start)");
 document.querySelectorAll(".carta").forEach(c => c.style.transition = "none");
-pintar(); panel(panelAbierto && !FOTO);
+pintarEtq(); pintar();
 requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.removeProperty("--sale"); document.querySelectorAll(".carta").forEach(c => c.style.transition = ""); }));
 </script></body></html>`;
 }
@@ -503,7 +607,15 @@ function servir() {
         if (!l) { res.writeHead(404); return res.end("no existe la lámina"); }
         const o = b.opcion ? l.opciones.find(x => x.id === b.opcion) : null;
         if (b.opcion && !o) { res.writeHead(400); return res.end("no existe esa opción"); }
-        const e = { opcion: o?.id || null, rotulo: o?.rotulo || null, nota: String(b.nota || "").slice(0, 2000), hora: new Date().toISOString() };
+        // Elegir partes: cada cambio marcado (de la opción que sea) con lo que el usuario le cambiaría
+        const cambios = (Array.isArray(b.cambios) ? b.cambios : []).slice(0, 60).map(c => {
+          const x = l.opciones.find(y => y.id === c?.opcion), t = x?.cambios?.[Number(c.i)];
+          return t ? { opcion: x.id, cambio: t, nota: String(c.nota || "").trim().slice(0, 1000) } : null;
+        }).filter(Boolean);
+        // Lo que escribió en la barra para cada opción
+        const notas = Object.fromEntries(Object.entries(b.notas && typeof b.notas === "object" ? b.notas : {})
+          .filter(([id, v]) => l.opciones.some(x => x.id === id) && String(v).trim()).map(([id, v]) => [id, String(v).trim().slice(0, 2000)]));
+        const e = { opcion: o?.id || null, rotulo: o?.rotulo || null, cambios, notas, nota: String(b.nota || "").slice(0, 2000), hora: new Date().toISOString() };
         const d = dirDe(l.nombre);
         fs.writeFileSync(path.join(d, "eleccion.json"), JSON.stringify(e, null, 2));
         fs.appendFileSync(path.join(d, "historial.jsonl"), JSON.stringify(e) + "\n");
@@ -570,11 +682,29 @@ function controlarFuentes(l) {
   for (const o of l.opciones) {
     const f = String(o.fuente || "").trim();
     if (!links(f).length && !/^(propia|usuario):\s*\S.{10,}/i.test(f)) faltan.push(`${o.id}: falta "fuente" con el link leído (o «propia: <razón>», «usuario: <qué trajo>»)`);
-    if (!String(o.rotulo || "").trim() || /^Qué cambia y dónde/.test(o.rotulo)) faltan.push(`${o.id}: falta el "rotulo" (qué cambia y dónde, en lo que se ve)`);
+    const r = String(o.rotulo || "").trim();
+    if (!r || /^(Qué cambia y dónde|Qué la distingue)/.test(r)) faltan.push(`${o.id}: falta el "rotulo" (qué la distingue de las otras, en pocas palabras)`);
+    else if (r.length > MAX_ROTULO) faltan.push(`${o.id}: el "rotulo" tiene ${r.length} letras; hasta ${MAX_ROTULO} (el detalle va en "cambios")`);
+    const c = Array.isArray(o.cambios) ? o.cambios.map(x => String(x).trim()).filter(Boolean) : [];
+    if (c.length < 2 || c.length > 6 || c.some(x => /^…$|^Qué trae/.test(x))) faltan.push(`${o.id}: "cambios" lleva de 2 a 6 renglones con lo que trae esta opción que las otras no (cada uno se puede elegir suelto)`);
+    for (const x of c) if (x.length > MAX_CAMBIO) faltan.push(`${o.id}: el cambio «${x.slice(0, 40)}…» tiene ${x.length} letras; hasta ${MAX_CAMBIO}`);
+    const fu = Array.isArray(o.fundamentos) ? o.fundamentos.filter(f => f && String(f.nombre || "").trim() && String(f.texto || "").trim() && links(f.url).length) : [];
+    if (!fu.length) faltan.push(`${o.id}: falta "fundamentos": al menos un principio de diseño probado que la sostenga, con su link leído ({ "nombre", "texto", "url" })`);
   }
+  const rec = l.opciones.filter(o => o.recomendada).length;
+  if (rec !== 1) faltan.push(`una opción (y una sola) lleva "recomendada": true, la que Claude elegiría; puede ser la estándar (hay ${rec})`);
+  if (String(l.pregunta || "").length > MAX_PREGUNTA) faltan.push(`la "pregunta" tiene ${String(l.pregunta).length} letras; hasta ${MAX_PREGUNTA} (qué se decide y la pregunta; el resto va en cada opción)`);
   return faltan;
 }
-const resumen = e => !e ? "sin elegir" : `${e.opcion ? `eligió ${e.opcion}${e.rotulo ? ` («${e.rotulo}»)` : ""}` : "ninguna le sirve"}${e.nota ? `\nnota: ${e.nota}` : ""}\n(${e.hora})`;
+const MAX_ROTULO = 70, MAX_CAMBIO = 90, MAX_PREGUNTA = 220;
+const resumen = e => {
+  if (!e) return "sin elegir";
+  const c = e.cambios || [];
+  const que = e.opcion ? `eligió ${e.opcion}${e.rotulo ? ` («${e.rotulo}»)` : ""}`
+    : c.length ? `eligió ${c.length} cambio(s) sueltos:${c.map(x => `\n- ${x.opcion}: ${x.cambio}${x.nota ? ` (cambio: ${x.nota})` : ""}`).join("")}` : "ninguna le sirve";
+  const otras = Object.entries(e.notas || {}).filter(([id]) => id !== e.opcion).map(([id, v]) => `\nnota para ${id}: ${v}`).join("");
+  return `${que}${e.nota ? `\nnota: ${e.nota}` : ""}${otras}\n(${e.hora})`;
+};
 
 // Playwright: el del proyecto, el que esté junto a la skill o el instalado global (npm i -g playwright).
 function cargarPlaywright() {
@@ -717,7 +847,7 @@ try {
     const d = dirDe(n);
     if (fs.existsSync(path.join(d, "lamina.json"))) { console.error("Ya existe"); process.exit(1); }
     fs.mkdirSync(d, { recursive: true });
-    const opciones = Array.from({ length: +cant }, (_, i) => ({ id: `${letra}${i + 1}`, rotulo: "Qué cambia y dónde, en lo que se ve", fuente: "" }));
+    const opciones = Array.from({ length: +cant }, (_, i) => ({ id: `${letra}${i + 1}`, rotulo: "Qué la distingue, en pocas palabras", cambios: ["Qué trae que las otras no", "…"], fundamentos: [{ nombre: "", texto: "", url: "" }], fuente: "" }));
     fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify({ titulo: `${letra} · `, pregunta: "", ancho: Number(opt("ancho", ANCHO)), referencias: [], opciones }, null, 2));
     for (const o of opciones) fs.writeFileSync(path.join(d, `${o.id}.html`), `<!-- ${o.id}: solo el cuerpo; sistema.css y estilo.css ya están cargados -->\n`);
     fs.writeFileSync(path.join(d, "estilo.css"), "/* Lo común a todas las opciones de esta lámina. Las variables y clases del proyecto vienen en sistema.css */\n");

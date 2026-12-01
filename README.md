@@ -1,10 +1,10 @@
 # design-selector
 
 Skill para [Claude Code](https://claude.com/claude-code): cuando hay que decidir algo de diseño, Claude arma las
-opciones como **láminas en HTML**, vos las mirás en tu navegador y elegís con **«Elijo esta»**. Claude lee tu elección
-(y la nota que le dejes) y sigue solo con la elegida, en Figma o en el código.
+opciones como **láminas en HTML**, vos las mirás en tu navegador y elegís una entera o **marcás cambios sueltos de
+varias**, cada uno con lo que le cambiarías. Claude lee tu elección y sigue solo con eso, en Figma o en el código.
 
-![Lámina de ejemplo: seis formas de moverse entre las notas de un carrusel, con su rótulo, sus fuentes y el botón «Elijo esta»](docs/lamina.png)
+![Lámina de ejemplo: seis formas de moverse entre las notas de un carrusel, con el panel de la derecha: qué trae cada opción con su casilla, por qué funciona y de dónde sale](docs/lamina.png)
 
 ## Por qué
 
@@ -12,9 +12,12 @@ opciones como **láminas en HTML**, vos las mirás en tu navegador y elegís con
   rápido, se pueden tocar (flechas, teclado, panel táctil) y a Figma pasa una sola.
 - **Investiga antes de dibujar.** Cada opción dice de dónde sale (los links leídos, «propia: la razón» o «usuario: lo
   que trajiste»). Una es el **estándar**, decidido contando las referencias capturadas con Playwright (librerías más
-  usadas y sitios reales), nunca por una sola fuente. Si falta algo de eso, la lámina no se abre.
-- **Una lámina, una pregunta.** Cada lámina compara una sola cosa. Los rótulos dicen qué cambia y dónde, en lo que se
-  ve, sin nombres internos.
+  usadas y sitios reales), nunca por una sola fuente. Otra es la **recomendada**. Si falta algo de eso, la lámina no se
+  abre.
+- **Con fundamentos.** Cada opción trae al menos un principio de diseño probado que la sostiene (leyes de UX,
+  heurísticas de Nielsen, WCAG, Material, Apple HIG), con su link.
+- **Una lámina, una pregunta.** Cada lámina compara una sola cosa. El rótulo dice en pocas palabras qué distingue a
+  cada opción y debajo va la lista de lo que trae, para marcar lo que querés de cada una sin abrirlas.
 - **Con tus tokens.** Las opciones usan los colores, medidas y letras de tu proyecto: un CSS que ya tengas o las
   variables y estilos de texto de tu archivo de Figma.
 
@@ -94,10 +97,11 @@ que sale a internet son las páginas de referencia que `investigar` abre con Pla
 
 ## In English
 
-A Claude Code skill: design options are built as HTML boards that you compare in your browser and pick with
-«Elijo esta» ("I pick this one"). Claude reads your choice and only the chosen option moves on to Figma or code.
-Every option must cite the sources it was researched from, and one of them is the standard, chosen by counting
-captured references. The skill and its messages are in Spanish.
+A Claude Code skill: design options are built as HTML boards that you compare in your browser. You pick one, or tick
+single changes from several options and note what you'd change in each. Claude reads your choice and only that moves
+on to Figma or code. Every option must cite the sources it was researched from and at least one proven design
+principle with its link; one of them is the standard, chosen by counting captured references, and one is
+recommended. The skill and its messages are in Spanish.
 
 ## Licencia
 

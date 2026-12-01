@@ -1,49 +1,171 @@
 {
   "titulo": "F · Moverse entre las notas de un grupo",
-  "pregunta": "Un grupo con 12 notas, de la más importante a la menos. Las tarjetas son iguales en todas; cambia solo cómo pasás de unas a otras. Probá las flechas, los puntos, el panel táctil o las flechas del teclado. ¿Cuál va en todos los grupos?",
+  "pregunta": "Cómo se pasa de unas notas a otras en un grupo de 12. Las tarjetas son iguales en todas: probá las flechas, los puntos, el panel táctil y el teclado. ¿Cuál va en todos los grupos?",
   "ancho": 840,
   "columnas": 2,
   "referencias": [
-    { "nombre": "swiper-flechas", "url": "https://swiperjs.com/demos/020-navigation/core.html", "ancho": 1100, "alto": 560 },
-    { "nombre": "swiper-puntos", "url": "https://swiperjs.com/demos/030-pagination/core.html", "ancho": 1100, "alto": 560 },
-    { "nombre": "swiper-cuenta", "url": "https://swiperjs.com/demos/060-pagination-fraction/core.html", "ancho": 1100, "alto": 560 },
-    { "nombre": "splide", "url": "https://splidejs.com/", "selector": ".splide", "cuantas": 2 },
-    { "nombre": "splide-avance", "url": "https://splidejs.com/tutorials/carousel-progress/", "selector": ".splide" },
-    { "nombre": "embla", "url": "https://www.embla-carousel.com/docs/examples/predefined", "selector": ".embla", "cuantas": 2 },
-    { "nombre": "apple-store", "url": "https://www.apple.com/store", "buscar": "next|siguiente|scroll right" },
-    { "nombre": "airbnb", "url": "https://www.airbnb.com/", "buscar": "next|siguiente" }
+    {
+      "nombre": "swiper-flechas",
+      "url": "https://swiperjs.com/demos/020-navigation/core.html",
+      "ancho": 1100,
+      "alto": 560
+    },
+    {
+      "nombre": "swiper-puntos",
+      "url": "https://swiperjs.com/demos/030-pagination/core.html",
+      "ancho": 1100,
+      "alto": 560
+    },
+    {
+      "nombre": "swiper-cuenta",
+      "url": "https://swiperjs.com/demos/060-pagination-fraction/core.html",
+      "ancho": 1100,
+      "alto": 560
+    },
+    {
+      "nombre": "splide",
+      "url": "https://splidejs.com/",
+      "selector": ".splide",
+      "cuantas": 2
+    },
+    {
+      "nombre": "splide-avance",
+      "url": "https://splidejs.com/tutorials/carousel-progress/",
+      "selector": ".splide"
+    },
+    {
+      "nombre": "embla",
+      "url": "https://www.embla-carousel.com/docs/examples/predefined",
+      "selector": ".embla",
+      "cuantas": 2
+    },
+    {
+      "nombre": "apple-store",
+      "url": "https://www.apple.com/store",
+      "buscar": "next|siguiente|scroll right"
+    },
+    {
+      "nombre": "airbnb",
+      "url": "https://www.airbnb.com/",
+      "buscar": "next|siguiente"
+    }
   ],
   "opciones": [
     {
       "id": "F1",
-      "rotulo": "La de la página que trajiste: dos flechas abajo a la izquierda (la de volver, apagada al principio) y puntos abajo a la derecha, el de la tanda que ves alargado. Las flechas, sin círculo ni fondo",
-      "fuente": "usuario: la página de referencia que trajo (flechas abajo a la izquierda, punto alargado); de las librerías leídas, solo Embla pone flechas y puntos en ese lugar por defecto: https://www.embla-carousel.com/docs/examples/predefined"
+      "rotulo": "Flechas abajo a la izquierda y puntos a la derecha",
+      "fuente": "usuario: la página de referencia que trajo (flechas abajo a la izquierda, punto alargado); de las librerías leídas, solo Embla pone flechas y puntos en ese lugar por defecto: https://www.embla-carousel.com/docs/examples/predefined",
+      "cambios": [
+        "Dos flechas juntas abajo a la izquierda, sin círculo ni fondo",
+        "La de volver, apagada al principio",
+        "Puntos abajo a la derecha; el de la tanda que ves, alargado"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Visibilidad del estado (NN/g, heurística 1)",
+          "texto": "El punto alargado dice en qué tanda estás sin contar.",
+          "url": "https://www.nngroup.com/articles/visibility-system-status/"
+        }
+      ]
     },
     {
       "id": "F2",
-      "rotulo": "Flechas juntas abajo a la izquierda y «1 a 3 de 12» a la derecha, en lugar de puntos",
-      "fuente": "propia: repite la regla de otro carrusel ya decidido en el proyecto (flechas juntas a la izquierda, cuántas se ven de cuántas, nunca una tarjeta cortada), sobre el lugar de las flechas de https://www.embla-carousel.com/docs/examples/predefined"
+      "rotulo": "Flechas abajo a la izquierda y «1 a 3 de 12» a la derecha",
+      "fuente": "propia: repite la regla de otro carrusel ya decidido en el proyecto (flechas juntas a la izquierda, cuántas se ven de cuántas, nunca una tarjeta cortada), sobre el lugar de las flechas de https://www.embla-carousel.com/docs/examples/predefined",
+      "cambios": [
+        "Dos flechas juntas abajo a la izquierda",
+        "«1 a 3 de 12» en lugar de puntos",
+        "Nunca se ve una tarjeta cortada"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Visibilidad del estado (NN/g, heurística 1)",
+          "texto": "«1 a 3 de 12» dice dónde estás y cuánto falta, en palabras.",
+          "url": "https://www.nngroup.com/articles/visibility-system-status/"
+        },
+        {
+          "nombre": "Consistencia y estándares (NN/g, heurística 4)",
+          "texto": "Repite la regla de otro carrusel ya decidido en el proyecto.",
+          "url": "https://www.nngroup.com/articles/consistency-and-standards/"
+        }
+      ]
     },
     {
       "id": "F3",
-      "rotulo": "Lo que más se repite: flechas a los costados, encima de las notas a la altura de la foto, y puntos abajo al centro. Cada flecha aparece solo cuando sirve",
+      "rotulo": "Flechas a los costados y puntos abajo al centro",
       "fuente": "por defecto en Swiper https://swiperjs.com/demos/020-navigation/core.html y https://swiperjs.com/demos/030-pagination/core.html y en Splide https://splidejs.com/ (flechas a los costados, puntos al centro); botón con fondo y sombra porque va encima de las fotos, como en https://www.apple.com/store",
-      "estandar": true
+      "estandar": true,
+      "recomendada": true,
+      "cambios": [
+        "Flechas a los costados, encima de las notas, a la altura de la foto",
+        "Cada flecha aparece solo cuando sirve",
+        "Puntos abajo al centro",
+        "Botón con fondo y sombra para que se vea sobre las fotos"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Ley de Jakob",
+          "texto": "La gente usa sobre todo otros sitios: espera que el carrusel ande como los que ya conoce.",
+          "url": "https://lawsofux.com/jakobs-law/"
+        }
+      ]
     },
     {
       "id": "F4",
-      "rotulo": "Flechas chicas arriba a la derecha, en el renglón del título, con «1 a 3 de 12» al lado. Abajo de las notas no hay nada",
-      "fuente": "flechas junto al título, la de volver apagada, como Airbnb https://www.airbnb.com/ ; la cuenta escrita sale de la fracción de Swiper https://swiperjs.com/demos/060-pagination-fraction/core.html"
+      "rotulo": "Flechas chicas arriba a la derecha, junto al título",
+      "fuente": "flechas junto al título, la de volver apagada, como Airbnb https://www.airbnb.com/ ; la cuenta escrita sale de la fracción de Swiper https://swiperjs.com/demos/060-pagination-fraction/core.html",
+      "cambios": [
+        "Flechas en el renglón del título, la de volver apagada",
+        "«1 a 3 de 12» al lado de las flechas",
+        "Abajo de las notas no hay nada"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Ley de proximidad",
+          "texto": "Las flechas junto al título se leen como parte de ese grupo.",
+          "url": "https://lawsofux.com/law-of-proximity/"
+        }
+      ]
     },
     {
       "id": "F5",
-      "rotulo": "La cuarta nota se asoma cortada en el borde derecho; abajo, flechas a la izquierda y una barra que se llena a medida que avanzás",
-      "fuente": "barra de avance abajo del carrusel, como el ejemplo de Splide https://splidejs.com/tutorials/carousel-progress/ ; la tarjeta siguiente asomada, como la fila de productos de https://www.apple.com/store"
+      "rotulo": "La cuarta nota asomada y una barra de avance abajo",
+      "fuente": "barra de avance abajo del carrusel, como el ejemplo de Splide https://splidejs.com/tutorials/carousel-progress/ ; la tarjeta siguiente asomada, como la fila de productos de https://www.apple.com/store",
+      "cambios": [
+        "La cuarta nota se asoma cortada en el borde derecho",
+        "Flechas abajo a la izquierda",
+        "Una barra que se llena a medida que avanzás"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Efecto de gradiente de meta",
+          "texto": "Ver cuánto falta para el final empuja a seguir pasando.",
+          "url": "https://lawsofux.com/goal-gradient-effect/"
+        }
+      ]
     },
     {
       "id": "F6",
-      "rotulo": "Cada nota lleva arriba su número de importancia (1, 2, 3…): el número dice por dónde vas, sin puntos. Para pasar, franjas angostas sobre los bordes izquierdo y derecho",
-      "fuente": "propia: las notas ya vienen ordenadas por importancia, así que el número reemplaza a los puntos y además informa; las franjas en los bordes dejan libre el renglón de abajo"
+      "rotulo": "Cada nota con su número de importancia y franjas en los bordes",
+      "fuente": "propia: las notas ya vienen ordenadas por importancia, así que el número reemplaza a los puntos y además informa; las franjas en los bordes dejan libre el renglón de abajo",
+      "cambios": [
+        "Arriba de cada nota, su número de importancia (1, 2, 3…)",
+        "Sin puntos: el número dice por dónde vas",
+        "Para pasar, franjas angostas sobre los bordes",
+        "El renglón de abajo queda libre"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Visibilidad del estado (NN/g, heurística 1)",
+          "texto": "El número dice dónde estás y además cuánto importa la nota.",
+          "url": "https://www.nngroup.com/articles/visibility-system-status/"
+        },
+        {
+          "nombre": "Ley de Fitts",
+          "texto": "Una franja de todo el alto es un blanco grande: se toca rápido.",
+          "url": "https://lawsofux.com/fittss-law/"
+        }
+      ]
     }
   ]
 }

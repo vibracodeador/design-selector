@@ -1,13 +1,13 @@
 ---
 name: design-selector
-description: Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador y elige con «Elijo esta»; Claude lee la elección y solo la elegida pasa a Figma o al código. Obliga a investigar antes de dibujar (cada opción con su fuente leída, el estándar sacado de contar referencias capturadas con Playwright). Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, y cuando el usuario pide elegir algo visual.
+description: Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador; elige una opción entera o marca cambios sueltos de varias, con lo que le cambiaría a cada uno. Claude lee la elección y solo lo elegido pasa a Figma o al código. Obliga a investigar antes de dibujar (cada opción con su fuente leída, sus fundamentos de diseño con link y el estándar sacado de contar referencias capturadas con Playwright). Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, y cuando el usuario pide elegir algo visual.
 ---
 
 # design-selector: láminas de opciones en HTML
 
 Una **lámina** es una página local con las opciones de **una** decisión de diseño, lado a lado o de a una a tamaño
-real. El usuario toca «Elijo esta» (con una nota opcional) o «Ninguna me sirve», y la elección queda en un archivo
-que Claude lee. Dibujar las opciones en HTML es mucho más barato que en Figma, y a Figma o al código pasa solo la
+real. El usuario elige una opción entera, marca cambios sueltos de varias (cada uno con lo que le cambiaría) o toca
+«Ninguna me sirve», y la elección queda en un archivo que Claude lee. Dibujar las opciones en HTML es mucho más barato que en Figma, y a Figma o al código pasa solo la
 elegida.
 
 ## Comandos
@@ -29,7 +29,7 @@ node S parar                                             # apaga el servidor (de
   dice cómo instalarlo (`npm i -g playwright` y `npx playwright install chromium`). Avisale al usuario antes de instalar.
 - Cada proyecto tiene su servidor en `127.0.0.1` desde el puerto 4747; si está ocupado usa el siguiente. La lista de
   láminas está en la raíz del servidor (`abrir` sin nombre).
-- Si el usuario cambia un archivo de la lámina, la página se recarga sola, sin perder la nota que estaba escribiendo.
+- Si Claude cambia un archivo de la lámina, la página se recarga sola, sin perder lo que el usuario escribió o marcó.
 
 ## Configuración del proyecto (opcional): `laminas.config.json` en la raíz
 
@@ -63,10 +63,22 @@ node S parar                                             # apaga el servidor (de
    ni por una sola fuente. Lo que trajo el usuario va como **su propia opción** (`fuente: "usuario: …"`).
 4. **Las opciones** (de 3 a 6):
    - El mismo contenido real en todas. Cambia solo lo que se está decidiendo.
-   - Cada `rotulo` dice **qué cambia y dónde, en lo que se ve** («flechas abajo a la izquierda, puntos a la derecha»),
-     sin nombres internos ni de librerías. Si se aparta de algo ya decidido en el proyecto, lo dice.
+   - Cada `rotulo` es **corto (hasta 70 letras)** y dice qué la distingue de las otras, en lo que se ve
+     («Flechas abajo a la izquierda, puntos a la derecha»), sin nombres internos ni de librerías.
+   - `cambios`: **de 2 a 6 renglones (hasta 90 letras cada uno)** con lo que trae esta opción que las otras no. Cada
+     renglón se puede elegir suelto (el usuario junta partes de varias), así que cada uno tiene que tener sentido solo.
+     Lo que es igual en todas no va. Si se aparta de algo ya decidido en el proyecto, un renglón lo dice.
+   - `fundamentos`: **al menos uno por opción**, un principio de diseño probado que la sostenga, leído de verdad y
+     con su link: leyes de UX (https://lawsofux.com: proximidad, Hick, Fitts, Jakob, región común, semejanza…),
+     heurísticas de Nielsen y artículos de NN/g (https://www.nngroup.com), WCAG, Material, Apple HIG, Baymard.
+     `{ "nombre": "Ley de proximidad", "texto": "qué dice aplicado a esta opción, en una línea", "url": "https://…" }`.
+     Comprobá que el link cargue y diga lo que citás; si una página bloquea, avisale al usuario y usá otra fuente.
    - Una o dos opciones que no salen de copiar (si está instalada, con la skill `antialgorithm`), con
-     `fuente: "propia: <la razón del proyecto>"`.
+     `fuente: "propia: <la razón del proyecto>"` (la página las muestra como «Sin referencias»; las que tienen links
+     y no son el estándar, como «Con referencias»).
+   - **Una sola** lleva `"recomendada": true`: la que Claude elegiría (puede ser la estándar o no). Su razón tiene
+     que estar en sus `cambios` y sus `fundamentos`.
+   - La `pregunta` es corta (hasta 220 letras): qué se decide y qué mirar. El detalle de cada opción va en ella.
    - `nueva` arma la carpeta; cada `A1.html` lleva **solo el cuerpo** (`sistema.css` y `estilo.css` ya están cargados;
      imágenes y scripts, al lado, con rutas relativas). Si las opciones comparten mucho, un script que las genere
      (como `armar.mjs` del ejemplo) evita que se desparejen.
@@ -74,12 +86,14 @@ node S parar                                             # apaga el servidor (de
    contraste, foco visible, áreas de toque, que solo cambie lo que se decide. Si están instaladas, pasarla por las
    skills de diseño del usuario (por ejemplo `impeccable`, `hallmark`, `emil-design-eng`, `modern-web-guidance`).
    Si `foto` avisa «Letras que no cargaron», arreglar eso antes de seguir.
-6. **Mostrar y esperar.** `abrir <nombre>`. `abrir` **se niega (código 4)** si falta el estándar, una fuente o un
-   rótulo: completar y volver a abrir. Después, `esperar <nombre> --tope 900` en segundo plano (Bash con
-   `run_in_background`). En el chat van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega
-   solo, con la opción y la nota: aplicar la nota.
-7. **Solo la elegida sigue**: a Figma (si el usuario trabaja ahí) o al código, con los componentes y estilos reales
-   del proyecto. La lámina queda como registro (`eleccion.json` y `historial.jsonl`).
+6. **Mostrar y esperar.** `abrir <nombre>`. `abrir` **se niega (código 4)** si falta el estándar, la recomendada,
+   una fuente, el rótulo, los cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son largos: completar y
+   volver a abrir. Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
+   van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas.
+7. **Solo lo elegido sigue**: a Figma (si el usuario trabaja ahí) o al código, con los componentes y estilos reales
+   del proyecto. Si marcó cambios sueltos, se arma la mezcla: la base es la opción de la que marcó más, con los
+   cambios de las otras encima, y cada nota se aplica a su cambio. Si la mezcla choca (dos cambios que no pueden ir
+   juntos), se pregunta antes. La lámina queda como registro (`eleccion.json` y `historial.jsonl`).
 
 ## `lamina.json`
 
@@ -95,21 +109,31 @@ node S parar                                             # apaga el servidor (de
     { "nombre": "apple-store", "url": "https://www.apple.com/store", "buscar": "next|siguiente" }
   ],
   "opciones": [
-    { "id": "F1", "rotulo": "Qué cambia y dónde", "fuente": "usuario: la página que trajo, https://…" },
-    { "id": "F2", "rotulo": "…", "fuente": "https://… y https://… (lo que más se repite)", "estandar": true },
-    { "id": "F3", "rotulo": "…", "fuente": "propia: la razón del proyecto", "ancho": 390 }
+    { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://…",
+      "cambios": ["Una flecha a cada lado, encima de las notas", "Sin puntos abajo"],
+      "fundamentos": [{ "nombre": "Ley de Fitts", "texto": "Un blanco grande y cerca se toca más rápido.", "url": "https://lawsofux.com/fittss-law/" }] },
+    { "id": "F2", "rotulo": "…", "fuente": "https://… y https://… (lo que más se repite)", "estandar": true, "recomendada": true,
+      "cambios": ["…", "…"], "fundamentos": [{ "nombre": "Ley de Jakob", "texto": "…", "url": "https://lawsofux.com/jakobs-law/" }] },
+    { "id": "F3", "rotulo": "…", "fuente": "propia: la razón del proyecto", "ancho": 390, "cambios": ["…", "…"], "fundamentos": [{ "nombre": "…", "texto": "…", "url": "https://…" }] }
   ]
 }
 ```
 
 - `ancho`: el ancho real de la muestra en píxeles (una opción puede tener el suyo, por ejemplo un celular a 390).
-  La página muestra una opción por vez, entera y estirada al ancho de la pantalla. Abajo va una
-  barra flotante para pasar de una a otra (‹ C1 de 4 ›) con la descripción corta; al tocarla sale un panel del costado
-  con la pregunta, pastillas, fuentes con la captura de cada referencia, la nota y «Elijo». La barra arranca plegada en una lengüeta y el panel cerrado.
-  Comparar pone todas en una sola pantalla. Teclas: flechas o 1 a 9, G compara, I abre el panel, B pliega la barra, H esconde todo.
-- `columnas`: cuántas opciones por fila en el modo comparar (por defecto, hasta 4 en una fila).
+- La página muestra una opción por vez, entera y estirada al ancho que queda. A la derecha, siempre a la vista, un
+  panel con la pregunta, el rótulo y las pastillas (Recomendada, Estándar, La tuya, Con referencias o Sin
+  referencias), «Qué trae» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la
+  captura de cada referencia, la lista de opciones y, fijos al pie, «Elegir C1» (o «Elegir lo marcado») y «Ninguna me
+  sirve». Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa
+  opción. Comparar pone todas en una pantalla, cada una con sus cambios al lado para marcarlos ahí, y el panel lista
+  lo marcado. El botón de arriba a la izquierda pone pantalla completa (esconde todo); Escape lo vuelve.
+  Teclas: flechas o 1 a 9 cambian de opción, G compara, F pantalla completa.
+- `columnas`: cuántas opciones por fila en la captura de comparar (`foto` sin `--opcion`).
 - `"confirmacion": true`: una lámina con una sola opción para confirmar lo que el usuario ya eligió. No se controla.
-- La elección queda en `eleccion.json`: `{ opcion, rotulo, nota, hora }` (`opcion: null` = «ninguna me sirve»).
+- La elección queda en `eleccion.json`: `{ opcion, rotulo, cambios: [{ opcion, cambio, nota }], notas: { C1: "…" }, nota, hora }`.
+  Opción entera: `opcion` es su id y `cambios` va vacío. Cambios sueltos: `opcion: null` y `cambios` con cada uno.
+  Ninguna: `opcion: null` y `cambios` vacío. `notas` es lo que escribió en la barra para cada opción. `leer` lo
+  imprime armado.
 
 El repo trae un ejemplo completo en `ejemplo/` (seis formas de moverse en un carrusel de notas). Para verlo:
 `cd ejemplo` y `node ../skills/design-selector/scripts/laminas.mjs abrir carrusel`.
