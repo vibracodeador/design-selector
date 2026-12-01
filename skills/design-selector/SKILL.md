@@ -103,9 +103,9 @@ node S parar                                             # apaga el servidor (de
 ```
 
 - `ancho`: el ancho real de la muestra en píxeles (una opción puede tener el suyo, por ejemplo un celular a 390).
-  La página muestra una opción por vez, entera y a ese ancho (más chica solo si no entra en la pantalla). Abajo va una
+  La página muestra una opción por vez, entera y estirada al ancho de la pantalla. Abajo va una
   barra flotante para pasar de una a otra (‹ C1 de 4 ›) con la descripción corta; al tocarla sale un panel del costado
-  con la pregunta, pastillas, fuentes con la captura de cada referencia, la nota y «Elijo». La barra se pliega a una lengüeta.
+  con la pregunta, pastillas, fuentes con la captura de cada referencia, la nota y «Elijo». La barra arranca plegada en una lengüeta y el panel cerrado.
   Comparar pone todas en una sola pantalla. Teclas: flechas o 1 a 9, G compara, I abre el panel, B pliega la barra, H esconde todo.
 - `columnas`: cuántas opciones por fila en el modo comparar (por defecto, hasta 4 en una fila).
 - `"confirmacion": true`: una lámina con una sola opción para confirmar lo que el usuario ya eligió. No se controla.

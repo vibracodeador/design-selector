@@ -152,7 +152,7 @@ button,textarea{font:inherit;color:inherit}
 .meta{font-size:13px;line-height:1.35}.fuerte{font-weight:600}
 /* Escena: cada opción es una carta con su iframe a tamaño real; se mueve y se achica con transform */
 #escena{position:relative;width:100%;transition:height .38s var(--sale)}
-.carta{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:10px;overflow:hidden;background:${FONDO};box-shadow:0 0 0 1px var(--l);transition:transform .42s var(--sale),opacity .24s ease-out,box-shadow .2s;will-change:transform}
+.carta{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:10px;overflow:hidden;background:${FONDO};box-shadow:0 0 0 1px var(--l);transition:transform .42s var(--sale),opacity .24s ease-out,box-shadow .2s}
 .carta iframe{border:0;display:block;background:${FONDO}}
 .carta.fuera{opacity:0;pointer-events:none}
 body.comparar .carta{cursor:pointer}
@@ -290,8 +290,9 @@ const mem = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } 
 const q = new URLSearchParams(location.search), FOTO = q.has("foto"), N = D.opciones.length;
 let comparar = (q.get("modo") || mem.get("modo")) === "comparar", actual = Math.min(+(mem.get("actual") || 0), N - 1);
 if (FOTO) document.body.classList.add("foto");
-if (mem.get("plegada") === "1") document.body.classList.add("plegada");
-const panelAbierto = mem.get("panel") ? mem.get("panel") === "1" : innerWidth >= 900;
+// Arrancan plegadas: la barra como lengüeta y el panel cerrado, para ver la página sola
+if (!FOTO) document.body.classList.add("plegada");
+const panelAbierto = false;
 const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id);
 const activo = "/l/" + encodeURIComponent(D.nombre) + "/a/";
 const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -315,7 +316,7 @@ const cartas = D.opciones.map((o, i) => {
 function acomodar() {
   const vw = document.documentElement.clientWidth - (document.body.classList.contains("con-panel") && innerWidth >= 900 ? Math.min(420, innerWidth) : 0), vh = innerHeight, m = 16, abajo = FOTO ? 16 : 96, etq = 44, gap = 20;
   if (!comparar) {
-    const { o } = cartas[actual], k = Math.min(1, (vw - 2 * m) / o.ancho), alto = (o.alto || 900) * k;
+    const { o } = cartas[actual], k = (vw - 2 * m) / o.ancho, alto = (o.alto || 900) * k;
     cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + m + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + m + "px)"; });
     escena.style.height = alto + m + abajo + "px";
     return;
