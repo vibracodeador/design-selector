@@ -138,131 +138,220 @@ function docOpcion(l, o) {
 }
 
 // La página de elegir tiene su propio estilo: no depende de los tokens del proyecto.
+// La opción se ve entera, a tamaño real; los controles van en una barra flotante abajo que se pliega.
 const SHELL_CSS = `
-:root{color-scheme:light;--f:#f5f5f3;--s:#fff;--t:#1c1c1a;--t2:#4f4f4a;--t3:#6a6a64;--l:#e2e1dc;--a:#3346c4;--sa:#fff;--ac:#e9ecfb;--at:#28379e;--ok:#1c6e43;--okc:#e1f2e8}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--f:#161615;--s:#1f1f1d;--t:#ededea;--t2:#b7b7b1;--t3:#9a9a94;--l:#33332f;--a:#8c9bff;--sa:#10131f;--ac:#262c4d;--at:#c3cbff;--ok:#7fd3a5;--okc:#173426}}
+:root{color-scheme:light;--f:#e8e7e3;--s:#fff;--t:#1c1c1a;--t2:#4f4f4a;--t3:#5f5f59;--l:#d6d5cf;--a:#3346c4;--sa:#fff;--ac:#e9ecfb;--at:#28379e;--ok:#1c6e43;--okc:#e1f2e8;--sombra:0 8px 28px rgb(0 0 0/.16),0 0 0 1px rgb(0 0 0/.06)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--f:#141413;--s:#252521;--t:#ededea;--t2:#c4c4be;--t3:#a6a6a0;--l:#3a3a35;--a:#8c9bff;--sa:#10131f;--ac:#2d3355;--at:#cdd3ff;--ok:#7fd3a5;--okc:#173426;--sombra:0 8px 28px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.08)}}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;background:var(--f);color:var(--t);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
-.meta{font-size:13px;line-height:1.35}.fuerte{font-weight:600}
-.cab{position:sticky;top:0;z-index:5;background:var(--f);padding:20px 32px 16px;display:grid;gap:12px;border-bottom:1px solid var(--l)}
-.cab h1{margin:0;font-size:22px;line-height:1.2;font-weight:650;text-wrap:balance}.cab .pregunta{margin:0;color:var(--t2);max-width:72ch;text-wrap:pretty}
-.fila{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.modo{display:inline-flex;background:var(--s);border:1px solid var(--l);border-radius:10px;padding:3px;gap:2px}
-.modo button,.una-nav button{border:0;background:transparent;color:var(--t2);padding:6px 12px;border-radius:7px;font:inherit;cursor:pointer;min-height:32px}
-.modo button[aria-pressed=true],.una-nav button[aria-pressed=true]{background:var(--ac);color:var(--at);font-weight:600}
-.nota{flex:1;min-width:240px;max-width:560px;font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:10px;padding:8px 12px;min-height:38px;resize:vertical}
-.nota::placeholder{color:var(--t3)}
+body{margin:0;background:var(--f);color:var(--t);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
-.elegir{border:0;border-radius:10px;background:var(--a);color:var(--sa);font:inherit;font-weight:600;min-height:40px;padding:0 18px;cursor:pointer;transition:transform .12s ease-out}
-.elegir:active{transform:scale(.97)}.elegir.ya{background:var(--okc);color:var(--ok)}
-.ninguna{border:0;background:transparent;color:var(--t2);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
-.estado{color:var(--ok)}
-.grilla{display:grid;gap:28px 24px;padding:24px 32px 64px;align-items:start}
-.op{display:grid;gap:8px;min-width:0}
-.rot{display:flex;gap:8px;align-items:baseline}.rot .letra{color:var(--at);font-weight:700;font-variant-numeric:tabular-nums}.rot .que{font-weight:600}
-.det{color:var(--t3);margin:0;overflow-wrap:anywhere}.det a{color:var(--at)}
-.marco{border-radius:12px;overflow:hidden;position:relative;width:100%;outline:1px solid var(--l)}
+.meta{font-size:13px;line-height:1.35}.fuerte{font-weight:600}
+#vista{padding:16px 16px 112px}
+.una{display:grid;justify-items:center}
+.marco{border-radius:10px;overflow:hidden;position:relative;width:100%;box-shadow:0 0 0 1px var(--l)}
 .marco iframe{border:0;display:block;transform-origin:0 0;background:${FONDO}}
-.pie{display:flex;gap:12px;align-items:center}
-.pastilla{display:inline-flex;align-items:center;padding:1px 8px;border-radius:6px;background:var(--okc);color:var(--ok);font-weight:600}
-.una-nav{display:flex;gap:4px;flex-wrap:wrap}
-.una{padding:24px 32px 64px;display:grid;gap:12px}
-@media (max-width:700px){.cab,.grilla,.una{padding-inline:16px}.grilla{grid-template-columns:minmax(0,1fr)!important}}
-@media (prefers-reduced-motion:reduce){.elegir{transition:none}}
+.comparar{display:grid;gap:28px 20px;align-items:start}
+.mini{all:unset;display:grid;gap:8px;min-width:0;cursor:pointer;border-radius:12px;padding:8px;margin:-8px}
+.mini:focus-visible{outline:2px solid var(--a)}
+@media (hover:hover){.mini:hover{background:rgb(127 127 127/.1)}}
+.mini.actual .marco{box-shadow:0 0 0 2px var(--a)}
+.mini iframe{pointer-events:none}
+.mini .que{color:var(--t)}.mini .que b{color:var(--at);margin-right:6px}
+.mini .de{color:var(--t3);overflow-wrap:anywhere}
+.pastilla{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;background:var(--okc);color:var(--ok);font-weight:600;font-size:12px}
+/* Barra flotante */
+.barra{position:fixed;left:50%;bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;max-width:calc(100vw - 32px);background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+body.plegada .barra{transform:translate(-50%,calc(100% + 24px))}
+body.plegada.asoma .barra{transform:translateX(-50%)}
+.barra .tit{font-weight:600;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px 0 10px}
+.barra .rot{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2);padding:0 6px}
+.barra .cual{white-space:nowrap;padding:0 4px;color:var(--t2);font-variant-numeric:tabular-nums}.barra .cual b{color:var(--t)}
+.sep{width:1px;height:22px;background:var(--l);flex:none;margin:0 4px}
+.ib{all:unset;flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--t2);cursor:pointer;transition:background-color .12s,transform .12s ease-out}
+.ib svg{width:20px;height:20px}
+.ib[aria-pressed=true]{background:var(--ac);color:var(--at)}
+@media (hover:hover){.ib:hover{background:rgb(127 127 127/.12)}}
+.ib:active,.elegir:active{transform:scale(.96)}
+.ib:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.elegir{border:0;flex:none;border-radius:10px;background:var(--a);color:var(--sa);font-weight:600;height:40px;padding:0 16px;cursor:pointer;margin-left:4px;transition:transform .12s ease-out;white-space:nowrap}
+.elegir.ya{background:var(--okc);color:var(--ok)}
+/* Lengüeta: lo que queda de la barra plegada */
+.lengueta{all:unset;position:fixed;left:50%;bottom:0;z-index:19;transform:translateX(-50%);width:64px;height:24px;border-radius:12px 12px 0 0;background:var(--s);box-shadow:var(--sombra);display:none;place-items:center;color:var(--t2);cursor:pointer}
+.lengueta svg{width:18px;height:18px}
+body.plegada .lengueta{display:grid}
+body.plegada.asoma .lengueta{opacity:0}
+.lengueta:focus-visible{outline:2px solid var(--a)}
+/* Explicación: pregunta, de dónde sale, nota y «Ninguna me sirve» */
+.globo{position:fixed;left:50%;bottom:76px;z-index:21;width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;transform:translateX(-50%);background:var(--s);border-radius:14px;box-shadow:var(--sombra);padding:14px 16px 16px;display:grid;gap:10px}
+.globo[hidden],body.plegada:not(.asoma) .globo{display:none}
+.globo .cab{display:flex;align-items:flex-start;gap:8px}.globo h1{margin:0;font-size:16px;line-height:1.3;font-weight:650;flex:1;text-wrap:balance}
+.globo .cab .ib{width:32px;height:32px;margin:-4px -6px 0 0}
+.globo p{margin:0}.globo .pregunta{color:var(--t2);text-wrap:pretty}
+.globo .de{color:var(--t2);border-top:1px solid var(--l);padding-top:10px;overflow-wrap:anywhere}.globo a{color:var(--at)}
+.nota{font:inherit;color:var(--t);background:transparent;border:1px solid var(--l);border-radius:9px;padding:8px 10px;min-height:38px;resize:vertical;width:100%}
+.nota::placeholder{color:var(--t3)}
+.globo .pie{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ninguna{all:unset;cursor:pointer;color:var(--t2);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.ninguna:focus-visible{outline:2px solid var(--a)}
+.teclas{color:var(--t3)}
+.aviso{position:fixed;left:50%;top:16px;z-index:22;transform:translateX(-50%);background:var(--t);color:var(--f);padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+.aviso.ver{opacity:1}
+body.oculto .barra,body.oculto .lengueta,body.oculto .globo,body.foto .barra,body.foto .lengueta,body.foto .globo{display:none}
+@media (max-width:700px){
+  #vista{padding:8px 8px 96px}
+  .barra{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:none;transform:none;justify-content:space-between}
+  body.plegada .barra{transform:translateY(calc(100% + 24px))}body.plegada.asoma .barra{transform:none}
+  .barra .tit,.barra .rot,.barra .sep{display:none}
+  .ib{width:44px;height:44px}.elegir{height:44px}
+  .globo{left:8px;right:8px;width:auto;transform:none;bottom:calc(72px + env(safe-area-inset-bottom))}
+  .teclas{display:none}
+}
+@media (prefers-reduced-motion:reduce){.barra,.ib,.elegir,.aviso{transition:none}}
 `;
 
+const ICONOS = {
+  info: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 9v5M10 6.2v.1"/><rect x="3" y="3" width="14" height="14" rx="5"/></svg>',
+  izq: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg>',
+  der: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
+  grilla: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
+  abajo: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>',
+  arriba: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5-5 5 5"/></svg>',
+};
+
 function docLamina(l) {
-  const datos = JSON.stringify({ nombre: l.nombre, opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar }) => ({ id, rotulo, ancho, fuente, estandar })), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar }) => ({ id, rotulo, ancho, fuente, estandar })), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · Láminas</title><style>${SHELL_CSS}</style></head><body>
-<header class="cab">
-  <h1>${esc(l.titulo)}</h1>
-  ${l.pregunta ? `<p class="pregunta">${esc(l.pregunta)}</p>` : ""}
-  <div class="fila">
-    <div class="modo meta" role="group" aria-label="Cómo ver las opciones">
-      <button data-modo="lado" aria-pressed="true">Lado a lado</button><button data-modo="una" aria-pressed="false">De a una, tamaño real</button>
-    </div>
-    <textarea class="nota meta" rows="1" placeholder="¿Algo para cambiarle a la que elegís? (opcional)" aria-label="Nota para Claude">${esc(l.eleccion?.nota || "")}</textarea>
-    <button class="ninguna meta" data-elegir="">Ninguna me sirve</button>
-    <span class="estado meta fuerte" aria-live="polite"></span>
-  </div>
-</header>
 <main id="vista"></main>
+<section class="globo" id="globo" aria-label="Explicación" hidden>
+  <div class="cab"><h1>${esc(l.titulo)}</h1><button class="ib" data-accion="explicacion" aria-label="Plegar la explicación (I)" title="Plegar (I)">${ICONOS.abajo}</button></div>
+  ${l.pregunta ? `<p class="pregunta">${esc(l.pregunta)}</p>` : ""}
+  <p class="de meta" id="de"></p>
+  <textarea class="nota meta" rows="1" placeholder="¿Algo para cambiarle a la que elegís? (opcional)" aria-label="Nota para Claude">${esc(l.eleccion?.nota || "")}</textarea>
+  <div class="pie"><button class="ninguna meta" data-elegir="">Ninguna me sirve</button><span class="estado meta fuerte" aria-live="polite"></span></div>
+  <p class="teclas meta">Flechas o 1 a 9 cambian de opción, G compara, I pliega esto, B pliega la barra, H esconde todo, Enter elige.</p>
+</section>
+<nav class="barra" aria-label="Opciones">
+  <span class="tit">${esc(l.titulo)}</span>
+  <button class="ib" data-accion="explicacion" aria-label="Explicación (I)" title="Explicación (I)">${ICONOS.info}</button>
+  <span class="sep"></span>
+  <button class="ib" data-accion="anterior" aria-label="Anterior" title="Anterior (←)">${ICONOS.izq}</button>
+  <span class="cual meta" id="cual"></span>
+  <button class="ib" data-accion="siguiente" aria-label="Siguiente" title="Siguiente (→)">${ICONOS.der}</button>
+  <span class="sep"></span>
+  <span class="rot" id="rot"></span>
+  <button class="ib" data-accion="comparar" aria-label="Comparar todas (G)" title="Comparar todas (G)">${ICONOS.grilla}</button>
+  <button class="elegir" id="elegir"></button>
+  <button class="ib" data-accion="plegar" aria-label="Plegar la barra (B)" title="Plegar la barra (B)">${ICONOS.abajo}</button>
+</nav>
+<button class="lengueta" data-accion="desplegar" aria-label="Mostrar la barra (B)" title="Mostrar la barra (B)">${ICONOS.arriba}</button>
+<div class="aviso" id="aviso" role="status"></div>
 <script>
 const D = ${datos};
-const vista = document.getElementById("vista"), estado = document.querySelector(".estado"), nota = document.querySelector(".nota");
-const guardar = (k, v) => { try { sessionStorage.setItem(k, v); } catch {} };
-const recuperar = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
-let modo = recuperar("modo:" + D.nombre) || "lado", actual = +(recuperar("una:" + D.nombre) || 0);
+const $ = id => document.getElementById(id);
+const vista = $("vista"), globo = $("globo"), nota = document.querySelector(".nota"), estado = document.querySelector(".estado");
+const ses = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k + ":" + D.nombre, v); } catch {} } };
+const q = new URLSearchParams(location.search);
+let modo = q.get("modo") || ses.get("modo") || "una", actual = Math.min(+(ses.get("actual") || 0), D.opciones.length - 1);
+if (q.has("foto")) document.body.classList.add("foto");
+if (ses.get("plegada") === "1") document.body.classList.add("plegada");
+globo.hidden = ses.get("explicacion") ? ses.get("explicacion") === "0" : innerWidth < 700;
 const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id);
 const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function pintarEstado() {
-  const e = D.eleccion;
-  estado.textContent = !e ? "" : e.opcion ? "Elegiste " + e.opcion + ". Claude ya lo ve." : "Marcaste que ninguna sirve. Claude ya lo ve.";
-  document.querySelectorAll(".elegir").forEach(b => { const ya = !!e && b.dataset.elegir === (e.opcion || ""); b.classList.toggle("ya", ya); b.textContent = ya ? "Elegida" : "Elijo esta"; });
-}
-function fuente(o) {
-  if (!o.fuente) return "";
-  const html = escH(o.fuente).replace(/https?:\\/\\/[^\\s,;)]+/g, u => '<a href="' + u + '" target="_blank" rel="noopener">' + u.replace(/^https?:\\/\\/(www\\.)?/, "").slice(0, 48) + '</a>');
-  return '<p class="det meta">' + (o.estandar ? '<span class="pastilla">Estándar</span> ' : "") + 'Sale de: ' + html + '</p>';
-}
-function rotulo(o) { return '<div class="rot"><span class="letra">' + escH(o.id) + '</span><span class="que">' + escH(o.rotulo) + '</span></div>' + fuente(o); }
+const conLinks = t => String(t).split(/(https?:\\/\\/[^\\s,;)]+)/).map((p, i) => i % 2 ? '<a href="' + escH(p) + '" target="_blank" rel="noopener">' + escH(p.replace(/^https?:\\/\\/(www\\.)?/, "").slice(0, 48)) + '</a>' : escH(p)).join("");
+function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2600); }
 function marco(o) {
-  const m = document.createElement("div"); m.className = "marco";
-  const f = document.createElement("iframe"); f.src = url(o.id); f.title = "Opción " + o.id; f.width = o.ancho; f.loading = "eager";
-  m.appendChild(f); m.style.maxWidth = o.ancho + "px";
+  const m = document.createElement("div"); m.className = "marco"; m.style.maxWidth = o.ancho + "px";
+  const f = document.createElement("iframe"); f.src = url(o.id); f.title = "Opción " + o.id; f.tabIndex = -1;
+  m.appendChild(f);
   const ajustar = () => {
     const doc = f.contentDocument; if (!doc || !doc.body) return;
-    // Solo el body: el del documento nunca baja del alto del iframe y la opción quedaría con relleno abajo.
-    const alto = Math.ceil(doc.body.getBoundingClientRect().height);
-    const esc = Math.min(1, m.clientWidth / o.ancho);
-    f.style.width = o.ancho + "px"; f.style.height = alto + "px"; f.style.transform = "scale(" + esc + ")";
-    m.style.height = Math.ceil(alto * esc) + "px";
+    const alto = Math.ceil(doc.body.getBoundingClientRect().height), k = Math.min(1, m.clientWidth / o.ancho);
+    f.style.width = o.ancho + "px"; f.style.height = alto + "px"; f.style.transform = "scale(" + k + ")"; m.style.height = Math.ceil(alto * k) + "px";
   };
   f.addEventListener("load", () => { ajustar(); new ResizeObserver(ajustar).observe(f.contentDocument.body); });
   new ResizeObserver(ajustar).observe(m);
   return m;
 }
-const botonElegir = o => '<div class="pie"><button class="elegir" data-elegir="' + escH(o.id) + '">Elijo esta</button></div>';
+function pintarEstado() {
+  const e = D.eleccion, o = D.opciones[actual], b = $("elegir"), ya = !!e && e.opcion === o.id;
+  b.dataset.elegir = o.id; b.textContent = ya ? "Elegida " + o.id : "Elijo " + o.id; b.classList.toggle("ya", ya);
+  estado.textContent = !e ? "" : e.opcion ? "Elegiste " + e.opcion + ". Claude ya lo ve." : "Marcaste que ninguna sirve. Claude ya lo ve.";
+}
 function pintar() {
-  document.querySelectorAll(".modo button").forEach(b => b.setAttribute("aria-pressed", b.dataset.modo === modo));
+  const o = D.opciones[actual], n = D.opciones.length;
+  document.querySelector('[data-accion="comparar"]').setAttribute("aria-pressed", modo === "comparar");
+  document.querySelectorAll('[data-accion="explicacion"]').forEach(b => b.setAttribute("aria-expanded", !globo.hidden));
+  document.querySelector('.barra [data-accion="explicacion"]').setAttribute("aria-pressed", !globo.hidden);
+  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> de " + n;
+  $("rot").textContent = o.rotulo || ""; $("rot").title = o.rotulo || "";
+  $("de").innerHTML = "<b>" + escH(o.id) + "</b> " + escH(o.rotulo || "") + (o.fuente ? "<br>Sale de: " + conLinks(o.fuente) : "") + (o.estandar ? ' <span class="pastilla">Estándar</span>' : "");
   vista.innerHTML = "";
-  if (modo === "lado") {
-    const g = document.createElement("div"); g.className = "grilla";
-    g.style.gridTemplateColumns = "repeat(" + (D.columnas || D.opciones.length) + ", minmax(0,1fr))";
-    for (const o of D.opciones) {
-      const c = document.createElement("section"); c.className = "op"; c.innerHTML = rotulo(o);
-      c.appendChild(marco(o)); c.insertAdjacentHTML("beforeend", botonElegir(o)); g.appendChild(c);
-    }
+  if (modo === "comparar") {
+    const g = document.createElement("div"); g.className = "comparar";
+    const cols = innerWidth < 700 ? Math.min(2, n) : D.columnas || (n <= 4 ? n : 3);
+    g.style.gridTemplateColumns = "repeat(" + cols + ", minmax(0,1fr))";
+    D.opciones.forEach((x, i) => {
+      const c = document.createElement("button"); c.className = "mini" + (i === actual ? " actual" : ""); c.dataset.i = i;
+      c.setAttribute("aria-label", "Ver " + x.id);
+      c.appendChild(marco(x));
+      c.insertAdjacentHTML("beforeend", '<span class="que"><b>' + escH(x.id) + "</b>" + escH(x.rotulo || "") + (x.estandar ? ' <span class="pastilla">Estándar</span>' : "") + "</span>" + (x.fuente ? '<span class="de meta">Sale de: ' + escH(x.fuente) + "</span>" : ""));
+      g.appendChild(c);
+    });
     vista.appendChild(g);
   } else {
-    actual = Math.min(actual, D.opciones.length - 1);
-    const o = D.opciones[actual], u = document.createElement("div"); u.className = "una";
-    u.innerHTML = '<div class="fila"><div class="una-nav meta" role="group" aria-label="Opción">' + D.opciones.map((x, i) => '<button data-i="' + i + '" aria-pressed="' + (i === actual) + '">' + escH(x.id) + '</button>').join("") + '</div><span class="meta" style="color:var(--t3)">1 a ' + D.opciones.length + ' o las flechas para pasar</span></div>' + rotulo(o);
-    u.appendChild(marco(o)); u.insertAdjacentHTML("beforeend", botonElegir(o)); vista.appendChild(u);
+    const u = document.createElement("div"); u.className = "una"; u.appendChild(marco(o)); vista.appendChild(u);
   }
   pintarEstado();
 }
-document.addEventListener("click", async ev => {
-  const m = ev.target.closest("[data-modo]"); if (m) { modo = m.dataset.modo; guardar("modo:" + D.nombre, modo); return pintar(); }
-  const i = ev.target.closest("[data-i]"); if (i) { actual = +i.dataset.i; guardar("una:" + D.nombre, actual); return pintar(); }
-  const b = ev.target.closest("[data-elegir]"); if (!b) return;
+const cambiar = i => { actual = (i + D.opciones.length) % D.opciones.length; ses.set("actual", actual); if (modo === "comparar") { modo = "una"; ses.set("modo", modo); } pintar(); scrollTo(0, 0); avisar(D.opciones[actual].id + "  " + (D.opciones[actual].rotulo || "")); };
+const alternarExplicacion = () => { globo.hidden = !globo.hidden; ses.set("explicacion", globo.hidden ? "0" : "1"); pintar(); };
+const plegar = si => { document.body.classList.toggle("plegada", si); document.body.classList.remove("asoma"); ses.set("plegada", si ? "1" : "0"); };
+async function elegir(opcion) {
   try {
-    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion: b.dataset.elegir || null, nota: nota.value.trim() }) });
-    if (r.ok) { D.eleccion = await r.json(); pintarEstado(); } else estado.textContent = "No se pudo guardar: " + (await r.text());
-  } catch { estado.textContent = "No se pudo guardar: el servidor no responde."; }
+    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, nota: nota.value.trim() }) });
+    if (r.ok) { D.eleccion = await r.json(); pintarEstado(); avisar(opcion ? "Elegiste " + opcion + ". Claude ya lo ve." : "Marcaste que ninguna sirve."); }
+    else avisar("No se pudo guardar: " + (await r.text()));
+  } catch { avisar("No se pudo guardar: el servidor no responde."); }
+}
+document.addEventListener("click", ev => {
+  const mini = ev.target.closest(".mini"); if (mini) { modo = "una"; ses.set("modo", modo); return cambiar(+mini.dataset.i); }
+  const el = ev.target.closest("[data-elegir]"); if (el) return elegir(el.dataset.elegir || null);
+  const a = ev.target.closest("[data-accion]")?.dataset.accion; if (!a) return;
+  if (a === "anterior") cambiar(actual - 1);
+  else if (a === "siguiente") cambiar(actual + 1);
+  else if (a === "comparar") { modo = modo === "comparar" ? "una" : "comparar"; ses.set("modo", modo); pintar(); }
+  else if (a === "explicacion") alternarExplicacion();
+  else if (a === "plegar") plegar(true);
+  else if (a === "desplegar") plegar(false);
 });
+// Plegada: al pasar el mouse por la lengüeta la barra sube; al apretarla queda arriba
+const lengueta = document.querySelector(".lengueta"), barra = document.querySelector(".barra");
+let bajar;
+const asomar = () => { clearTimeout(bajar); if (document.body.classList.contains("plegada")) document.body.classList.add("asoma"); };
+const soltar = () => { clearTimeout(bajar); bajar = setTimeout(() => document.body.classList.remove("asoma"), 350); };
+lengueta.addEventListener("mouseenter", asomar); barra.addEventListener("mouseenter", asomar); globo.addEventListener("mouseenter", asomar);
+lengueta.addEventListener("mouseleave", soltar); barra.addEventListener("mouseleave", soltar); globo.addEventListener("mouseleave", soltar);
 document.addEventListener("keydown", e => {
-  if (modo !== "una" || e.target === nota) return;
-  const n = D.opciones.length;
-  if (e.key === "ArrowRight") actual = (actual + 1) % n; else if (e.key === "ArrowLeft") actual = (actual - 1 + n) % n;
-  else if (/^[1-9]$/.test(e.key) && +e.key <= n) actual = +e.key - 1; else return;
-  guardar("una:" + D.nombre, actual); pintar();
+  if (e.target === nota || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), n = D.opciones.length;
+  if (e.key === "ArrowRight") cambiar(actual + 1);
+  else if (e.key === "ArrowLeft") cambiar(actual - 1);
+  else if (/^[1-9]$/.test(e.key) && +e.key <= n) cambiar(+e.key - 1);
+  else if (k === "g") { modo = modo === "comparar" ? "una" : "comparar"; ses.set("modo", modo); pintar(); }
+  else if (k === "i") alternarExplicacion();
+  else if (k === "b") plegar(!document.body.classList.contains("plegada"));
+  else if (k === "h") document.body.classList.toggle("oculto");
+  else if (e.key === "Escape") { if (!globo.hidden) alternarExplicacion(); else document.body.classList.remove("oculto"); }
+  else if (e.key === "Enter" && !e.target.closest("button,a")) elegir(D.opciones[actual].id);
+  else return;
+  e.preventDefault();
 });
 // Si Claude cambia un archivo de la lámina, se recarga sola (la nota escrita se guarda antes).
 const cambios = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
-cambios.onmessage = () => { guardar("nota:" + D.nombre, nota.value); location.reload(); };
-const guardada = recuperar("nota:" + D.nombre); if (guardada) { nota.value = guardada; try { sessionStorage.removeItem("nota:" + D.nombre); } catch {} }
+cambios.onmessage = () => { try { sessionStorage.setItem("nota:" + D.nombre, nota.value); } catch {} location.reload(); };
+try { const g = sessionStorage.getItem("nota:" + D.nombre); if (g) { nota.value = g; sessionStorage.removeItem("nota:" + D.nombre); } } catch {}
 pintar();
 </script></body></html>`;
 }
@@ -538,7 +627,7 @@ try {
     const o = op && l.opciones.find(x => x.id === op);
     if (op && !o) { console.error(`No existe la opción ${op}`); process.exit(1); }
     const pg = await b.newPage({ viewport: { width: o ? o.ancho : Number(opt("ancho", 1920)), height: 1080 } });
-    await pg.goto(o ? `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(o.id)}` : `${BASE}/l/${encodeURIComponent(l.nombre)}`);
+    await pg.goto(o ? `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(o.id)}` : `${BASE}/l/${encodeURIComponent(l.nombre)}?modo=comparar&foto=1`);
     await pg.evaluate(() => document.fonts.ready);
     if (!o) await pg.waitForFunction(() => [...document.querySelectorAll("iframe")].every(f => f.contentDocument?.readyState === "complete" && f.style.height), null, { timeout: 20000 });
     await pg.waitForTimeout(200);
