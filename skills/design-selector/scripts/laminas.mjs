@@ -543,6 +543,8 @@ document.addEventListener("input", ev => {
 document.addEventListener("keydown", e => {
   // Escribir en un campo no dispara atajos; una casilla marcada con el teclado, sí deja usarlos
   const escribiendo = e.target.matches?.("input:not([type=checkbox]),textarea,select,[contenteditable]");
+  // Enter en el campo de la barra (una sola línea) elige, igual que el botón de al lado, con lo escrito como nota
+  if (e.target === nota && e.key === "Enter" && !e.isComposing) { e.preventDefault(); document.querySelector("#elegir-barra [data-elegir]")?.click(); return; }
   if (e.key === "Escape") { if (document.body.classList.contains("pc")) completa(false); else if (escribiendo) e.target.blur(); else if (comparar) verComparar(false); return; }
   if (escribiendo || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();

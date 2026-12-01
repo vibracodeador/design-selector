@@ -131,7 +131,8 @@ node S parar                                             # apaga el servidor (de
   sirve». Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa opción y el mismo botón de elegir, por si
   el panel queda lejos. Comparar pone todas en una pantalla, cada una con sus cambios al lado para marcarlos ahí, y el panel lista
   lo marcado. El botón de arriba a la izquierda pone pantalla completa (esconde todo); Escape lo vuelve.
-  Teclas: flechas o 1 a 9 cambian de opción, V cambia la vista, G compara, F pantalla completa.
+  Teclas: flechas o 1 a 9 cambian de opción, V cambia la vista, G compara, F pantalla completa. Enter en el campo de
+  la barra elige esa opción con lo escrito.
 - `columnas`: cuántas opciones por fila en la captura de comparar (`foto` sin `--opcion`).
 - `"confirmacion": true`: una lámina con una sola opción para confirmar lo que el usuario ya eligió. No se controla.
 - La elección queda en `eleccion.json`: `{ opcion, rotulo, cambios: [{ opcion, cambio, nota }], notas: { C1: "…" }, nota, hora }`.
