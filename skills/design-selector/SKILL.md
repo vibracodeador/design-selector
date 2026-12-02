@@ -56,12 +56,19 @@ node S parar                                             # apaga el servidor (de
    - Anotarlas en `"referencias"` de `lamina.json` y correr `investigar`. Mirar `referencias/hoja.png` (una sola
      imagen con todas las capturas). Con `"selector"` se captura el componente; con `"buscar"`, una expresión regular
      que lleva a la vista el primer botón o link que coincide (si agarra otra cosa, afinala).
+   - **La captura tiene que mostrar el patrón que se está decidiendo**: la pantalla o el componente, no el texto de
+     un artículo ni un cartel de cookies. En notas de ayuda y artículos, capturá la imagen de la interfaz con
+     `"selector": "img[alt^='…']"`. Si ninguna imagen de la página lo muestra, esa página no es referencia de nada.
    - Si una página no se puede leer (bloqueo, login, 403, captura vacía), **decírselo al usuario** con el motivo y
      proponer otra fuente. No seguir como si nada.
-3. **El estándar se decide contando.** La opción que más se repite entre las fuentes capturadas es la `"estandar": true`,
-   y su `fuente` nombra todas esas fuentes (al menos dos sitios distintos). Nunca se decide por lo que trajo el usuario
-   ni por una sola fuente. Lo que trajo el usuario va como **su propia opción** (`fuente: "usuario: …"`).
-4. **Las opciones** (de 3 a 6):
+3. **«Estándar» solo si lo hay de verdad.** Casi nunca existe un estándar de la industria: lo normal es que haya
+   opciones que usan sitios conocidos, y eso es «Con referencias». `"estandar": true` va únicamente cuando un estándar
+   publicado o una guía de plataforma lo fija (WAI-ARIA APG, Material, Apple HIG, WCAG) y su `fuente` lo nombra con
+   el link, más al menos otro sitio que lo use. Si no, ninguna opción lo lleva. Que varias páginas coincidan no lo
+   convierte en estándar. Lo que trajo el usuario va como **su propia opción** (`fuente: "usuario: …"`).
+4. **Las opciones** (apuntar a 6, mínimo 2):
+   - **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Si para llegar a
+     6 hay que inventar algo inútil o distinto solo por ser distinto, van menos: nunca relleno.
    - El mismo contenido real en todas. Cambia solo lo que se está decidiendo.
    - Cada `rotulo` es **corto (hasta 70 letras)** y dice qué la distingue de las otras, en lo que se ve
      («Flechas abajo a la izquierda, puntos a la derecha»), sin nombres internos ni de librerías.
@@ -74,9 +81,9 @@ node S parar                                             # apaga el servidor (de
      `{ "nombre": "Ley de proximidad", "texto": "qué dice aplicado a esta opción, en una línea", "url": "https://…" }`.
      Comprobá que el link cargue y diga lo que citás; si una página bloquea, avisale al usuario y usá otra fuente.
    - Una o dos opciones que no salen de copiar (si está instalada, con la skill `antialgorithm`), con
-     `fuente: "propia: <la razón del proyecto>"` (la página las muestra como «Sin referencias»; las que tienen links
-     y no son el estándar, como «Con referencias»).
-   - **Una sola** lleva `"recomendada": true`: la que Claude elegiría (puede ser la estándar o no). Su razón tiene
+     `fuente: "propia: <la razón del proyecto>"` (la página las muestra como «Sin referencias»; las que tienen links,
+     como «Con referencias»). Solo si tienen una razón del proyecto que las haga útiles; si no, no van.
+   - **Una sola** lleva `"recomendada": true`: la que Claude elegiría. Su razón tiene
      que estar en sus `cambios` y sus `fundamentos`.
    - La `pregunta` es corta (hasta 220 letras): qué se decide y qué mirar. El detalle de cada opción va en ella.
    - `nueva` arma la carpeta; cada `A1.html` lleva **solo el cuerpo** (`sistema.css` y `estilo.css` ya están cargados;
@@ -86,7 +93,7 @@ node S parar                                             # apaga el servidor (de
    contraste, foco visible, áreas de toque, que solo cambie lo que se decide. Si están instaladas, pasarla por las
    skills de diseño del usuario (por ejemplo `impeccable`, `hallmark`, `emil-design-eng`, `modern-web-guidance`).
    Si `foto` avisa «Letras que no cargaron», arreglar eso antes de seguir.
-6. **Mostrar y esperar.** `abrir <nombre>`. `abrir` **se niega (código 4)** si falta el estándar, la recomendada,
+6. **Mostrar y esperar.** `abrir <nombre>`. `abrir` **se niega (código 4)** si falta la recomendada,
    una fuente, el rótulo, los cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son largos: completar y
    volver a abrir. Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
    van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas.
@@ -112,7 +119,7 @@ node S parar                                             # apaga el servidor (de
     { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://…",
       "cambios": ["Una flecha a cada lado, encima de las notas", "Sin puntos abajo"],
       "fundamentos": [{ "nombre": "Ley de Fitts", "texto": "Un blanco grande y cerca se toca más rápido.", "url": "https://lawsofux.com/fittss-law/" }] },
-    { "id": "F2", "rotulo": "…", "fuente": "https://… y https://… (lo que más se repite)", "estandar": true, "recomendada": true,
+    { "id": "F2", "rotulo": "…", "fuente": "https://www.w3.org/WAI/ARIA/apg/… y https://… (estándar publicado + un sitio que lo usa)", "estandar": true, "recomendada": true,
       "cambios": ["…", "…"], "fundamentos": [{ "nombre": "Ley de Jakob", "texto": "…", "url": "https://lawsofux.com/jakobs-law/" }] },
     { "id": "F3", "rotulo": "…", "fuente": "propia: la razón del proyecto", "ancho": 390, "cambios": ["…", "…"], "fundamentos": [{ "nombre": "…", "texto": "…", "url": "https://…" }] }
   ]

@@ -94,7 +94,6 @@
       "id": "F3",
       "rotulo": "Flechas a los costados y puntos abajo al centro",
       "fuente": "por defecto en Swiper https://swiperjs.com/demos/020-navigation/core.html y https://swiperjs.com/demos/030-pagination/core.html y en Splide https://splidejs.com/ (flechas a los costados, puntos al centro); botón con fondo y sombra porque va encima de las fotos, como en https://www.apple.com/store",
-      "estandar": true,
       "recomendada": true,
       "cambios": [
         "Flechas a los costados, encima de las notas, a la altura de la foto",

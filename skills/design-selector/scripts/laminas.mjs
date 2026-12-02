@@ -700,20 +700,19 @@ function exigir(n) {
 }
 
 // Guardia: no se muestra una lámina sin investigar. Cada opción lleva "fuente": los links leídos (https://…),
-// «propia: <razón>» o «usuario: <qué trajo>». Una lleva "estandar": true y su fuente nombra al menos dos sitios
-// distintos (el estándar sale de contar, nunca de una sola fuente). Una lámina de confirmación (una sola opción con
-// lo que el usuario ya eligió) lleva "confirmacion": true y no se controla.
+// «propia: <razón>» o «usuario: <qué trajo>». "estandar": true es opcional: solo cuando un estándar publicado lo
+// fija (WAI-ARIA, Material, Apple HIG…), y entonces su fuente nombra al menos dos sitios distintos. Que varias páginas
+// coincidan no lo vuelve estándar: eso es «Con referencias». Una lámina de confirmación (una sola opción con lo que
+// el usuario ya eligió) lleva "confirmacion": true y no se controla.
 const links = s => String(s || "").match(/https?:\/\/[^\s,;)]+/g) || [];
 const sitio = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 function controlarFuentes(l) {
   if (l.confirmacion) return [];
   const faltan = [];
   if (l.opciones.length < 2) faltan.push("una lámina compara: hacen falta al menos dos opciones (o \"confirmacion\": true)");
-  const estandar = l.opciones.filter(o => o.estandar);
-  if (!estandar.length) faltan.push("ninguna opción tiene \"estandar\": true (lo más común, investigado, va siempre como opción)");
-  for (const o of estandar) {
+  for (const o of l.opciones.filter(x => x.estandar)) {
     const sitios = new Set(links(o.fuente).map(sitio));
-    if (sitios.size < 2) faltan.push(`${o.id}: el estándar tiene que salir de contar fuentes; su "fuente" nombra ${sitios.size} sitio(s) y hacen falta al menos 2 distintos`);
+    if (sitios.size < 2) faltan.push(`${o.id}: "estandar" va solo con un estándar publicado (WAI-ARIA, Material, HIG…) y otro sitio que lo use; su "fuente" nombra ${sitios.size} sitio(s). Si no hay estándar de verdad, sacale "estandar"`);
   }
   for (const o of l.opciones) {
     const f = String(o.fuente || "").trim();

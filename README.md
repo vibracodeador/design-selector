@@ -11,9 +11,9 @@ varias**, cada uno con lo que le cambiarías. Claude lee tu elección y sigue so
 - **Más barato que Figma.** Dibujar 4 o 6 variantes en Figma para tirar casi todas cuesta mucho. En HTML salen
   rápido, se pueden tocar (flechas, teclado, panel táctil) y a Figma pasa una sola.
 - **Investiga antes de dibujar.** Cada opción dice de dónde sale (los links leídos, «propia: la razón» o «usuario: lo
-  que trajiste»). Una es el **estándar**, decidido contando las referencias capturadas con Playwright (librerías más
-  usadas y sitios reales), nunca por una sola fuente. Otra es la **recomendada**. Si falta algo de eso, la lámina no se
-  abre.
+  que trajiste»), y las referencias se capturan con Playwright mostrando el patrón de verdad. Una es la
+  **recomendada**. «Estándar» aparece solo cuando un estándar publicado lo fija (WAI-ARIA, Material, Apple HIG); si no,
+  la opción dice si tiene referencias o no. Si falta algo de eso, la lámina no se abre.
 - **Con fundamentos.** Cada opción trae al menos un principio de diseño probado que la sostiene (leyes de UX,
   heurísticas de Nielsen, WCAG, Material, Apple HIG), con su link.
 - **Una lámina, una pregunta.** Cada lámina compara una sola cosa. El rótulo dice en pocas palabras qué distingue a
