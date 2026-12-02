@@ -240,6 +240,10 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 .panel .pie{border-top:1px solid var(--l);padding:14px 24px 18px;display:grid;gap:10px}
 .pie .resumen{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--t2)}
 .botones{display:flex;gap:12px}
+.general{display:grid;gap:6px}
+.general span{font-size:13px;font-weight:600;color:var(--t2)}
+.general textarea{width:100%;min-height:56px;max-height:96px;padding:8px 12px;border:1px solid var(--lc);border-radius:9px;background:var(--s);font:inherit;font-size:13px;line-height:1.4;resize:none;box-sizing:border-box}
+.general textarea::placeholder{color:var(--t3)}
 @media (hover:hover){.btn.lleno:not(.ya):hover{background:var(--at)}.btn.borde:hover{background:var(--l2)}}
 .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:10px;font-weight:600;white-space:nowrap;transition:transform .12s ease-out,background-color .2s,color .2s}
 .btn.lleno{background:var(--a);color:var(--sa)}
@@ -320,11 +324,13 @@ let comparar = (q.get("modo") || mem.get("modo")) === "comparar", actual = Math.
 const huella = s => { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return h.toString(36); };
 const clave = (o, c) => o.id + ":" + huella(c);
 const notas = memJ("notas", {}), marcas = memJ("marcas", {});
+// «Cambios generales»: lo que va para todas las opciones, no para una (se muestra cuando hay algo marcado).
+let general = String(mem.get("general") || "");
 const validas = new Set(D.opciones.flatMap(o => o.cambios.map(c => clave(o, c))));
 for (const k of Object.keys(marcas)) if (!validas.has(k)) delete marcas[k];
 for (const k of Object.keys(notas)) if (!D.opciones.some(o => o.id === k)) delete notas[k];
 const cambioDe = k => { const [id, h] = k.split(":"), o = D.opciones.find(x => x.id === id), i = o ? o.cambios.findIndex(c => huella(c) === h) : -1; return { o, i, c: i >= 0 ? o.cambios[i] : "" }; };
-const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); };
+const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); mem.set("general", general); };
 const VISTAS = { auto: "ajustada a la pantalla", ancho: "ancho completo", entera: "entera" };
 let vista = VISTAS[mem.get("vista")] ? mem.get("vista") : "auto";
 if (FOTO) document.body.classList.add("foto");
@@ -459,7 +465,8 @@ function pintarPie() {
   const o = D.opciones[actual], ks = marcadas(), ya = elegida(o) === "entera";
   const de = [...new Set(ks.map(k => k.split(":")[0]))];
   const btn = ks.length ? '<button class="btn lleno" data-elegir="marcado">Elegir lo marcado</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? "Elegida" : "Elegir " + escH(o.id)) + "</button>";
-  conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + (ks.length === 1 ? " cambio" : " cambios") + " de " + de.join(", ").replace(/, ([^,]*)$/, " y $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">Desmarcar todo</button></div>' : "") +
+  conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + (ks.length === 1 ? " cambio" : " cambios") + " de " + de.join(", ").replace(/, ([^,]*)$/, " y $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">Desmarcar todo</button></div>' +
+    '<label class="general"><span>Cambios generales</span><textarea id="general" rows="2" maxlength="2000" placeholder="Lo que va para todas, no para una opción">' + escH(general) + "</textarea></label>" : "") +
     '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">Elegir lo marcado</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? "Elegida" : "Elegir " + escH(o.id)) + "</button>") +
     '<button class="btn borde" data-elegir="">Ninguna me sirve</button></div>'; });
 }
@@ -502,6 +509,7 @@ function terminar(que) {
   cambiosSrv.close();
   for (const k of Object.keys(marcas)) delete marcas[k];
   for (const k of Object.keys(notas)) delete notas[k];
+  general = "";
   guardar();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   window.close();
@@ -513,7 +521,7 @@ async function elegir(cual) {
   const opcion = cual && cual !== "marcado" ? cual : null;
   const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
   try {
-    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, cambios, notas: conNota, nota: opcion ? (notas[opcion] || "").trim() : "" }) });
+    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, cambios, notas: conNota, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
     if (r.ok) { D.eleccion = await r.json(); terminar(opcion ? "Elegiste " + opcion : cambios.length ? "Elegiste " + cambios.length + (cambios.length === 1 ? " cambio" : " cambios") : "Marcaste que ninguna sirve"); }
     else avisar("No se pudo guardar: " + (await r.text()));
   } catch { avisar("No se pudo guardar: el servidor no responde."); }
@@ -534,6 +542,7 @@ document.addEventListener("click", ev => {
 document.addEventListener("change", ev => { const k = ev.target.dataset?.k; if (k) marcar(k, ev.target.checked); });
 document.addEventListener("input", ev => {
   const t = ev.target;
+  if (t.id === "general") { general = t.value; guardar(); return; }
   if (t === nota) { notas[D.opciones[actual].id] = t.value; guardar(); return; }
   const k = t.dataset?.kn; if (!k) return;
   marcas[k] = t.value; guardar();
@@ -651,7 +660,7 @@ function servir() {
         // Lo que escribió en la barra para cada opción
         const notas = Object.fromEntries(Object.entries(b.notas && typeof b.notas === "object" ? b.notas : {})
           .filter(([id, v]) => l.opciones.some(x => x.id === id) && String(v).trim()).map(([id, v]) => [id, String(v).trim().slice(0, 2000)]));
-        const e = { opcion: o?.id || null, rotulo: o?.rotulo || null, cambios, notas, nota: String(b.nota || "").slice(0, 2000), hora: new Date().toISOString() };
+        const e = { opcion: o?.id || null, rotulo: o?.rotulo || null, cambios, notas, nota: String(b.nota || "").slice(0, 2000), ...(String(b.general || "").trim() ? { general: String(b.general).trim().slice(0, 2000) } : {}), hora: new Date().toISOString() };
         const d = dirDe(l.nombre);
         fs.writeFileSync(path.join(d, "eleccion.json"), JSON.stringify(e, null, 2));
         fs.appendFileSync(path.join(d, "historial.jsonl"), JSON.stringify(e) + "\n");
@@ -738,7 +747,7 @@ const resumen = e => {
   const que = e.opcion ? `eligió ${e.opcion}${e.rotulo ? ` («${e.rotulo}»)` : ""}`
     : c.length ? `eligió ${c.length} cambio(s) sueltos:${c.map(x => `\n- ${x.opcion}: ${x.cambio}${x.nota ? ` (cambio: ${x.nota})` : ""}`).join("")}` : "ninguna le sirve";
   const otras = Object.entries(e.notas || {}).filter(([id]) => id !== e.opcion).map(([id, v]) => `\nnota para ${id}: ${v}`).join("");
-  return `${que}${e.nota ? `\nnota: ${e.nota}` : ""}${otras}\n(${e.hora})`;
+  return `${e.general ? `cambios generales: ${e.general}\n` : ""}${que}${e.nota ? `\nnota: ${e.nota}` : ""}${otras}\n(${e.hora})`;
 };
 
 // Playwright: el del proyecto, el que esté junto a la skill o el instalado global (npm i -g playwright).

@@ -99,7 +99,7 @@ node S parar                                             # apaga el servidor (de
    van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas.
 7. **Solo lo elegido sigue**: a Figma (si el usuario trabaja ahí) o al código, con los componentes y estilos reales
    del proyecto. Si marcó cambios sueltos, se arma la mezcla: la base es la opción de la que marcó más, con los
-   cambios de las otras encima, y cada nota se aplica a su cambio. Si la mezcla choca (dos cambios que no pueden ir
+   cambios de las otras encima, y cada nota se aplica a su cambio y los «cambios generales» (`general`) van sobre todo el resultado. Si la mezcla choca (dos cambios que no pueden ir
    juntos), se pregunta antes. La lámina queda como registro (`eleccion.json` y `historial.jsonl`).
 
 ## `lamina.json`
@@ -135,17 +135,18 @@ node S parar                                             # apaga el servidor (de
   panel con la pregunta, el rótulo y las pastillas (Recomendada, Estándar, La tuya, Con referencias o Sin
   referencias), «Qué trae» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la
   captura de cada referencia, la lista de opciones y, fijos al pie, «Elegir C1» (o «Elegir lo marcado») y «Ninguna me
-  sirve». Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa opción y el mismo botón de elegir, por si
+  sirve». Cuando hay algo marcado, arriba de los botones aparece el campo «Cambios generales» (para lo que va para todas). Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa opción y el mismo botón de elegir, por si
   el panel queda lejos. Comparar pone todas en una pantalla, cada una con sus cambios al lado para marcarlos ahí, y el panel lista
   lo marcado. El botón de arriba a la izquierda pone pantalla completa (esconde todo); Escape lo vuelve.
   Teclas: flechas o 1 a 9 cambian de opción, V cambia la vista, G compara, F pantalla completa. Enter en el campo de
   la barra elige esa opción con lo escrito.
 - `columnas`: cuántas opciones por fila en la captura de comparar (`foto` sin `--opcion`).
 - `"confirmacion": true`: una lámina con una sola opción para confirmar lo que el usuario ya eligió. No se controla.
-- La elección queda en `eleccion.json`: `{ opcion, rotulo, cambios: [{ opcion, cambio, nota }], notas: { C1: "…" }, nota, hora }`.
+- La elección queda en `eleccion.json`: `{ opcion, rotulo, cambios: [{ opcion, cambio, nota }], notas: { C1: "…" }, nota, general, hora }`.
   Opción entera: `opcion` es su id y `cambios` va vacío. Cambios sueltos: `opcion: null` y `cambios` con cada uno.
-  Ninguna: `opcion: null` y `cambios` vacío. `notas` es lo que escribió en la barra para cada opción. `leer` lo
-  imprime armado. Al elegir, la página se cierra (o queda «Listo» si el navegador no deja cerrarla) y olvida lo
+  Ninguna: `opcion: null` y `cambios` vacío. `notas` es lo que escribió en la barra para cada opción. `general` (solo si lo escribió) son los «Cambios
+  generales»: van para todas las opciones, no para una; al armar la mezcla se aplican sobre el resultado entero. `leer` lo
+  imprime armado, con «cambios generales: …» arriba de todo. Al elegir, la página se cierra (o queda «Listo» si el navegador no deja cerrarla) y olvida lo
   marcado y escrito: una versión nueva de la lámina se abre de cero.
 
 El repo trae un ejemplo completo en `ejemplo/` (seis formas de moverse en un carrusel de notas). Para verlo:

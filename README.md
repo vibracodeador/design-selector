@@ -17,7 +17,8 @@ varias**, cada uno con lo que le cambiarías. Claude lee tu elección y sigue so
 - **Con fundamentos.** Cada opción trae al menos un principio de diseño probado que la sostiene (leyes de UX,
   heurísticas de Nielsen, WCAG, Material, Apple HIG), con su link.
 - **Una lámina, una pregunta.** Cada lámina compara una sola cosa. El rótulo dice en pocas palabras qué distingue a
-  cada opción y debajo va la lista de lo que trae, para marcar lo que querés de cada una sin abrirlas.
+  cada opción y debajo va la lista de lo que trae, para marcar lo que querés de cada una sin abrirlas. Con algo marcado,
+  el panel suma un campo «Cambios generales» para lo que va para todas las opciones y no para una.
 - **Con tus tokens.** Las opciones usan los colores, medidas y letras de tu proyecto: un CSS que ya tengas o las
   variables y estilos de texto de tu archivo de Figma.
 
