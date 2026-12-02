@@ -90,6 +90,15 @@ cd ejemplo
 node ../skills/design-selector/scripts/laminas.mjs abrir carrusel
 ```
 
+## Para videos: reel-selector
+
+El mismo marketplace trae [reel-selector](https://github.com/vibracodeador/reel-selector): la ficha de un video corto
+antes de crearlo, con las voces y la música sonando en un celular.
+
+```
+/plugin install reel-selector@vibracodeador
+```
+
 ## Privacidad
 
 Todo corre en tu máquina. El servidor escucha solo en `127.0.0.1` y no responde a pedidos de otras páginas. Lo único
@@ -100,8 +109,8 @@ que sale a internet son las páginas de referencia que `investigar` abre con Pla
 A Claude Code skill: design options are built as HTML boards that you compare in your browser. You pick one, or tick
 single changes from several options and note what you'd change in each. Claude reads your choice and only that moves
 on to Figma or code. Every option must cite the sources it was researched from and at least one proven design
-principle with its link; one of them is the standard, chosen by counting captured references, and one is
-recommended. The skill and its messages are in Spanish.
+principle with its link, and one is recommended. An option is marked as the standard only when a published standard
+or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The skill and its messages are in Spanish.
 
 ## Licencia
 
