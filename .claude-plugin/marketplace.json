@@ -1,18 +1,15 @@
 {
   "name": "vibracodeador",
-  "owner": { "name": "vibracodeador", "url": "https://github.com/vibracodeador" },
+  "owner": {
+    "name": "vibracodeador",
+    "url": "https://github.com/vibracodeador"
+  },
   "plugins": [
     {
       "name": "design-selector",
       "source": "./",
       "description": "Opciones de diseño como láminas en HTML: el usuario elige en su navegador y solo la elegida pasa a Figma o al código.",
       "category": "design"
-    },
-    {
-      "name": "reel-selector",
-      "source": { "source": "github", "repo": "vibracodeador/reel-selector" },
-      "description": "La ficha de un video corto antes de crearlo: cada decisión con lo recomendado, sus opciones y fuentes, y el borrador sonando en un celular.",
-      "category": "productivity"
     }
   ]
 }
