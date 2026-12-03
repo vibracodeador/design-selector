@@ -16,6 +16,8 @@ estudios de arquitectura, vinos. **No va para:** precios bajos, ofertas, urgenci
 - **Forma:** sin radios, sin sombras; botones rectos llenos de carbón o de borde fino.
 - **Composición e imágenes:** **la foto manda** (a todo el ancho, de calidad), muy poco texto, mucho aire, un solo
   llamado a la acción.
+- **Íconos:** casi ninguno (0 en Byredo, Aesop y Porsche; 2 en Aman, con trazo 0,8). Si van, muy finos: Phosphor Thin
+  o Light.
 - **Evitar:** precios grandes, varios botones, colores fuertes, fotos mediocres (con este estilo se notan más).
 
 ## Medido

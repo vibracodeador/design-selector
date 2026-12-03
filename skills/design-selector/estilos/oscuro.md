@@ -15,6 +15,8 @@ defecto y oscuro como alternativa.
   secundario gris medio. El acento suele ser el blanco (botón claro) más un color de marca en la imagen.
 - **Forma:** radios medios (8–12 px), píldora en botones; bordes de 1 px apenas visibles; sin sombras (no se ven).
 - **Composición e imágenes:** título centrado o a la izquierda, y debajo la captura del producto o un brillo de color.
+- **Íconos:** muchos y chicos en menús y listas de funciones (Linear: 40 de 14 px), con trazo 1,5 en `--muted`: Lucide
+  o Phosphor Regular. Los de 46 px de Raycast son íconos de aplicaciones, no de la interfaz.
 - **Evitar:** texto gris oscuro sobre negro (no se lee), fotos de personas (se apagan), muchos colores.
 
 ## Medido

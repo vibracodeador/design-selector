@@ -17,6 +17,8 @@ digitales, eventos, golosinas. **No va para:** salud, bancos, lujo, nada que ten
   chicos o cero. Bloques que se ven apilados.
 - **Composición e imágenes:** bloques grandes, márgenes de 24–32 px, ilustración o stickers antes que foto; si hay
   foto, recortada en una caja con borde.
+- **Íconos:** pocos (3 a 6) y con peso: de relleno o con trazo 2, de 18 a 24 px (Gumroad, Tony's, mmm.page). Phosphor
+  Bold o Fill, negros como los bordes.
 - **Evitar:** degradados, sombras suaves, grises; abusar de los bordes hasta que todo pesa igual.
 
 ## Medido

@@ -17,6 +17,8 @@ trabajo, carnicerías, barberías, cervecerías. **No va para:** tecnología, co
 - **Forma:** radios mínimos (0–2 px), bordes de 2 px y filetes; sin sombras. Sellos, etiquetas y franjas.
 - **Composición e imágenes:** foto real del lugar o del trabajo (manos, herramientas, el local), con el título encima
   o al lado. Datos útiles a la vista como en un cartel (horario, dirección).
+- **Íconos:** pocos y de uso (buscar, cuenta, carrito): 0 en Carhartt y Filson, 7 en Dickies (trazo 1,5 a 30 px).
+  Lucide o Tabler con trazo 2, del color del texto.
 - **Evitar:** imitar óxido o madera con texturas falsas; mezclar más de dos letras; tipografías «western».
 
 ## Medido

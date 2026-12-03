@@ -16,6 +16,8 @@ arquitectura, cultura, servicios profesionales. **No va para:** algo tierno, inf
 - **Forma:** sin redondeos ni sombras. Filetes (líneas) para separar en vez de cajas.
 - **Composición e imágenes:** grilla de columnas visible en cómo se alinea todo; asimetría (texto en una columna,
   foto en otra). Foto objetiva (el producto, el lugar), no ilustración.
+- **Íconos:** ninguno en los 4 sitios medidos: el texto hace de botón. Si hace falta uno (carrito, menú), Lucide con
+  trazo 2 a 16–20 px, del color del texto.
 - **Evitar:** degradados, íconos decorativos, más de una letra, centrar todo.
 
 ## Medido

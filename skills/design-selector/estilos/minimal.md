@@ -15,6 +15,8 @@ parecer simples. **No va para:** un negocio que vende calidez, tradición o barr
 - **Forma:** radios chicos (6–10 px) o píldora en botones; bordes de 1 px muy claros; sombras casi invisibles.
 - **Composición e imágenes:** mucho espacio negativo, una idea por pantalla, una captura del producto o una foto
   limpia. Plano, con apenas profundidad para que los botones parezcan botones.
+- **Íconos:** chicos (12 a 18 px), al lado del texto en flechas, menús y listas (Stripe: 33, todos con rótulo; Notion
+  y Warp, 12 y 13). Lucide o Phosphor Regular, en `--muted`.
 - **Evitar:** quitar tanto que no se entiende qué hacer; botones fantasma (solo borde); grises de bajo contraste.
 
 ## Medido

@@ -17,6 +17,8 @@ consumo masivo, eventos, marcas que quieren que se las recuerde. **No va para:**
 - **Forma:** sin radios ni sombras; marcos, stickers, etiquetas torcidas.
 - **Composición e imágenes:** como un afiche: título gigante, una foto con humor o el producto en primer plano, una
   frase con chiste. Pocas cosas, muy grandes.
+- **Íconos:** pocos: la marca habla con letras, color y fotos (Glossier 4, Innocent y Liquid Death 1; Figma, 13 de 20
+  px). Si van, Phosphor Bold o Fill, del color del acento.
 - **Evitar:** que el chiste tape lo que hay que hacer; texto chico sobre el color chillón.
 
 ## Medido

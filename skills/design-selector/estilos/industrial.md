@@ -16,6 +16,8 @@ maquinaria, logística, talleres grandes. **No va para:** gastronomía, cuidado 
   es igual de fuerte y menos chillón.
 - **Forma:** sin radios, sin sombras; franjas de color y bandas que cruzan; tarjetas con borde fino gris.
 - **Composición e imágenes:** foto del producto o del trabajo, con contraste fuerte; botones rectos y llenos.
+- **Íconos:** ninguno medido en la primera pantalla (DeWalt, Hilti, Teenage Engineering; Milwaukee no se pudo medir).
+  Si van, de función (especificaciones, descargas, carrito): Tabler o Lucide con trazo 2.
 - **Evitar:** cintas de peligro y texturas de metal falsas; todo en mayúsculas (solo los títulos).
 
 ## Medido

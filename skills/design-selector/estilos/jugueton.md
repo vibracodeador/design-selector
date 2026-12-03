@@ -14,6 +14,8 @@ mascotas, servicios que asustan un poco y hay que hacer simples. **No va para:**
   clarito del acento.
 - **Forma:** radios grandes (16–24 px), botones en píldora, **sombra sólida corta abajo** (el botón parece apretable).
 - **Composición e imágenes:** personaje o ilustración con cara, frases cortas y cálidas, mucho aire.
+- **Íconos:** el estilo que más usa: grandes (20 a 40 px), de relleno y siempre con rótulo (Headspace: 12 de 40 px,
+  todos con texto; Oatly: 8 de 20 px). Phosphor Fill o Duotone.
 - **Evitar:** infantilizar un servicio adulto; demasiados colores a la vez; emojis como íconos.
 
 ## Medido

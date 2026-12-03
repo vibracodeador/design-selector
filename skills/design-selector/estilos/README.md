@@ -55,6 +55,22 @@ franjas o detalles; nunca para texto chico), `--rule` (filete de separación).
 4. Las plantillas cargan las letras de Google Fonts con `@import`: alcanza para la lámina. En el proyecto de verdad,
    conviene servirlas desde el propio sitio (más rápido y sin pedirle nada a Google).
 
+## Íconos
+
+Cada ficha dice cuántos íconos usan sus sitios y de qué tipo (medidos el 3/12/2026 en las dos primeras pantallas, a
+1280 px, contando los SVG y las letras de íconos). En la mayoría casi no hay: el texto hace el trabajo. Si la lámina
+necesita íconos, salen de **un solo juego libre**, con el peso que pide la ficha:
+
+| Juego | Licencia | Para qué estilo |
+|---|---|---|
+| [Phosphor](https://phosphoricons.com/) | MIT | el que más sirve: 6 pesos (Thin, Light, Regular, Bold, Fill, Duotone) para igualar el peso de la letra |
+| [Lucide](https://lucide.dev/icons/) | ISC | trazo parejo y regulable; minimal, oscuro, suizo, taller |
+| [Tabler](https://tabler.io/icons) | MIT | trazo de 2 y formas cuadradas; industrial, taller |
+| [Material Symbols](https://fonts.google.com/icons) | Apache-2.0 | si el proyecto ya usa Material; relleno 0 o 1 para marcar estado ([guía](https://developers.google.com/fonts/docs/material_symbols)) |
+
+Los íconos van en SVG dentro del HTML de la opción (copiados del sitio del juego), con `stroke="currentColor"` o
+`fill="currentColor"` para que tomen el color del texto. Las reglas de cuándo usarlos están en SKILL.md (paso 4).
+
 ## Que el catálogo no sea el nuevo «por defecto»
 
 - Adaptar siempre: el mismo estilo en una gomería y en una librería no tiene el mismo acento ni la misma foto.

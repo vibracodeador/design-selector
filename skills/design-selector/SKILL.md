@@ -123,6 +123,15 @@ se tiene que ver.
      proyecto que las haga útiles; si no, no van. Si está instalada la skill `antialgorithm`, usala para estas: que
      salgan de una idea y no de la primera respuesta promedio. Si no está, partí de lo que el proyecto tiene de
      distinto (su público, su contenido, una regla ya decidida), nunca de «algo distinto» a secas.
+   - **Íconos, solo donde hacen leer o encontrar más rápido.** Casi ningún ícono se entiende solo: van los que todos
+     reconocen (buscar, casa, menú, carrito) o un ícono **al lado** de su rótulo visible, nunca en lugar del rótulo; si
+     pensar el ícono lleva más de 5 segundos, va texto ([NN/g](https://www.nngroup.com/articles/icon-usability/)). Para
+     agrupar sirven si cada grupo tiene el suyo y se repite igual en todo lo que es de ese grupo
+     ([ley de semejanza](https://lawsofux.com/law-of-similarity/)). Todos del mismo juego, tamaño y
+     trazo, con el peso de la letra de al lado ([Apple HIG](https://developer.apple.com/design/human-interface-guidelines/icons));
+     cuántos y de qué juego, según la línea «Íconos» de la ficha de la estética ([catálogo](estilos/README.md#íconos)).
+     Nunca emojis ni íconos de adorno (repetir el título con un dibujo no ayuda). Un botón que es solo un ícono
+     lleva `aria-label` con lo que hace (`foto` lo controla).
    - **Al menos la mitad** de las opciones con links leídos en su `fuente`. Si no llegás, faltó investigar.
    - **Una sola** lleva `"recomendada": true`: la que Claude elegiría. Su razón tiene
      que estar en sus `cambios` y sus `fundamentos`.
@@ -132,8 +141,8 @@ se tiene que ver.
      (como `armar.mjs` del ejemplo) evita que se desparejen.
 5. **Revisar antes de mostrar.** La skill trae su propia revisión: no hace falta ninguna otra.
    - `foto` (y `foto --opcion A1` a tamaño real) saca la captura y **revisa sola cada opción** a su ancho real: lo que
-     se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, las imágenes y las letras que no
-     cargan. Cada problema se arregla antes de mostrar. Un «aviso» se mira en la captura (texto sobre una foto, botón
+     se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, los botones de solo ícono sin
+     nombre, las imágenes y las letras que no cargan. Cada problema se arregla antes de mostrar. Un «aviso» se mira en la captura (texto sobre una foto, botón
      de menos de 44 en celular, una negrita que el navegador inventa porque falta ese peso de la letra) y se arregla
      salvo que haya una razón; si se deja, se le dice al usuario por qué.
    - Después, **mirar la captura** con esta lista (lo que `foto` ya midió lleva «auto»):

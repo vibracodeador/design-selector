@@ -16,6 +16,8 @@ almacenes, oficios atendidos por sus dueños, servicios de cercanía. **No va pa
 - **Forma:** radios generosos (12–16 px) y botones en píldora; bordes suaves color arena; sombras mínimas.
 - **Composición e imágenes:** foto real con luz cálida de las personas, las manos o el producto; frases cortas en
   primera persona («te atendemos nosotros»). Ilustración hecha a mano si no hay buenas fotos.
+- **Íconos:** pocos, finos y chicos (Blue Bottle: 7, trazo 1,5 a 18 px; Tartine y Chez Panisse, ninguno). Phosphor
+  Light o Regular.
 - **Evitar:** fotos de banco, blanco puro y negro puro, tipografías «rústicas» de pizarrón.
 
 ## Medido

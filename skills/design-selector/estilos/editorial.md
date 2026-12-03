@@ -17,6 +17,8 @@ librerías, estudios de diseño. **No va para:** ventas rápidas, urgencias, app
 - **Forma:** sin radios en cajas; filetes finos de 1 px; botones de borde o texto subrayado.
 - **Composición e imágenes:** como una página de revista: la foto grande manda, el título al lado o encima, columnas
   de texto angostas. Fotos con intención (retrato, plato, objeto), nunca de banco.
+- **Íconos:** casi ninguno (0 a 1 en New Yorker, Kinfolk y Apartamento; It's Nice That, 8 de 16 px). Si van, solo los
+  que todos reconocen (buscar, menú, carrito), chicos y finos: Phosphor Light o Lucide con trazo 1,5.
 - **Evitar:** serif decorativa en el texto corrido, bloques de texto anchos, íconos.
 
 ## Medido
