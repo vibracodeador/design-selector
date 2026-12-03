@@ -80,7 +80,7 @@ test("estetica copia la elegida con sus letras, la suma a la configuración y ap
   assert.match(correr("css").stdout, /@import url\("\/css\/0\/tokens\.css"\)/);
   const a = correr("abrir", "--sin-navegador");
   assert.equal(a.status, 0, a.stderr);
-  const base = a.stdout.trim().replace(/\/$/, "");
+  const base = a.stdout.trim().split("\n").pop().replace(/\/$/, "");
   assert.equal(await (await fetch(`${base}/css/0/letras/x-E1.woff2`)).text(), "letra E1");
 });
 

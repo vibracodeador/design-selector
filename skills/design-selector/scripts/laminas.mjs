@@ -7,6 +7,8 @@
 const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   arma la carpeta con lamina.json y A1.html…
   node laminas.mjs investigar <nombre> [ref…]   captura las "referencias" de lamina.json y arma referencias/hoja.png
+  node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
+  node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
   node laminas.mjs foto <nombre> [--opcion A1] [--salida x.png] [--ancho 1920]   captura para revisar el diseño
   node laminas.mjs abrir [nombre] [--igual]     revisa cada opción y, si no hay problemas, abre la lámina en el navegador
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (código 2 si vence el tope)
@@ -26,7 +28,8 @@ import { guardarEstetica } from "./estetica.mjs";
 import { revisar, textoRevision } from "./revisar.mjs";
 import { sistemaCss } from "./sistema.mjs";
 import { docOpcion, docLamina, docIndice } from "./pagina.mjs";
-import { investigar, cargarPlaywright, lanzar, UA } from "./investigar.mjs";
+import { investigar, cargarPlaywright, lanzar, preparar, UA } from "./investigar.mjs";
+import { fotos } from "./fotos.mjs";
 
 let BASE = `http://127.0.0.1:${PUERTO}`;
 
@@ -219,6 +222,10 @@ try {
       } else console.log(textoRevision(rev, 4));
     }
     const u = l ? `${BASE}/l/${encodeURIComponent(n)}` : BASE + "/";
+    // Comprobado acá para que nadie tenga que pedirle la página al servidor después.
+    const st = await fetch(u, { signal: AbortSignal.timeout(10000) }).then(r => r.status).catch(() => 0);
+    if (st !== 200) { console.error(`El servidor no devolvió la lámina (${st || "sin respuesta"}): ver ${path.join(CARPETA, ".servidor.log")}`); process.exit(1); }
+    console.log("La lámina responde; no hace falta comprobarla de nuevo.");
     if (!args.includes("--sin-navegador")) {
       if (process.platform === "win32") spawn("cmd", ["/c", "start", "", u], { detached: true, stdio: "ignore", windowsHide: true }).unref();
       else spawn(process.platform === "darwin" ? "open" : "xdg-open", [u], { detached: true, stdio: "ignore" }).unref();
@@ -255,6 +262,15 @@ try {
     else { await fetch(`http://127.0.0.1:${p}/api/parar`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {}); console.log(`Apagado el de ${p}.`); }
   } else if (cmd === "investigar") {
     await investigar(exigir(libres[0]), libres.slice(1));
+  } else if (cmd === "preparar") {
+    await preparar();
+  } else if (cmd === "fotos") {
+    const l = exigir(libres[0]), consulta = libres.slice(1).join(" ");
+    if (!consulta) { console.error('uso: fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]'); process.exit(1); }
+    const r = await fotos(dirDe(l.nombre), consulta, { cantidad: Number(opt("cantidad", 4)), forma: opt("forma") });
+    if (!r.fotos.length) { console.log(`Wikimedia Commons no tiene fotos libres para «${consulta}»: probá en inglés o con otra palabra.`); process.exit(2); }
+    console.log(r.fotos.map(f => `fotos/${f.archivo}  «${f.titulo}» · ${f.licencia}, ${f.autor}`).join("\n"));
+    console.log(`Créditos en ${path.join(r.dir, "creditos.json")}. Descartá por el título las que no son del tema. En las opciones: <img src="fotos/…" alt="…">.`);
   } else if (cmd === "foto") {
     const l = exigir(libres[0]);
     const op = opt("opcion");
