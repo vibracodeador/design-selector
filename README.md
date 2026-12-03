@@ -9,8 +9,8 @@ una entera o **marcás partes de varias**, con lo que le cambiarías a cada una.
 ## Por qué
 
 - **Cuánto gasta, medido.** En un chat nuevo con Opus 5.5, una lámina de 5 o 6 opciones con sus referencias tardó
-  de 5 a 8 minutos y sumó al chat de 70k a 90k tokens (unos US$ 2 a precio de API; 3 pruebas, en
-  [docs/MEDICIONES.md](docs/MEDICIONES.md)). Rinde más al principio de un chat: en chats que ya venían largos, láminas
+  de 5 a 8 minutos y sumó al chat de 70k a 90k tokens (unos US$ 2 a precio de API; 3 pruebas). Con la 0.6.0, la
+  misma tarjeta tardó de 4 a 6 minutos (US$ 1,60 a 1,78; detalle en [docs/MEDICIONES.md](docs/MEDICIONES.md)). Rinde más al principio de un chat: en chats que ya venían largos, láminas
   parecidas gastaron de 2 a 5 veces más. Las opciones se arman livianas, para mirar y comparar, y solo la que elegís se
   termina de hacer. Se pueden tocar (flechas, teclado, panel táctil) antes de elegir.
 - **Investiga antes de dibujar.** Cada opción dice de dónde sale (los links leídos, «propia: la razón» o «usuario: lo
@@ -148,7 +148,8 @@ A Claude Code skill that helps you design better by helping you choose. Instead 
 shows you several options side by side, each drawn from real sites. You pick one, or tick parts of several and note
 what you'd change in each, and Claude goes on with only what you chose. Measured cost: in a fresh chat with Opus 5.5,
 one board of 5 or 6 options with its references took 5 to 8 minutes and added 70k to 90k tokens to the chat (about
-US$ 2 at API prices; 3 runs, see docs/MEDICIONES.md). Ask for it early in a chat: in chats that were already long,
+US$ 2 at API prices; 3 runs). With 0.6.0 the same product card took 4 to 6 minutes (US$ 1.60 to 1.78; see
+docs/MEDICIONES.md). Ask for it early in a chat: in chats that were already long,
 similar boards cost 2 to 5 times as much. Options are built light, for comparing, and only the chosen one gets finished. Every option must cite the sources it was researched from and at least one proven design
 principle with its link, and one is recommended. An option is marked as the standard only when a published standard
 or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The board won't open until it's researched: at least two

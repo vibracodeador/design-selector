@@ -49,3 +49,22 @@ entre corridas son las ediciones (de 1 a 11) y la investigación, y con dos corr
 El ciclo largo de revisión de la primera prueba no se repitió. El cambio queda por lo que asegura (nadie ve una lámina
 con un problema medible), no como ahorro. Las 4 sesiones las hizo una instalación con otras skills y hooks de diseño,
 que sumaron algunos pasos en todas por igual.
+
+## Menos tropiezos (0.6.0)
+
+Las 4 sesiones de arriba, desarmadas paso por paso, mostraron que cerca de 8 de cada 34 pasos no eran diseñar sino
+tropiezos: buscar e instalar Playwright a mano (3 de 4 sesiones), volver a capturar referencias que no mostraban lo
+buscado sin saber qué había en la página (las 4), buscar, bajar y recortar fotos libres a mano (3 de 4) y comprobar
+links y el servidor con curl. El 70 % del tiempo es el modelo; el resto, sobre todo las capturas de `investigar`, que
+iban de a una. La 0.6.0 suma `preparar` (Playwright una sola vez por máquina) y `fotos` (Wikimedia Commons), captura de
+a 3 sitios a la vez, dice qué botones y clases hay cuando no encuentra lo pedido, y `abrir` confirma que la lámina
+responde. El 3/12/2026 se corrieron 2 sesiones más con el mismo pedido y la misma panadería:
+
+| Versión | Minutos | Pasos | Contexto final | US$ |
+|---|---|---|---|---|
+| 0.5.0 y 0.5.1 (las 4 de arriba) | 7,0 a 7,2 | 29 a 38 | 130k a 156k | 1,87 a 2,53 (promedio 2,27) |
+| 0.6.0 | 4,0 / 6,0 | 24 / 23 | — | 1,60 / 1,78 |
+
+Las dos usaron `fotos` y ninguna buscó Playwright ni hizo curl: un 30 % menos de tiempo y de pasos y un 25 % menos de
+gasto. Ojo: para entonces la máquina ya tenía Playwright, que es como queda después del primer `preparar`; la primera
+vez suma ese paso y la descarga.
