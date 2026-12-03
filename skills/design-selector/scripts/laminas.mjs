@@ -130,13 +130,15 @@ async function quienAtiende(p) {
   } catch (e) { return e?.cause?.code === "ECONNREFUSED" ? null : {}; }
 }
 const esEste = h => h?.app === "design-selector" && path.resolve(h.carpeta) === CARPETA;
-// Cada proyecto tiene su servidor: si el puerto lo usa otro proyecto u otro programa, prueba el siguiente.
+// Cada proyecto tiene su servidor: si el puerto lo usa otro proyecto u otro programa, prueba el siguiente. Se miran
+// todos antes de elegir uno libre, porque el de este proyecto puede estar después de un hueco (otro se apagó).
 async function buscarServidor() {
-  for (let p = PUERTO; p < PUERTO + 20; p++) {
-    const h = await quienAtiende(p);
-    if (esEste(h)) return p;
-    if (h === null) return -p;
-  }
+  const puertos = Array.from({ length: 20 }, (_, i) => PUERTO + i);
+  const quien = await Promise.all(puertos.map(quienAtiende));
+  const i = quien.findIndex(esEste);
+  if (i >= 0) return puertos[i];
+  const libre = quien.indexOf(null);
+  if (libre >= 0) return -puertos[libre];
   throw new Error(`Los puertos ${PUERTO} a ${PUERTO + 19} están ocupados`);
 }
 async function asegurarServidor() {
