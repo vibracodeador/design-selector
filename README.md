@@ -1,15 +1,15 @@
 # design-selector
 
-Skill para [Claude Code](https://claude.com/claude-code): cuando hay que decidir algo de diseño, Claude arma las
-opciones como **láminas en HTML**, vos las mirás en tu navegador y elegís una entera o **marcás cambios sueltos de
-varias**, cada uno con lo que le cambiarías. Claude lee tu elección y sigue solo con eso, en Figma o en el código.
+Skill para [Claude Code](https://claude.com/claude-code) que te ayuda a diseñar mejor **ayudándote a elegir**. En vez
+de darte un diseño solo, Claude te muestra varias opciones lado a lado, cada una sacada de sitios reales, y vos elegís
+una entera o **marcás partes de varias**, con lo que le cambiarías a cada una. Claude sigue solo con lo que elegiste.
 
 ![Las seis opciones de una página de precios lado a lado, cada una con su rótulo, si tiene referencias y la lista de lo que trae para marcar](docs/comparar.png)
 
 ## Por qué
 
-- **Más barato que Figma.** Dibujar 4 o 6 variantes en Figma para tirar casi todas cuesta mucho. En HTML salen
-  rápido, se pueden tocar (flechas, teclado, panel táctil) y a Figma pasa una sola.
+- **Gasta poco.** Las opciones se arman livianas, para mirar y comparar, y solo la que elegís se termina de hacer:
+  no se gasta en terminar diseños que se tiran. Se pueden tocar (flechas, teclado, panel táctil) antes de elegir.
 - **Investiga antes de dibujar.** Cada opción dice de dónde sale (los links leídos, «propia: la razón» o «usuario: lo
   que trajiste»), y las referencias se capturan con Playwright mostrando el patrón de verdad. Una es la
   **recomendada**. «Estándar» aparece solo cuando un estándar publicado lo fija (WAI-ARIA, Material, Apple HIG); si no,
@@ -19,8 +19,7 @@ varias**, cada uno con lo que le cambiarías. Claude lee tu elección y sigue so
 - **Una lámina, una pregunta.** Cada lámina compara una sola cosa. El rótulo dice en pocas palabras qué distingue a
   cada opción y debajo va la lista de lo que trae, para marcar lo que querés de cada una sin abrirlas. Con algo marcado,
   el panel suma un campo «Cambios generales» para lo que va para todas las opciones y no para una.
-- **Con tus tokens.** Las opciones usan los colores, medidas y letras de tu proyecto: un CSS que ya tengas o las
-  variables y estilos de texto de tu archivo de Figma.
+- **Con lo que ya tenés.** Si tu proyecto ya tiene sus colores, medidas y letras, las opciones los usan.
 - **Linda desde la primera lámina.** Si tu proyecto todavía no tiene un estilo, Claude te hace una o dos preguntas
   (qué es y cómo se tiene que sentir) y te muestra tu primera pantalla en 4 a 6 estéticas distintas. Salen de un
   [catálogo de 11 estilos](skills/design-selector/estilos/README.md) armado midiendo sitios reales (letras, colores,
@@ -138,9 +137,10 @@ que sale a internet son las páginas de referencia que `investigar` abre con Pla
 
 ## In English
 
-A Claude Code skill: design options are built as HTML boards that you compare in your browser. You pick one, or tick
-single changes from several options and note what you'd change in each. Claude reads your choice and only that moves
-on to Figma or code. Every option must cite the sources it was researched from and at least one proven design
+A Claude Code skill that helps you design better by helping you choose. Instead of handing you one design, Claude
+shows you several options side by side, each drawn from real sites. You pick one, or tick parts of several and note
+what you'd change in each, and Claude goes on with only what you chose. It spends little: options are built light,
+for comparing, and only the chosen one gets finished. Every option must cite the sources it was researched from and at least one proven design
 principle with its link, and one is recommended. An option is marked as the standard only when a published standard
 or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The board won't open until it's researched: at least two
 captured references, at most two options of Claude's own, most options backed by links, and no dead links.
