@@ -31,3 +31,21 @@ En siete láminas armadas dentro de chats de un proyecto real que ya venían lar
 pedirlas), el tramo del pedido a la lámina abierta gastó de 2 a 5 veces más que en un chat nuevo: cada paso relee todo
 lo anterior y, en esos chats, se sumaron de 1 a 6 agentes por lámina. Eran versiones anteriores (0.1 a 0.4), así que la
 comparación es aproximada. Conviene pedir las láminas al principio de un chat.
+
+## La revisión dentro de `abrir` (0.5.1)
+
+En la prueba de la tarjeta de arriba, cerca de la mitad de los pasos fueron sacar otra `foto` para confirmar cada
+arreglo. En la 0.5.1, `abrir` corre la misma revisión automática y no abre si queda un problema, y SKILL.md pide una
+sola `foto`. Para ver si eso ahorra, el 3/12/2026 se corrieron 4 sesiones con el mismo pedido (la tarjeta, en la misma
+panadería): 2 con la versión de antes y 2 con la nueva, cada una con su copia de la skill (`--plugin-dir`).
+
+| Versión | Minutos | Pasos | Contexto final | US$ | `foto` | Capturas leídas |
+|---|---|---|---|---|---|---|
+| Antes | 7,1 / 7,0 | 29 / 38 | 130k / 156k | 1,87 / 2,53 | 4 / 3 | 7 / 7 |
+| 0.5.1 | 7,0 / 7,2 | 34 / 36 | 143k / 146k | 2,28 / 2,41 | 2 / 1 | 5 / 4 |
+
+Bajan las `foto` y las capturas leídas, pero el gasto total no cambia de forma que se pueda medir: lo que más varía
+entre corridas son las ediciones (de 1 a 11) y la investigación, y con dos corridas por lado esa diferencia se pierde.
+El ciclo largo de revisión de la primera prueba no se repitió. El cambio queda por lo que asegura (nadie ve una lámina
+con un problema medible), no como ahorro. Las 4 sesiones las hizo una instalación con otras skills y hooks de diseño,
+que sumaron algunos pasos en todas por igual.
