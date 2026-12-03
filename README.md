@@ -21,6 +21,11 @@ varias**, cada uno con lo que le cambiarías. Claude lee tu elección y sigue so
   el panel suma un campo «Cambios generales» para lo que va para todas las opciones y no para una.
 - **Con tus tokens.** Las opciones usan los colores, medidas y letras de tu proyecto: un CSS que ya tengas o las
   variables y estilos de texto de tu archivo de Figma.
+- **Linda desde la primera lámina.** Si tu proyecto todavía no tiene un estilo, Claude te hace una o dos preguntas
+  (qué es y cómo se tiene que sentir) y te muestra tu primera pantalla en 4 a 6 estéticas distintas. Salen de un
+  [catálogo de 11 estilos](skills/design-selector/estilos/README.md) armado midiendo sitios reales (letras, colores,
+  botones), cada uno con sus referencias y colores que pasan WCAG AA. La que elegís pasa a todas las láminas
+  siguientes, y la podés cambiar cuando quieras.
 
 ## Instalar
 
@@ -65,6 +70,7 @@ node <skill>/scripts/laminas.mjs investigar paginacion     # capturas de las ref
 node <skill>/scripts/laminas.mjs foto paginacion           # captura de la lámina
 node <skill>/scripts/laminas.mjs abrir paginacion          # la abre en el navegador
 node <skill>/scripts/laminas.mjs leer paginacion           # qué elegiste
+node <skill>/scripts/laminas.mjs estetica estetica         # la estética elegida pasa a todas las láminas
 ```
 
 ### Configuración (opcional)
@@ -127,8 +133,8 @@ npm test
 ## Privacidad
 
 Todo corre en tu máquina. El servidor escucha solo en `127.0.0.1` y no responde a pedidos de otras páginas. Lo único
-que sale a internet son las páginas de referencia que `investigar` abre con Playwright y los links de cada opción, que
-`abrir` comprueba que existan.
+que sale a internet son las páginas de referencia que `investigar` abre con Playwright, los links de cada opción, que
+`abrir` comprueba que existan, y las letras de Google Fonts que cargan las plantillas de estilos.
 
 ## In English
 
@@ -138,6 +144,11 @@ on to Figma or code. Every option must cite the sources it was researched from a
 principle with its link, and one is recommended. An option is marked as the standard only when a published standard
 or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The board won't open until it's researched: at least two
 captured references, at most two options of Claude's own, most options backed by links, and no dead links.
+
+If your project has no visual style yet, Claude first asks one or two questions (what it is and how it should feel)
+and shows your first screen in 4 to 6 aesthetics from a built-in catalog of 11 styles. Each style was measured on 3–4
+real sites (fonts, colors, buttons), lists them as references and ships a token template that passes WCAG AA. The one
+you pick becomes the base of every later board, and you can change it anytime (`estetica` command).
 
 The board page comes in English or Spanish: set `"idioma": "en"` in `laminas.config.json` (or ask Claude in English
 and it sets it per board). The skill's instructions are in Spanish; Claude follows them in any language. Ask

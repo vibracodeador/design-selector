@@ -1,6 +1,6 @@
 ---
 name: design-selector
-description: Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador; elige una opción entera o marca cambios sueltos de varias, con lo que le cambiaría a cada uno. Claude lee la elección y solo lo elegido pasa a Figma o al código. Obliga a investigar antes de dibujar (cada opción con su fuente leída, sus fundamentos de diseño con link y el estándar sacado de contar referencias capturadas con Playwright). Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, y cuando el usuario pide elegir algo visual. También en inglés: "show me options", "give me alternatives", "what could this look like", "let me pick", "compare designs", "design variants".
+description: Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador; elige una opción entera o marca cambios sueltos de varias, con lo que le cambiaría a cada uno. Claude lee la elección y solo lo elegido pasa a Figma o al código. Obliga a investigar antes de dibujar (cada opción con su fuente leída, sus fundamentos de diseño con link y el estándar sacado de contar referencias capturadas con Playwright). En un proyecto sin sistema de diseño, primero arma la estética: 1 o 2 preguntas y una lámina con 4 a 6 estilos de su catálogo (cada uno medido en sitios reales) aplicados a la primera pantalla; la elegida pasa a todas las láminas. Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, cuando el usuario pide elegir algo visual y cuando pide que algo se vea más lindo o con otro estilo ("¿cómo se tendría que ver?", "cambiale el estilo"). También en inglés: "show me options", "give me alternatives", "what could this look like", "let me pick", "compare designs", "design variants", "pick a style", "make it look better".
 ---
 
 # design-selector: láminas de opciones en HTML
@@ -22,6 +22,7 @@ node S foto <nombre> [--opcion A1] [--ancho 1920]        # captura de la lámina
 node S abrir <nombre>                                    # levanta el servidor y la abre en el navegador; imprime el link
 node S esperar <nombre> --tope 900                       # termina cuando el usuario elige (código 2 si vence el tope)
 node S leer <nombre>                                     # la elección guardada
+node S estetica <nombre> [opcion]                        # la estética elegida pasa a todas las láminas (ver «Estética»)
 node S parar                                             # apaga el servidor (después de cambiar laminas.config.json)
 ```
 
@@ -46,8 +47,39 @@ node S parar                                             # apaga el servidor (de
   devuelve. De ahí salen las variables con su nombre de código y una clase por estilo de texto
   (`Texto/Meta fuerte` → `.texto-meta-fuerte`).
 - `letras`: la carpeta con los woff2 del proyecto, para que la letra se vea real también en la captura.
-- Sin configuración, todo anda igual pero sin los tokens del proyecto: en ese caso, copiá en el `estilo.css` de la
-  lámina los valores reales del proyecto (colores, medidas y letra). Nunca uses colores inventados.
+- Sin `tokens`, las láminas no tienen de dónde sacar cómo se ven: si el proyecto tiene valores reales (colores,
+  medidas, letra) en otro lado, copialos al `estilo.css`; si no tiene ninguno, antes de la primera lámina va la de
+  estética. Nunca uses colores inventados.
+
+## Estética
+
+Sin una estética elegida, las láminas heredan la de cualquiera (la de la página que se copió, la de Claude) y no se
+ven lindas, aunque la estructura esté bien. Por eso, la primera decisión de un proyecto sin sistema de diseño es cómo
+se tiene que ver.
+
+- **Cuándo:** el proyecto no tiene `tokens` ni un sistema de diseño en código o en Figma (`nueva` lo avisa), o el
+  usuario quiere cambiar cómo se ve. Si ya tiene sistema de diseño, no va.
+- **Preguntas (1 o 2, con AskUserQuestion):** qué es y para quién, solo si no sale del proyecto; y **cómo se tiene que
+  sentir**, con 3 o 4 opciones sacadas de la tabla de [estilos/README.md](estilos/README.md) para ese rubro, en
+  palabras del usuario («de toda la vida», «moderno y prolijo»), no nombres de estilos. Nada más.
+- **La lámina de estética:** 4 a 6 estilos del [catálogo](estilos/README.md) que sirvan para ese rubro y esa
+  sensación (nunca uno de su columna «No va para»), aplicados a **la primera pantalla real del proyecto**: su
+  contenido, sus datos y sus fotos, iguales en todas; cambia solo la estética. Cada opción lleva:
+  - `<id>.tokens.css`: la plantilla del estilo copiada y **adaptada al proyecto** (el acento con el color de la marca si
+    tiene uno). Sus variables son las de `estilos/README.md`; el `estilo.css` de la lámina empieza con
+    `estilos/base.css`, que las usa.
+  - `<id>.html` con la composición de su ficha (dónde va la foto, cómo se arma el título): el mismo contenido puede
+    acomodarse distinto, porque la composición es parte de la estética.
+  - `fuente`: la ficha y los sitios que nombra; `referencias` de `lamina.json`, esos mismos sitios (con `investigar`).
+    `fundamentos`: el efecto estética-usabilidad (https://lawsofux.com/aesthetic-usability-effect/) y la fuente de la
+    ficha.
+  - Rótulo: cómo se siente y qué se ve («De toda la vida: crema, bordó y letra de cartel»).
+- **Al elegir:** `node S estetica <nombre>` copia los tokens de la elegida (y sus letras) a `<carpeta>/_estetica/`, los
+  pone en `tokens` de `laminas.config.json` en lugar de la estética anterior y apaga el servidor. Desde ahí, **todas
+  las láminas** reciben esas variables en `sistema.css`: sus `estilo.css` se escriben con ellas (`var(--accent)`,
+  `var(--font-display)`), nunca con colores sueltos. Si eligió partes de varias, armá `mezcla.tokens.css` en la lámina
+  con lo elegido y corré `estetica <nombre> mezcla`.
+- **Cambiarla:** otra lámina de estética (reemplaza a la anterior) o editar `_estetica/tokens.css`.
 
 ## Camino de una decisión
 
@@ -62,7 +94,8 @@ node S parar                                             # apaga el servidor (de
      imagen con todas las capturas). Con `"selector"` se captura el componente; con `"buscar"`, una expresión regular
      que lleva a la vista el primer botón o link que coincide (si agarra otra cosa, afinala).
    - **La captura tiene que mostrar el patrón que se está decidiendo**: la pantalla o el componente, no el texto de
-     un artículo ni un cartel de cookies. En notas de ayuda y artículos, capturá la imagen de la interfaz con
+     un artículo ni un cartel de cookies. `investigar` acepta las cookies y saca los carteles (país, descuentos, chat)
+     antes de capturar; si justo se estudia un cartel, `"carteles": false` en esa referencia. En notas de ayuda y artículos, capturá la imagen de la interfaz con
      `"selector": "img[alt^='…']"`. Si ninguna imagen de la página lo muestra, esa página no es referencia de nada.
    - Si una página no se puede leer (bloqueo, login, 403, captura vacía), **decírselo al usuario** con el motivo y
      proponer otra fuente. No seguir como si nada.
