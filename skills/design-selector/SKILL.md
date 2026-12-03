@@ -7,8 +7,7 @@ description: Arma las opciones de una decisión de diseño (un componente, un pa
 
 Una **lámina** es una página local con las opciones de **una** decisión de diseño, lado a lado o de a una a tamaño
 real. El usuario elige una opción entera, marca cambios sueltos de varias (cada uno con lo que le cambiaría) o toca
-«Ninguna me sirve», y la elección queda en un archivo que Claude lee. Dibujar las opciones en HTML es mucho más barato que en Figma, y a Figma o al código pasa solo la
-elegida.
+«Ninguna me sirve», y la elección queda en un archivo que Claude lee. A Figma o al código pasa solo la elegida.
 
 ## Comandos
 
