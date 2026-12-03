@@ -98,6 +98,8 @@ test("elegir otra reemplaza la anterior y respeta los otros tokens", () => {
 test("una opción sin tokens o una url que sale de la lámina no se copian", () => {
   const d = path.join(raiz, "laminas", "estetica");
   assert.throws(() => guardarEstetica({ raiz, carpeta: path.join(raiz, "laminas"), dirLamina: d, opcion: "E9" }), /no tiene E9\.tokens\.css/);
+  fs.writeFileSync(path.join(raiz, "laminas", "afuera.tokens.css"), ":root{--bg:#000}");
+  assert.throws(() => guardarEstetica({ raiz, carpeta: path.join(raiz, "laminas"), dirLamina: d, opcion: "../afuera" }), /no es un id de opción válido/);
   fs.writeFileSync(path.join(d, "mezcla.tokens.css"), `a{src:url(../../secreto.txt)}b{src:url(letras/x-E2.woff2)}`);
   fs.writeFileSync(path.join(raiz, "secreto.txt"), "no");
   const r = guardarEstetica({ raiz, carpeta: path.join(raiz, "laminas"), dirLamina: d, opcion: "mezcla", conf: {} });

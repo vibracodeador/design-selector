@@ -13,6 +13,8 @@ export const urlsRelativas = css => [...new Set([...css.matchAll(/url\(\s*(["']?
 // raiz: la raíz del proyecto. carpeta: la de las láminas. dirLamina: la de la lámina de estética.
 // opcion: el id elegido. conf: el laminas.config.json leído ({} si no hay). Devuelve lo que hizo.
 export function guardarEstetica({ raiz, carpeta, dirLamina, opcion, conf = {}, origen = {} }) {
+  // El id es un nombre de archivo de la lámina: sin barras ni puntos, así no se lee nada de afuera.
+  if (!/^[\w-]+$/.test(String(opcion))) throw new Error(`«${opcion}» no es un id de opción válido (letras, números, - o _)`);
   const fTok = path.join(dirLamina, `${opcion}.tokens.css`);
   if (!fs.existsSync(fTok)) throw new Error(`La opción ${opcion} no tiene ${opcion}.tokens.css: la estética sale de ese archivo`);
   const dest = path.join(carpeta, DIR_ESTETICA);
