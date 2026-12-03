@@ -1,0 +1,26 @@
+/* Estilo «jugueton» del catálogo de design-selector (estilos/jugueton.md). Plantilla: adaptala al proyecto
+   (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
+   texto 13.94:1, apagado 6.78:1, botón 5.31:1. */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700&display=swap");
+:root {
+  --bg: #ffffff;
+  --surface: #f1f6ff;
+  --text: #2d2c2b;
+  --muted: #5c5b59;
+  --accent: #0061ef;
+  --on-accent: #ffffff;
+  --line: #e5e5e5;
+  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --display-weight: 600;
+  --display-case: none;
+  --display-tracking: -0.01em;
+  --radius: 20px;
+  --border: 2px solid #e5e5e5;
+  --shadow: 0 4px 0 rgb(0 0 0 / .12);
+  --space: 24px;
+  --button-radius: 999px;
+  --button-border: 0;
+  --accent-2: #58cc02;
+  --display-leading: 1.05;
+}

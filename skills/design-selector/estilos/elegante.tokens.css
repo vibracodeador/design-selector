@@ -1,0 +1,26 @@
+/* Estilo «elegante» del catálogo de design-selector (estilos/elegante.md). Plantilla: adaptala al proyecto
+   (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
+   texto 11.27:1, apagado 5.05:1, botón 11.27:1. */
+@import url("https://fonts.googleapis.com/css2?family=Cormorant:wght@500&family=Jost:wght@400;500&display=swap");
+:root {
+  --bg: #f3eee7;
+  --surface: #fbf8f3;
+  --text: #313131;
+  --muted: #6b645c;
+  --accent: #313131;
+  --on-accent: #f3eee7;
+  --line: #cfc6ba;
+  --font-display: "Cormorant", Georgia, serif;
+  --font-body: "Jost", system-ui, sans-serif;
+  --display-weight: 500;
+  --display-case: none;
+  --display-tracking: 0;
+  --radius: 0;
+  --border: 1px solid #cfc6ba;
+  --shadow: none;
+  --space: 32px;
+  --button-border: 1px solid #313131;
+  --button-case: uppercase;
+  --button-tracking: 0.12em;
+  --display-leading: 1.05;
+}

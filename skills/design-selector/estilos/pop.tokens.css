@@ -1,0 +1,26 @@
+/* Estilo «pop» del catálogo de design-selector (estilos/pop.md). Plantilla: adaptala al proyecto
+   (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
+   texto 18.88:1, apagado 8.45:1, botón 5.6:1. */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;600&display=swap");
+:root {
+  --bg: #ffffff;
+  --surface: #ffe3ec;
+  --text: #111111;
+  --muted: #4d4d4d;
+  --accent: #ff3d7f;
+  --on-accent: #111111;
+  --line: #111111;
+  --font-display: "Anton", "Impact", sans-serif;
+  --font-body: "Instrument Sans", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-case: uppercase;
+  --display-tracking: 0.01em;
+  --radius: 0;
+  --border: 0;
+  --shadow: none;
+  --space: 24px;
+  --accent-2: #ffe14d;
+  --display-leading: 0.9;
+  --button-case: uppercase;
+  --button-tracking: 0.04em;
+}

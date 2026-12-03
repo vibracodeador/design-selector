@@ -24,6 +24,27 @@ export async function lanzar(pw) {
 
 export const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+// Corre dentro de la página: saca lo que tapa el diseño (cookies, «¿estás en Argentina?», descuentos, chats) para que
+// la captura muestre el sitio. Solo saca diálogos, capas fijas con nombre de cartel, barras fijas pegadas abajo y
+// velos fijos semitransparentes que cubren casi toda la pantalla; nunca algo fijo arriba (la barra del sitio).
+export function sacarCarteles() {
+  const vw = innerWidth, vh = innerHeight, sacados = [];
+  const cartel = /cookie|consent|onetrust|didomi|klaviyo|popup|pop-up|modal|newsletter|overlay|backdrop|geo-?(modal|popup|redirect)|country-?(selector|modal|popup)|intercom|chat-?widget/i;
+  const sacar = el => { sacados.push((el.id || el.tagName).slice(0, 30)); el.remove(); };
+  for (const el of document.querySelectorAll("dialog[open], [aria-modal='true'], [role='dialog'], [role='alertdialog']")) sacar(el);
+  for (const el of [...document.querySelectorAll("body *")]) {
+    if (!el.isConnected) continue;
+    const cs = getComputedStyle(el);
+    if (cs.position !== "fixed") continue;
+    const r = el.getBoundingClientRect(), nombre = `${el.id} ${typeof el.className === "string" ? el.className : ""}`;
+    const alfa = +(cs.backgroundColor.match(/rgba\([^)]*,\s*([\d.]+)\)/)?.[1] ?? 1);
+    if (cartel.test(nombre) || (r.top > vh * 0.55 && r.height < vh * 0.45)
+      || (r.width * r.height > vw * vh * 0.9 && alfa > 0 && alfa < 1)) sacar(el);
+  }
+  for (const el of [document.documentElement, document.body]) el.style.setProperty("overflow", "auto", "important");
+  return sacados;
+}
+
 // Captura cada referencia de lamina.json ("referencias": [{ nombre, url, selector?, cuantas?, buscar?, ancho?, alto? }]):
 // con "selector", los primeros elementos que se ven (el componente, no la página); con "buscar" (expresión regular),
 // lleva a la vista el primer botón o link cuyo nombre coincide (p. ej. "next|siguiente"); si no, la pantalla.
@@ -43,6 +64,15 @@ export async function investigar(l, solo) {
       await pg.waitForTimeout(r.espera ?? 3500);
       res.titulo = (await pg.title()).slice(0, 120);
       if (resp && resp.status() >= 400) res.aviso = `respondió ${resp.status()}: puede ser un bloqueo, mirá la captura`;
+      // "carteles": false deja la página como viene (por si el cartel es justo lo que se estudia).
+      if (r.carteles !== false) {
+        for (const t of [/^(accept|allow|agree|ok|got it|aceptar|acepto|entendido)( all| todo| todas)?( cookies)?$/i, /accept all|aceptar todo/i, /no,? thanks|no,? gracias/i])
+          await pg.getByRole("button", { name: t }).first().click({ timeout: 700 }).catch(() => {});
+        await pg.keyboard.press("Escape").catch(() => {});
+        await pg.waitForTimeout(400);
+        const sacados = await pg.evaluate(sacarCarteles).catch(() => []);
+        if (sacados.length) res.carteles = sacados.length;
+      }
       if (r.buscar) {
         res.hallado = await pg.evaluate(src => {
           const re = new RegExp(src, "i");

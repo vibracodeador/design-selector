@@ -1,0 +1,25 @@
+/* Estilo «minimal» del catálogo de design-selector (estilos/minimal.md). Plantilla: adaptala al proyecto
+   (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
+   texto 17.18:1, apagado 6.21:1, botón 17.93:1. */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap");
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --text: #171717;
+  --muted: #5e5e5e;
+  --accent: #171717;
+  --on-accent: #ffffff;
+  --line: #e4e4e4;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-body: "Geist", system-ui, sans-serif;
+  --display-weight: 600;
+  --display-case: none;
+  --display-tracking: -0.045em;
+  --radius: 10px;
+  --border: 1px solid #e4e4e4;
+  --shadow: 0 1px 2px rgb(0 0 0 / .05);
+  --space: 24px;
+  --button-radius: 8px;
+  --button-border: 0;
+  --display-leading: 1.02;
+}

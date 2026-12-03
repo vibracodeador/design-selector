@@ -1,0 +1,24 @@
+/* Estilo «neobrutalismo» del catálogo de design-selector (estilos/neobrutalismo.md). Plantilla: adaptala al proyecto
+   (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
+   texto 19.05:1, apagado 9.85:1, botón 10.41:1. */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Public+Sans:wght@400;600&display=swap");
+:root {
+  --bg: #f4f4f0;
+  --surface: #ffffff;
+  --text: #000000;
+  --muted: #3d3d3d;
+  --accent: #ff90e8;
+  --on-accent: #000000;
+  --line: #000000;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Public Sans", system-ui, sans-serif;
+  --display-weight: 800;
+  --display-case: none;
+  --display-tracking: -0.02em;
+  --radius: 6px;
+  --border: 2px solid #000000;
+  --shadow: 4px 4px 0 #000000;
+  --space: 24px;
+  --accent-2: #ffc900;
+  --display-leading: 1;
+}

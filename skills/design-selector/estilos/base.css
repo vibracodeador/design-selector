@@ -1,0 +1,75 @@
+/* base.css del catálogo de estilos de design-selector. Usa solo las variables de estilos/README.md, así el mismo
+   HTML se ve en cualquier estilo cambiando el <id>.tokens.css. Copiala al estilo.css de la lámina y sumale el armado
+   de la pantalla. Todo va con :where() para que cualquier regla del proyecto o de la lámina le gane. */
+:where(body) {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+:where(h1, h2, h3, .display) {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  text-transform: var(--display-case);
+  letter-spacing: var(--display-tracking);
+  font-stretch: var(--display-stretch, normal);
+  line-height: var(--display-leading, 1.05);
+  margin: 0 0 0.4em;
+  text-wrap: balance;
+}
+:where(h1) { font-size: clamp(2.5rem, 6vw, 4.75rem); }
+:where(h2) { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+:where(h3) { font-size: 1.25rem; }
+:where(p) { margin: 0 0 1em; max-width: 62ch; text-wrap: pretty; }
+:where(a) { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+:where(.muted) { color: var(--muted); }
+:where(.wrap) { padding: calc(var(--space) * 2); }
+:where(.rule) { border: 0; border-top: var(--rule, 1px solid var(--line)); margin: var(--space) 0; }
+
+/* Botones: el principal se ve como botón en todos los estilos (relleno con el acento; nada de «ghost buttons»). */
+:where(.btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0 1.4em;
+  font: 600 1rem/1 var(--font-body);
+  text-transform: var(--button-case, none);
+  letter-spacing: var(--button-tracking, normal);
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: var(--button-border, var(--border));
+  border-radius: var(--button-radius, var(--radius));
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+:where(.btn.sec) {
+  background: var(--surface);
+  color: var(--text);
+  border: var(--button-border-sec, 1.5px solid var(--line));
+  box-shadow: none;
+}
+:where(.card) {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: calc(var(--space) * 1.25);
+}
+:where(.tag) {
+  display: inline-block;
+  padding: 0.4em 0.75em;
+  font: 600 0.8rem/1.1 var(--font-body);
+  text-transform: var(--button-case, none);
+  letter-spacing: var(--button-tracking, normal);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--button-radius, var(--radius));
+}
+:where(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }

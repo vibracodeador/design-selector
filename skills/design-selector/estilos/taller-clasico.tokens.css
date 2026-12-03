@@ -1,0 +1,26 @@
+/* Estilo «taller-clasico» del catálogo de design-selector (estilos/taller-clasico.md). Plantilla: adaptala al proyecto
+   (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
+   texto 14.76:1, apagado 6.44:1, botón 7.71:1. */
+@import url("https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=IBM+Plex+Sans:wght@400;600&display=swap");
+:root {
+  --bg: #f3ece0;
+  --surface: #fffaf1;
+  --text: #1d1a16;
+  --muted: #5b5348;
+  --accent: #8b1e24;
+  --on-accent: #f6ebd8;
+  --line: #1d1a16;
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --display-weight: 800;
+  --display-case: uppercase;
+  --display-tracking: 0.01em;
+  --radius: 2px;
+  --border: 2px solid #1d1a16;
+  --shadow: none;
+  --space: 24px;
+  --accent-2: #d9a21b;
+  --display-leading: 0.92;
+  --button-case: uppercase;
+  --button-tracking: 0.06em;
+}

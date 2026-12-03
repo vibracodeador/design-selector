@@ -1,0 +1,26 @@
+/* Estilo «editorial» del catálogo de design-selector (estilos/editorial.md). Plantilla: adaptala al proyecto
+   (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
+   texto 18.09:1, apagado 6.98:1, botón 18.09:1. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap");
+:root {
+  --bg: #fbfaf7;
+  --surface: #f1eee6;
+  --text: #111111;
+  --muted: #5a5650;
+  --accent: #111111;
+  --on-accent: #fbfaf7;
+  --line: #111111;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-body: "Newsreader", Georgia, serif;
+  --display-weight: 400;
+  --display-case: uppercase;
+  --display-tracking: 0.005em;
+  --radius: 0;
+  --border: 0;
+  --shadow: none;
+  --space: 28px;
+  --button-radius: 999px;
+  --button-border: 1px solid #111111;
+  --display-leading: 1;
+  --rule: 1px solid #111111;
+}

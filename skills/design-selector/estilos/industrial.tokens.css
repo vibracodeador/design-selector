@@ -1,0 +1,28 @@
+/* Estilo «industrial» del catálogo de design-selector (estilos/industrial.md). Plantilla: adaptala al proyecto
+   (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
+   texto 17.17:1, apagado 8.06:1, botón 5.55:1. */
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;600&display=swap");
+:root {
+  --bg: #f4f4f4;
+  --surface: #ffffff;
+  --text: #111111;
+  --muted: #4a4a4a;
+  --accent: #d2051e;
+  --on-accent: #ffffff;
+  --line: #111111;
+  --font-display: "Archivo", "Arial Black", sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --display-weight: 900;
+  --display-case: uppercase;
+  --display-tracking: -0.01em;
+  --radius: 0;
+  --border: 1px solid #d0d0d0;
+  --shadow: none;
+  --space: 24px;
+  --display-stretch: 125%;
+  --display-leading: 0.92;
+  --accent-2: #febd17;
+  --button-border: 0;
+  --button-case: uppercase;
+  --button-tracking: 0.04em;
+}
