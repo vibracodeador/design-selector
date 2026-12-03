@@ -24,7 +24,8 @@ librerías, estudios de diseño. **No va para:** ventas rápidas, urgencias, app
 ## Medido
 Kinfolk: serif propia 400 a 40 px en mayúsculas, texto serif a 18 px, fondo blanco. New Yorker: Irvin 400 a 36 px,
 texto Adobe Caslon a 21 px, botón azul con 1 px de radio. Apartamento: Futura 500 a 56 px sobre amarillo. La
-plantilla usa **Instrument Serif** (títulos) y **Newsreader** (texto).
+plantilla usa **Libre Caslon Display** (títulos) y **Libre Caslon Text** (texto): un Caslon libre, como el Adobe Caslon
+del texto de New Yorker.
 
 ## Fuente
 Sin guía publicada de este estilo: las reglas salen de medir las cuatro referencias. Plantilla:

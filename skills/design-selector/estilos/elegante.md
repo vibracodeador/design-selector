@@ -23,7 +23,8 @@ estudios de arquitectura, vinos. **No va para:** precios bajos, ofertas, urgenci
 ## Medido
 Aman: fondo #f3eee7, texto #313131, botón #313131 con texto #f3eee7 sin radio, menú a 14 px con 0,7 px de
 espaciado. Byredo: mayúsculas a 12 px con 0,6 px de espaciado. Aesop: Suisse, fondo #fffef2. La plantilla usa
-**Cormorant** (títulos) y **Jost** (texto).
+**Source Serif 4** en su corte de títulos (en lugar de Lyon, la serif de Aman) y **Hanken Grotesk** (texto, en lugar de
+Suisse, la de Aesop).
 
 ## Fuente
 Sin guía publicada de este estilo: las reglas salen de medir las cuatro referencias. Contraste del texto chico

@@ -1,7 +1,7 @@
 /* Estilo «oscuro» del catálogo de design-selector (estilos/oscuro.md). Plantilla: adaptala al proyecto
    (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
    texto 18.73:1, apagado 6.13:1, botón 16.28:1. */
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap");
 :root {
   --bg: #08090a;
   --surface: #141517;

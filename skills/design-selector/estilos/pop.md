@@ -23,7 +23,8 @@ consumo masivo, eventos, marcas que quieren que se las recuerde. **No va para:**
 
 ## Medido
 Liquid Death: Acumin Pro 700 a 60 px, botón negro sin radio. Glossier: Apercu, botón #e8e8e8 sin radio. Oatly:
-Margo Pro en mayúsculas y condensada. La plantilla usa **Anton** (títulos) e **Instrument Sans** (texto).
+Margo Pro en mayúsculas y condensada. La plantilla usa **Anton** (títulos, condensada
+como la de Oatly) y **Libre Franklin** (texto, grotesca como Acumin y Apercu).
 
 ## Fuente
 Sin guía publicada de este estilo: las reglas salen de medir las cuatro referencias. Por qué importa que se vea

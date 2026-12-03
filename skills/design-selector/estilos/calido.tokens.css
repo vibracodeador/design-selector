@@ -1,7 +1,7 @@
 /* Estilo «calido» del catálogo de design-selector (estilos/calido.md). Plantilla: adaptala al proyecto
    (el acento y la foto, sobre todo) y guardala como <id>.tokens.css de la opción. Contraste WCAG medido:
    texto 14.01:1, apagado 5.63:1, botón 5.01:1. */
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Work+Sans:wght@400;500;700&display=swap");
 :root {
   --bg: #f6f1e7;
   --surface: #fffaf0;
@@ -10,11 +10,11 @@
   --accent: #c87e1e;
   --on-accent: #231f20;
   --line: #e3d7c3;
-  --font-display: "Fraunces", Georgia, serif;
+  --font-display: "Courier Prime", "Courier New", monospace;
   --font-body: "Work Sans", system-ui, sans-serif;
-  --display-weight: 600;
+  --display-weight: 400;
   --display-case: none;
-  --display-tracking: -0.01em;
+  --display-tracking: 0;
   --radius: 14px;
   --border: 1px solid #e3d7c3;
   --shadow: 0 2px 0 rgb(42 33 27 / .08);
