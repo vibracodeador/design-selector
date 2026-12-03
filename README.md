@@ -64,8 +64,8 @@ el encabezado?» o «armá variantes del botón». La skill le marca el camino:
 3. Arma hasta 6 opciones con el mismo contenido, cada una con su rótulo y su fuente. Como mucho dos son propias
    (con la skill [antialgorithm](https://github.com/mankidev/antialgorithm) si la tenés) y al menos la mitad salen de
    lo investigado.
-4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo, y el resto, con la lista de
-   la skill.
+4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo (y `abrir` otra vez: no te la
+   abre si queda un problema), y el resto, con la lista de la skill.
 5. Te pasa el link y espera tu elección.
 6. Sigue solo con la elegida.
 
@@ -157,7 +157,8 @@ captured references, at most two options of Claude's own, most options backed by
 
 Every option is reviewed before you see it, with nothing else to install: the `foto` command checks each one at its
 real width for overflow, clipped text, text contrast (WCAG), tap targets (24 px, 44 on phones), icon-only buttons
-without a name, and images or fonts that fail to load; the rest (hierarchy, no filler, plain copy) Claude checks against a short 10-point list, each point
+without a name, and images or fonts that fail to load, and `abrir` runs the same checks again and won't open the board
+while a problem remains; the rest (hierarchy, no filler, plain copy) Claude checks against a short 10-point list, each point
 with its source.
 
 If your project has no visual style yet, Claude first asks one or two questions (what it is and how it should feel)

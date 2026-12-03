@@ -10,16 +10,18 @@ import { sitio } from "./control.mjs";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 
 // Playwright: el del proyecto, el que esté junto a la skill o el instalado global (npm i -g playwright).
-export function cargarPlaywright() {
+// Con `opcional`, si falta devuelve null y explica en vez de cortar (abrir sigue sin la revisión automática).
+export function cargarPlaywright(opcional) {
   const desde = [RAIZ, process.cwd(), AQUI];
   try { desde.push(path.dirname(execSync("npm root -g", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 15000 }).trim())); } catch {}
   for (const d of desde) { try { return createRequire(path.join(d, "x.js"))("playwright"); } catch {} }
   console.error("Falta Playwright. Instalalo una vez con:\n  npm i -g playwright\n  npx playwright install chromium");
+  if (opcional) return null;
   process.exit(3);
 }
-export async function lanzar(pw) {
+export async function lanzar(pw, opcional) {
   try { return await pw.chromium.launch(); }
-  catch (e) { console.error("No arrancó Chromium: " + String(e.message).split("\n")[0] + "\nProbá: npx playwright install chromium"); process.exit(3); }
+  catch (e) { console.error("No arrancó Chromium: " + String(e.message).split("\n")[0] + "\nProbá: npx playwright install chromium"); if (opcional) return null; process.exit(3); }
 }
 
 export const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";

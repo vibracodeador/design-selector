@@ -8,7 +8,7 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   arma la carpeta con lamina.json y A1.html…
   node laminas.mjs investigar <nombre> [ref…]   captura las "referencias" de lamina.json y arma referencias/hoja.png
   node laminas.mjs foto <nombre> [--opcion A1] [--salida x.png] [--ancho 1920]   captura para revisar el diseño
-  node laminas.mjs abrir [nombre]               levanta el servidor si no corre y abre la lámina en el navegador
+  node laminas.mjs abrir [nombre] [--igual]     revisa cada opción y, si no hay problemas, abre la lámina en el navegador
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (código 2 si vence el tope)
   node laminas.mjs leer <nombre>                muestra la elección guardada
   node laminas.mjs estetica <nombre> [opcion]  la opción elegida (o la indicada) pasa a ser la estética de todas las láminas
@@ -152,6 +152,25 @@ async function asegurarServidor() {
   while (Date.now() < hasta) { if (esEste(await quienAtiende(-p))) return; await esperarMs(200); }
   throw new Error(`El servidor no levantó: ver ${path.join(CARPETA, ".servidor.log")}`);
 }
+// Abre la lámina (o una opción) en Chromium, saca la captura si se pide `salida` y revisa cada opción a su ancho real
+// (en comparar, cada iframe). null si no hay Playwright y `opcional`.
+async function revisarLamina(l, o, { ancho = 1920, salida, opcional } = {}) {
+  const pw = cargarPlaywright(opcional), b = pw && await lanzar(pw, opcional);
+  if (!b) return null;
+  try {
+    const pg = await b.newPage({ viewport: { width: o ? o.ancho : ancho, height: 1080 } });
+    await pg.goto(o ? `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(o.id)}` : `${BASE}/l/${encodeURIComponent(l.nombre)}?modo=comparar&foto=1`);
+    await pg.evaluate(() => document.fonts.ready);
+    if (!o) await pg.waitForFunction(() => [...document.querySelectorAll("iframe")].every(f => f.contentDocument?.readyState === "complete" && f.style.height), null, { timeout: 20000 });
+    await pg.waitForTimeout(200);
+    if (salida) await pg.screenshot({ path: salida, fullPage: true });
+    const docs = o ? [{ id: o.id, frame: pg.mainFrame() }]
+      : pg.frames().map(fr => ({ id: decodeURIComponent(fr.url().match(/\/o\/([^/?#]+)$/)?.[1] || ""), frame: fr })).filter(d => d.id);
+    return await revisar(docs);
+  } finally { await b.close(); }
+}
+const hayProblemas = rev => rev.some(r => r.problemas.some(p => !p.aviso));
+
 function exigir(n) {
   const l = n && leerLamina(n);
   if (!l) { console.error(`No existe la lámina «${n ?? ""}» en ${CARPETA}`); process.exit(1); }
@@ -188,6 +207,16 @@ try {
     }
     if (faltan.length) { console.error("No se abre: la lámina no está investigada.\n- " + faltan.join("\n- ")); process.exit(4); }
     await asegurarServidor();
+    // La misma revisión automática de `foto`, como última guardia: el usuario no ve una lámina con problemas medibles,
+    // y después de arreglar no hace falta otra `foto` para confirmar.
+    if (l) {
+      const rev = await revisarLamina(l, null, { opcional: true });
+      if (!rev) console.log("Sin revisión automática (falta Playwright): revisala vos con la lista de SKILL.md.");
+      else if (hayProblemas(rev) && !args.includes("--igual")) {
+        console.error("No se abre: " + textoRevision(rev, 4) + "\nArreglalos y volvé a abrir (--igual solo si es a propósito, y decíselo al usuario).");
+        process.exit(5);
+      } else console.log(textoRevision(rev, 4));
+    }
     const u = l ? `${BASE}/l/${encodeURIComponent(n)}` : BASE + "/";
     if (!args.includes("--sin-navegador")) {
       if (process.platform === "win32") spawn("cmd", ["/c", "start", "", u], { detached: true, stdio: "ignore", windowsHide: true }).unref();
@@ -227,23 +256,12 @@ try {
     await investigar(exigir(libres[0]), libres.slice(1));
   } else if (cmd === "foto") {
     const l = exigir(libres[0]);
-    await asegurarServidor();
-    const b = await lanzar(cargarPlaywright());
     const op = opt("opcion");
     const o = op && l.opciones.find(x => x.id === op);
     if (op && !o) { console.error(`No existe la opción ${op}`); process.exit(1); }
-    const pg = await b.newPage({ viewport: { width: o ? o.ancho : Number(opt("ancho", 1920)), height: 1080 } });
-    await pg.goto(o ? `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(o.id)}` : `${BASE}/l/${encodeURIComponent(l.nombre)}?modo=comparar&foto=1`);
-    await pg.evaluate(() => document.fonts.ready);
-    if (!o) await pg.waitForFunction(() => [...document.querySelectorAll("iframe")].every(f => f.contentDocument?.readyState === "complete" && f.style.height), null, { timeout: 20000 });
-    await pg.waitForTimeout(200);
+    await asegurarServidor();
     const salida = path.resolve(opt("salida", path.join(dirDe(l.nombre), `foto${o ? "-" + o.id : ""}.png`)));
-    await pg.screenshot({ path: salida, fullPage: true });
-    // Cada opción se revisa en su propio documento, a su ancho real (en comparar, cada iframe).
-    const docs = o ? [{ id: o.id, frame: pg.mainFrame() }]
-      : pg.frames().map(fr => ({ id: decodeURIComponent(fr.url().match(/\/o\/([^/?#]+)$/)?.[1] || ""), frame: fr })).filter(d => d.id);
-    const rev = await revisar(docs);
-    await b.close();
+    const rev = await revisarLamina(l, o, { ancho: Number(opt("ancho", 1920)), salida });
     console.log(salida + "\n" + textoRevision(rev));
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;

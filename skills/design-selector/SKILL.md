@@ -18,7 +18,7 @@ al cargar la skill). Siempre se corre **desde la raíz del proyecto del usuario*
 node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   # carpeta laminas/<nombre>/ con lamina.json, A1.html… y estilo.css
 node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png
 node S foto <nombre> [--opcion A1] [--ancho 1920]        # captura de la lámina (o de una opción) para revisarla
-node S abrir <nombre>                                    # levanta el servidor y la abre en el navegador; imprime el link
+node S abrir <nombre>                                    # revisa, levanta el servidor y la abre en el navegador; imprime el link
 node S esperar <nombre> --tope 900                       # termina cuando el usuario elige (código 2 si vence el tope)
 node S leer <nombre>                                     # la elección guardada
 node S estetica <nombre> [opcion]                        # la estética elegida pasa a todas las láminas (ver «Estética»)
@@ -139,12 +139,15 @@ se tiene que ver.
      imágenes y scripts, al lado, con rutas relativas). Si las opciones comparten mucho, un script que las genere
      (como `armar.mjs` del ejemplo) evita que se desparejen.
 5. **Revisar antes de mostrar.** La skill trae su propia revisión: no hace falta ninguna otra.
-   - `foto` (y `foto --opcion A1` a tamaño real) saca la captura y **revisa sola cada opción** a su ancho real: lo que
+   - **Una** `foto <nombre>`: saca la captura de todas las opciones y **revisa sola cada una** a su ancho real: lo que
      se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, los botones de solo ícono sin
-     nombre, las imágenes y las letras que no cargan. Cada problema se arregla antes de mostrar. Un «aviso» se mira en la captura (texto sobre una foto, botón
-     de menos de 44 en celular, una negrita que el navegador inventa porque falta ese peso de la letra) y se arregla
-     salvo que haya una razón; si se deja, se le dice al usuario por qué.
-   - Después, **mirar la captura** con esta lista (lo que `foto` ya midió lleva «auto»):
+     nombre, las imágenes y las letras que no cargan. Cada problema se arregla antes de mostrar. Un «aviso» (texto
+     sobre una foto, botón de menos de 44 en celular, una negrita que el navegador inventa porque falta ese peso de la
+     letra) se arregla salvo que haya una razón; si se deja, se le dice al usuario por qué.
+   - `foto --opcion A1` (a tamaño real) solo para la opción que tiene un aviso o que en la captura de todas no se lee
+     bien. No hace falta otra `foto` para confirmar los arreglos: `abrir` corre la misma revisión y no abre si queda un
+     problema. Cada captura que se mira suma un paso entero al gasto de la lámina.
+   - **Mirar la captura** una vez con esta lista (lo que la revisión ya midió lleva «auto»):
      1. Contraste: texto 4,5:1, grande 3:1 ([WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), auto); bordes de campos, íconos y gráficos 3:1 ([1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
      2. Nada dicho solo con color: un estado o un error lleva también texto, ícono o forma ([1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)).
      3. Áreas de toque de 24 × 24 o más ([2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), auto); 44 × 44 en celular ([Apple HIG](https://developer.apple.com/design/human-interface-guidelines/accessibility), auto).
@@ -163,7 +166,8 @@ se tiene que ver.
    recomendada, una fuente, el rótulo, los cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son
    largos: completar y volver a abrir. Los links se comprueban solos (quedan en `referencias/enlaces.json` una
    semana); los que no se pudieron comprobar (403, bloqueo, sin respuesta) no frenan, pero `abrir` los lista y hay que
-   avisarle al usuario. Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
+   avisarle al usuario. Después **revisa cada opción** como `foto` y **se niega (código 5)** si queda un problema:
+   arreglarlo y volver a abrir (`--igual` solo si es a propósito, y se le dice al usuario). Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
    van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas.
 7. **Solo lo elegido sigue**: a Figma (si el usuario trabaja ahí) o al código, con los componentes y estilos reales
    del proyecto. Si marcó cambios sueltos, se arma la mezcla: la base es la opción de la que marcó más, con los
