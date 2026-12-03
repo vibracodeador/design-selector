@@ -210,8 +210,9 @@ try {
     // La misma revisión automática de `foto`, como última guardia: el usuario no ve una lámina con problemas medibles,
     // y después de arreglar no hace falta otra `foto` para confirmar.
     if (l) {
-      const rev = await revisarLamina(l, null, { opcional: true });
-      if (!rev) console.log("Sin revisión automática (falta Playwright): revisala vos con la lista de SKILL.md.");
+      // Si la revisión misma se cae (una opción que no termina de cargar), se abre igual y se avisa.
+      const rev = await revisarLamina(l, null, { opcional: true }).catch(e => (console.log("La revisión automática falló: " + String(e.message || e).split("\n")[0]), null));
+      if (!rev) console.log("Sin revisión automática: revisala vos con la lista de SKILL.md.");
       else if (hayProblemas(rev) && !args.includes("--igual")) {
         console.error("No se abre: " + textoRevision(rev, 4) + "\nArreglalos y volvé a abrir (--igual solo si es a propósito, y decíselo al usuario).");
         process.exit(5);
