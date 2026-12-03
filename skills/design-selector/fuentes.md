@@ -35,8 +35,8 @@ lapa.ninja, saaspo.com, behance.net, dribbble.com. Tailwind Plus es pago.
 
 ## Skills de diseño que suman, si el usuario las tiene
 
-La lámina no las necesita. Si están instaladas, se usan donde dice; si no, no se le pide al usuario que las instale
-salvo que pregunte.
+La lámina no las necesita: la revisión de la skill (`foto` y la lista del paso 5 de SKILL.md) va siempre. Si están
+instaladas, suman una segunda mirada donde dice; si no, no se le pide al usuario que las instale salvo que pregunte.
 
 | Skill | Para qué en una lámina | Instalar |
 |---|---|---|

@@ -130,10 +130,25 @@ se tiene que ver.
    - `nueva` arma la carpeta; cada `A1.html` lleva **solo el cuerpo** (`sistema.css` y `estilo.css` ya están cargados;
      imágenes y scripts, al lado, con rutas relativas). Si las opciones comparten mucho, un script que las genere
      (como `armar.mjs` del ejemplo) evita que se desparejen.
-5. **Revisar antes de mostrar.** `foto` (y `foto --opcion A1` a tamaño real). Mirar la captura: textos que se cortan,
-   contraste, foco visible, áreas de toque, que solo cambie lo que se decide. Si están instaladas, pasarla por las
-   skills de diseño del usuario (por ejemplo `impeccable`, `hallmark`, `emil-design-eng`, `modern-web-guidance`).
-   Si `foto` avisa «Letras que no cargaron», arreglar eso antes de seguir.
+5. **Revisar antes de mostrar.** La skill trae su propia revisión: no hace falta ninguna otra.
+   - `foto` (y `foto --opcion A1` a tamaño real) saca la captura y **revisa sola cada opción** a su ancho real: lo que
+     se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, las imágenes y las letras que no
+     cargan. Cada problema se arregla antes de mostrar. Un «aviso» se mira en la captura (texto sobre una foto, botón
+     de menos de 44 en celular, una negrita que el navegador inventa porque falta ese peso de la letra) y se arregla
+     salvo que haya una razón; si se deja, se le dice al usuario por qué.
+   - Después, **mirar la captura** con esta lista (lo que `foto` ya midió lleva «auto»):
+     1. Contraste: texto 4,5:1, grande 3:1 ([WCAG 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), auto); bordes de campos, íconos y gráficos 3:1 ([1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)).
+     2. Nada dicho solo con color: un estado o un error lleva también texto, ícono o forma ([1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)).
+     3. Áreas de toque de 24 × 24 o más ([2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html), auto); 44 × 44 en celular ([Apple HIG](https://developer.apple.com/design/human-interface-guidelines/accessibility), auto).
+     4. Foco visible en lo que se toca con el teclado: no sacar el `outline` sin poner otro ([2.4.7](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)).
+     5. Nada se sale ni se corta al ancho de la opción ([1.4.10](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), auto).
+     6. Jerarquía: se entiende qué es lo primero que hay que mirar; una sola cosa manda por tamaño, peso o color ([NN/g](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/)).
+     7. Lo que va junto está junto, y lo que no, separado ([ley de proximidad](https://lawsofux.com/law-of-proximity/)).
+     8. Nada de relleno: cada cosa en pantalla tiene un trabajo; si no, se saca (sombras, degradés, íconos o tarjetas de adorno) ([heurística 8](https://www.nngroup.com/articles/aesthetic-minimalist-design/)).
+     9. Textos reales en las palabras del usuario, sin lorem ni jerga; cada botón dice lo que hace ([heurística 2](https://www.nngroup.com/articles/match-system-real-world/)).
+     10. Entre opciones, solo cambia lo que se decide: el mismo contenido, las mismas fotos y la misma estética.
+   - Si el usuario tiene instaladas otras skills de diseño (`impeccable`, `hallmark`, `emil-design-eng`…), suman una
+     segunda mirada, pero no reemplazan esta lista ni se le pide que las instale.
 6. **Mostrar y esperar.** `abrir <nombre>`. `abrir` **se niega (código 4)** si la lámina no está investigada: menos
    de 2 referencias con captura en `referencias/` (correr `investigar`), más de 2 opciones «propia», menos de la mitad
    con links, un link de `fuente` o `fundamentos` que no existe (404 o dominio que no resuelve), o si falta la

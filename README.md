@@ -19,6 +19,10 @@ una entera o **marcás partes de varias**, con lo que le cambiarías a cada una.
 - **Una lámina, una pregunta.** Cada lámina compara una sola cosa. El rótulo dice en pocas palabras qué distingue a
   cada opción y debajo va la lista de lo que trae, para marcar lo que querés de cada una sin abrirlas. Con algo marcado,
   el panel suma un campo «Cambios generales» para lo que va para todas las opciones y no para una.
+- **Revisada antes de que la veas, sin instalar nada más.** Cada opción se revisa sola en su ancho real: que nada se
+  salga ni se corte, que el texto se lea (contraste WCAG), que los botones se puedan tocar (24 px, o 44 en celular) y
+  que las fotos y las letras carguen. Lo que necesita ojo (jerarquía, nada de relleno, textos claros) lo mira Claude
+  con una lista corta de 10 puntos, cada uno con su fuente.
 - **Con lo que ya tenés.** Si tu proyecto ya tiene sus colores, medidas y letras, las opciones los usan.
 - **Linda desde la primera lámina.** Si tu proyecto todavía no tiene un estilo, Claude te hace una o dos preguntas
   (qué es y cómo se tiene que sentir) y te muestra tu primera pantalla en 4 a 6 estéticas distintas. Salen de un
@@ -57,7 +61,8 @@ el encabezado?» o «armá variantes del botón». La skill le marca el camino:
 3. Arma hasta 6 opciones con el mismo contenido, cada una con su rótulo y su fuente. Como mucho dos son propias
    (con la skill [antialgorithm](https://github.com/mankidev/antialgorithm) si la tenés) y al menos la mitad salen de
    lo investigado.
-4. Saca una captura y la revisa antes de mostrártela.
+4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo, y el resto, con la lista de
+   la skill.
 5. Te pasa el link y espera tu elección.
 6. Sigue solo con la elegida.
 
@@ -144,6 +149,11 @@ for comparing, and only the chosen one gets finished. Every option must cite the
 principle with its link, and one is recommended. An option is marked as the standard only when a published standard
 or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The board won't open until it's researched: at least two
 captured references, at most two options of Claude's own, most options backed by links, and no dead links.
+
+Every option is reviewed before you see it, with nothing else to install: the `foto` command checks each one at its
+real width for overflow, clipped text, text contrast (WCAG), tap targets (24 px, 44 on phones), and images or fonts
+that fail to load; the rest (hierarchy, no filler, plain copy) Claude checks against a short 10-point list, each point
+with its source.
 
 If your project has no visual style yet, Claude first asks one or two questions (what it is and how it should feel)
 and shows your first screen in 4 to 6 aesthetics from a built-in catalog of 11 styles. Each style was measured on 3–4
