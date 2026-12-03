@@ -11,6 +11,7 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs abrir [nombre]               levanta el servidor si no corre y abre la lámina en el navegador
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (código 2 si vence el tope)
   node laminas.mjs leer <nombre>                muestra la elección guardada
+  node laminas.mjs estetica <nombre> [opcion]  la opción elegida (o la indicada) pasa a ser la estética de todas las láminas
   node laminas.mjs parar                        apaga el servidor de este proyecto (después de cambiar la configuración)
   node laminas.mjs servir                       el servidor en primer plano
   node laminas.mjs css                          imprime el sistema.css que reciben las opciones`;
@@ -20,7 +21,8 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { controlarFuentes, comprobarEnlaces, enlacesDe } from "./control.mjs";
-import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, dirDe, leerLamina, capturasDe } from "./config.mjs";
+import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe } from "./config.mjs";
+import { guardarEstetica } from "./estetica.mjs";
 import { sistemaCss } from "./sistema.mjs";
 import { docOpcion, docLamina, docIndice } from "./pagina.mjs";
 import { investigar, cargarPlaywright, lanzar, UA } from "./investigar.mjs";
@@ -199,6 +201,21 @@ try {
       await esperarMs(1000);
     }
     console.log("Venció el tope sin elección."); process.exit(2);
+  } else if (cmd === "estetica") {
+    const l = exigir(libres[0]), e = l.eleccion;
+    const op = libres[1] || e?.opcion;
+    if (!op) {
+      console.error(e ? `En «${l.nombre}» eligió partes de varias opciones (o ninguna): armá la mezcla en ${path.join(dirDe(l.nombre), "mezcla.tokens.css")} y corré: estetica ${l.nombre} mezcla`
+        : `«${l.nombre}» todavía no tiene elección: esperá a que elija o indicá la opción (estetica ${l.nombre} E1)`);
+      process.exit(1);
+    }
+    const o = l.opciones.find(x => x.id === op);
+    const r = guardarEstetica({ raiz: RAIZ, carpeta: CARPETA, dirLamina: dirDe(l.nombre), opcion: op, conf: CONF, origen: { lamina: l.nombre, rotulo: o?.rotulo, fuente: o?.fuente } });
+    console.log(`Estética del proyecto: ${op}${o ? ` («${o.rotulo}»)` : ""} → ${r.tokens}${r.copiados.length ? ` (con ${r.copiados.length} archivo(s): ${r.copiados.join(", ")})` : ""}`);
+    if (r.faltan.length) console.log("No se copiaron (no están o salen de la lámina): " + r.faltan.join(", "));
+    // El servidor lee la configuración al arrancar: se apaga y la próxima lámina ya la usa.
+    const p = await buscarServidor().catch(() => -1);
+    if (p > 0) await fetch(`http://127.0.0.1:${p}/api/parar`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});
   } else if (cmd === "parar") {
     const p = await buscarServidor();
     if (p < 0) console.log("No había servidor de este proyecto.");
@@ -234,6 +251,7 @@ try {
     for (const o of opciones) fs.writeFileSync(path.join(d, `${o.id}.html`), `<!-- ${o.id}: solo el cuerpo; sistema.css y estilo.css ya están cargados -->\n`);
     fs.writeFileSync(path.join(d, "estilo.css"), "/* Lo común a todas las opciones de esta lámina. Las variables y clases del proyecto vienen en sistema.css */\n");
     console.log(d);
+    if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (SKILL.md, «Estética»).");
   } else console.log(USO);
 } catch (e) {
   console.error(String(e.message || e));

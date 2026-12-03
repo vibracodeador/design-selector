@@ -8,7 +8,10 @@ import { textosDe } from "./textos.mjs";
 export function docOpcion(l, o) {
   const d = dirDe(l.nombre);
   const cuerpo = fs.readFileSync(path.join(d, o.archivo), "utf8");
-  const estilo = fs.existsSync(path.join(d, "estilo.css")) ? `<link rel="stylesheet" href="/l/${encodeURIComponent(l.nombre)}/a/estilo.css">` : "";
+  // <id>.tokens.css: los tokens propios de esa opción (en la lámina de estética, cada opción es un estilo entero).
+  // Van después de sistema.css, para pisar sus variables, y antes de estilo.css, que las usa.
+  const css = f => fs.existsSync(path.join(d, f)) ? `<link rel="stylesheet" href="/l/${encodeURIComponent(l.nombre)}/a/${encodeURIComponent(f)}">` : "";
+  const estilo = css(`${o.id}.tokens.css`) + css("estilo.css");
   return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><title>${esc(o.id)} · ${esc(l.titulo)}</title>
 <link rel="stylesheet" href="/sistema.css">${estilo}<base href="/l/${encodeURIComponent(l.nombre)}/a/">
 <style>body{width:${o.ancho}px}</style></head>
