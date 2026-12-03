@@ -1,8 +1,10 @@
 // fotos: busca fotos de licencia libre en Wikimedia Commons y las baja a la carpeta de la lámina, con autor y licencia
 // en fotos/creditos.json. Así las opciones muestran fotos reales del rubro sin que Claude arme la búsqueda a mano.
+// Al final arma fotos/hoja.png con todas las de la carpeta, para descartar las que no son del tema mirando una sola imagen.
 import fs from "node:fs";
 import path from "node:path";
 import { slug } from "./config.mjs";
+import { cargarPlaywright, lanzar, armarHoja } from "./investigar.mjs";
 
 const API = "https://commons.wikimedia.org/w/api.php";
 // Wikimedia pide un User-Agent que diga qué programa es y dónde verlo.
@@ -57,5 +59,16 @@ export async function fotos(dirLamina, consulta, { cantidad = 4, forma, ancho = 
     creditos.push(c); bajadas.push(c);
   }
   fs.writeFileSync(fCred, JSON.stringify(creditos, null, 2));
-  return { dir, fotos: bajadas };
+  return { dir, fotos: bajadas, hoja: await hojaDeFotos(dir, creditos) };
+}
+
+// La hoja es una ayuda: si no hay Playwright, las fotos igual quedan bajadas y se avisa cómo tenerla.
+export async function hojaDeFotos(dir, creditos) {
+  const pw = cargarPlaywright(true, { callado: true });
+  const b = pw && await lanzar(pw, true);
+  if (!b) return null;
+  try {
+    const celdas = creditos.map(c => ({ archivo: path.join(dir, c.archivo), titulo: c.archivo, detalle: c.titulo.replace(/\.\w+$/, "").slice(0, 70) }));
+    return await armarHoja(b, path.join(dir, "hoja.png"), celdas) ? path.join(dir, "hoja.png") : null;
+  } finally { await b.close(); }
 }

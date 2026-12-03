@@ -6,7 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { elegirFotos } from "../skills/design-selector/scripts/fotos.mjs";
+import { elegirFotos, hojaDeFotos } from "../skills/design-selector/scripts/fotos.mjs";
+import { cargarPlaywright, lanzar } from "../skills/design-selector/scripts/investigar.mjs";
 
 const S = fileURLToPath(new URL("../skills/design-selector/scripts/laminas.mjs", import.meta.url));
 const pagina = cuerpo => "data:text/html;charset=utf-8," + encodeURIComponent(`<!doctype html><body style="margin:0">${cuerpo}</body>`);
@@ -55,4 +56,24 @@ test("fotos: solo licencias libres, fotos y de buen tamaño, en el orden de la b
   assert.equal(elegirFotos(json, { cantidad: 1 }).length, 1);
   assert.equal(elegirFotos(json)[0].autor, "Ana", "sin el HTML del autor");
   assert.deepEqual(elegirFotos({}), []);
+});
+
+test("fotos: arma fotos/hoja.png con las jpg de la carpeta y saltea las que se borraron", async t => {
+  const pw = cargarPlaywright(true, { callado: true }), b = pw && await lanzar(pw, true);
+  if (!b) return t.skip("no arrancó Chromium");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fotos-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const pg = await b.newPage({ viewport: { width: 600, height: 400 } });
+  for (const [archivo, color] of [["pan-1.jpg", "#c84"], ["pan-2.jpg", "#48c"]]) {
+    await pg.setContent(`<body style="margin:0;background:${color}">`);
+    await pg.screenshot({ path: path.join(dir, archivo), type: "jpeg" });
+  }
+  await b.close();
+  const creditos = ["pan-1.jpg", "pan-2.jpg", "borrada.jpg"].map(archivo => ({ archivo, titulo: `Bread ${archivo}.jpg` }));
+  const hoja = await hojaDeFotos(dir, creditos);
+  assert.equal(hoja, path.join(dir, "hoja.png"));
+  // PNG válido y del ancho de la hoja (1520), no una captura vacía.
+  const png = fs.readFileSync(hoja);
+  assert.equal(png.toString("latin1", 1, 4), "PNG");
+  assert.equal(png.readUInt32BE(16), 1520);
 });

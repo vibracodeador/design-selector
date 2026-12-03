@@ -177,18 +177,26 @@ async function hoja(b, dir, resultados) {
   const previos = fs.existsSync(fRes) ? JSON.parse(fs.readFileSync(fRes, "utf8")).filter(x => !resultados.some(y => y.nombre === x.nombre)) : [];
   const todos = [...previos, ...resultados];
   fs.writeFileSync(fRes, JSON.stringify(todos, null, 2));
-  // La hoja: todas las capturas juntas, con su nombre y su sitio, para mirarlas de una vez.
-  const celdas = todos.flatMap(x => x.capturas.map(c => ({ c, x }))).filter(({ c }) => fs.existsSync(path.join(dir, c)));
-  if (celdas.length) {
-    const pg = await b.newPage({ viewport: { width: 1520, height: 900 } });
-    await pg.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:16px;background:#fff;font:13px/1.3 system-ui,sans-serif;color:#222}
-      .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0;display:grid;gap:6px;align-content:start}
-      img{width:100%;border:1px solid #ddd;border-radius:6px}b{font-weight:600}span{color:#666}</style><div class="g">${celdas.map(({ c, x }) =>
-      `<figure><figcaption><b>${esc(c.replace(/\.png$/, ""))}</b> <span>${esc(sitio(x.url))}</span></figcaption><img src="data:image/png;base64,${fs.readFileSync(path.join(dir, c)).toString("base64")}"></figure>`).join("")}</div>`);
-    await pg.screenshot({ path: path.join(dir, "hoja.png"), fullPage: true });
-  }
+  const celdas = todos.flatMap(x => x.capturas.map(c => ({ archivo: path.join(dir, c), titulo: c.replace(/\.png$/, ""), detalle: sitio(x.url) })));
+  await armarHoja(b, path.join(dir, "hoja.png"), celdas);
   await b.close();
   console.log(path.join(dir, "hoja.png"));
   if (resultados.some(x => x.error || x.aviso)) console.log("Hay referencias que no se pudieron leer bien: avisale al usuario cuáles y por qué antes de seguir.");
+}
+
+// Una hoja: varias imágenes juntas, cada una con su nombre y un detalle, para mirarlas en una sola lectura en vez de
+// una por una. La usan investigar (capturas con su sitio) y fotos (fotos con su título). Las que no existen se saltean.
+export async function armarHoja(b, salida, celdas) {
+  const hay = celdas.filter(x => fs.existsSync(x.archivo));
+  if (!hay.length) return false;
+  const tipo = f => /\.jpe?g$/i.test(f) ? "jpeg" : /\.webp$/i.test(f) ? "webp" : "png";
+  const pg = await b.newPage({ viewport: { width: 1520, height: 900 } });
+  await pg.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:16px;background:#fff;font:13px/1.3 system-ui,sans-serif;color:#222}
+    .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0;display:grid;gap:6px;align-content:start}
+    img{width:100%;border:1px solid #ddd;border-radius:6px}b{font-weight:600}span{color:#666}</style><div class="g">${hay.map(x =>
+    `<figure><figcaption><b>${esc(x.titulo)}</b> <span>${esc(x.detalle)}</span></figcaption><img src="data:image/${tipo(x.archivo)};base64,${fs.readFileSync(x.archivo).toString("base64")}"></figure>`).join("")}</div>`);
+  await pg.screenshot({ path: salida, fullPage: true });
+  await pg.close();
+  return true;
 }
 

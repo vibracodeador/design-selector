@@ -270,7 +270,10 @@ try {
     const r = await fotos(dirDe(l.nombre), consulta, { cantidad: Number(opt("cantidad", 4)), forma: opt("forma") });
     if (!r.fotos.length) { console.log(`Wikimedia Commons no tiene fotos libres para «${consulta}»: probá en inglés o con otra palabra.`); process.exit(2); }
     console.log(r.fotos.map(f => `fotos/${f.archivo}  «${f.titulo}» · ${f.licencia}, ${f.autor}`).join("\n"));
-    console.log(`Créditos en ${path.join(r.dir, "creditos.json")}. Descartá por el título las que no son del tema. En las opciones: <img src="fotos/…" alt="…">.`);
+    console.log(`Créditos en ${path.join(r.dir, "creditos.json")}. En las opciones: <img src="fotos/…" alt="…">.`);
+    console.log(r.hoja
+      ? `Todas juntas en ${r.hoja}: mirala (una sola lectura) y descartá las que no son del tema.`
+      : `Sin hoja (falta Playwright: comando preparar). Descartá por el título las que no son del tema.`);
   } else if (cmd === "foto") {
     const l = exigir(libres[0]);
     const op = opt("opcion");

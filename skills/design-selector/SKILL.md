@@ -145,7 +145,8 @@ se tiene que ver.
      que estar en sus `cambios` y sus `fundamentos`.
    - La `pregunta` es corta (hasta 220 letras): qué se decide y qué mirar. El detalle de cada opción va en ella.
    - **Fotos:** las del proyecto si tiene; si no, `fotos <nombre> "<qué se ve, en inglés>"` baja fotos libres con su
-     autor y licencia (`fotos/creditos.json`). Las mismas fotos en todas las opciones.
+     autor y licencia (`fotos/creditos.json`) y las junta en `fotos/hoja.png`: mirá esa, no las fotos de a una. Las
+     mismas fotos en todas las opciones.
    - `nueva` arma la carpeta; cada `A1.html` lleva **solo el cuerpo** (`sistema.css` y `estilo.css` ya están cargados;
      imágenes y scripts, al lado, con rutas relativas). Si las opciones comparten mucho, un script que las genere
      (como `armar.mjs` del ejemplo) evita que se desparejen.
