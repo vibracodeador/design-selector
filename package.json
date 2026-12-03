@@ -4,8 +4,9 @@
   "description": "Solo para probar la skill dentro de este repo. La skill no necesita instalar nada, salvo Playwright para los comandos foto e investigar.",
   "type": "module",
   "scripts": {
-    "ejemplo": "cd ejemplo && node ../skills/design-selector/scripts/laminas.mjs abrir carrusel",
-    "foto": "cd ejemplo && node ../skills/design-selector/scripts/laminas.mjs foto carrusel --ancho 1440"
+    "test": "node --test \"test/*.test.mjs\"",
+    "ejemplo": "cd ejemplo && node ../skills/design-selector/scripts/laminas.mjs investigar precios && node ../skills/design-selector/scripts/laminas.mjs abrir precios",
+    "foto": "cd ejemplo && node ../skills/design-selector/scripts/laminas.mjs foto precios --ancho 1600"
   },
   "devDependencies": {
     "playwright": "1.64.0"

@@ -1,6 +1,7 @@
 {
   "carpeta": "laminas",
-  "tokens": "tokens.css",
+  "tokens": "turnero/tokens.css",
+  "letras": "turnero/letras",
   "idioma": "es-AR",
   "puerto": 4747
 }

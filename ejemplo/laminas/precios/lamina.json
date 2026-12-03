@@ -1,0 +1,204 @@
+{
+  "titulo": "P · Cómo presentar los planes de Turnero",
+  "pregunta": "Turnero tiene 3 planes: Gratis, Pro (USD 12) y Equipo (USD 29), con 20 % menos pagando por año. ¿Cómo los presentamos? Mirá qué plan se entiende primero y si se nota qué separa a Pro de Equipo.",
+  "ancho": 1120,
+  "columnas": 3,
+  "referencias": [
+    {
+      "nombre": "linear",
+      "url": "https://linear.app/pricing",
+      "ancho": 1440,
+      "alto": 1000
+    },
+    {
+      "nombre": "calendly",
+      "url": "https://calendly.com/pricing",
+      "ancho": 1440,
+      "alto": 1000
+    },
+    {
+      "nombre": "github",
+      "url": "https://github.com/pricing",
+      "ancho": 1440,
+      "alto": 1000
+    },
+    {
+      "nombre": "vagaro",
+      "url": "https://www.vagaro.com/pro/pricing",
+      "ancho": 1440,
+      "alto": 1000
+    },
+    {
+      "nombre": "baymard-plan-matrix",
+      "url": "https://baymard.com/ecommerce-design-examples/plan-matrix",
+      "ancho": 1440,
+      "alto": 1000
+    },
+    {
+      "nombre": "fresha",
+      "url": "https://www.fresha.com/pricing",
+      "ancho": 1440,
+      "alto": 1000
+    },
+    {
+      "nombre": "notion",
+      "url": "https://www.notion.com/pricing",
+      "ancho": 1440,
+      "alto": 1000
+    },
+    {
+      "nombre": "github-tabla",
+      "url": "https://github.com/pricing",
+      "selector": "table",
+      "cuantas": 1
+    },
+    {
+      "nombre": "linear-tabla",
+      "url": "https://linear.app/pricing",
+      "selector": "table, [role=table]",
+      "cuantas": 1
+    }
+  ],
+  "opciones": [
+    {
+      "id": "P1",
+      "rotulo": "Tres columnas en una hoja, Pro en el medio y levantado",
+      "recomendada": true,
+      "fuente": "Pro al medio y marcado, como «Popular» en https://www.vagaro.com/pro/pricing y https://calendly.com/pricing; columnas sobre una misma hoja, como https://linear.app/pricing",
+      "cambios": [
+        "Los tres planes lado a lado, en una sola hoja",
+        "Pro en el medio, levantado, con borde caoba y «Recomendado»",
+        "Cada plan con todo lo que trae (4 o 5 renglones): con tan pocas cosas no hace falta tabla",
+        "Por mes / por año arriba a la derecha, con el 20 % escrito"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Efecto Von Restorff",
+          "texto": "Entre tres columnas iguales, la que se distingue es la que se recuerda: Pro.",
+          "url": "https://lawsofux.com/von-restorff-effect/"
+        },
+        {
+          "nombre": "Ley de Jakob",
+          "texto": "Es como se ven casi todas las páginas de precios: nadie tiene que aprender a leerla.",
+          "url": "https://lawsofux.com/jakobs-law/"
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "rotulo": "Tarjetas cortas arriba y una tabla con todo debajo",
+      "fuente": "tarjetas y, abajo, la comparación por grupos como https://linear.app/pricing, https://github.com/pricing y https://www.notion.com/pricing",
+      "cambios": [
+        "Las tarjetas solo dicen para quién es cada plan, el precio y el botón",
+        "Debajo, una tabla con todo lo que trae cada plan",
+        "Las filas agrupadas en Agenda, Clientes y El negocio",
+        "Lo que un plan no trae se ve como una raya, no queda vacío"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Tablas de comparación (NN/g)",
+          "texto": "Columnas por plan y filas por función: se comparan los valores renglón por renglón.",
+          "url": "https://www.nngroup.com/articles/comparison-tables/"
+        },
+        {
+          "nombre": "Dos pasadas al comparar planes",
+          "texto": "En las pruebas primero se mira por arriba y después se revisa un plan línea por línea.",
+          "url": "https://www.smashingmagazine.com/2022/07/designing-better-pricing-page/"
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "rotulo": "Una sola tabla, con el precio y el botón en cada columna",
+      "fuente": "la matriz de planes como https://baymard.com/ecommerce-design-examples/plan-matrix y la tabla de https://linear.app/pricing, sin tarjetas arriba",
+      "cambios": [
+        "Sin tarjetas: los planes son las columnas de una tabla",
+        "Precio, para quién es y botón en la cabeza de cada columna",
+        "La columna de Pro con fondo caoba claro de punta a punta",
+        "Todo se compara renglón por renglón, desde el primer vistazo"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Ley de región común",
+          "texto": "El fondo de color de arriba abajo junta todo lo de Pro en un solo bloque.",
+          "url": "https://lawsofux.com/law-of-common-region/"
+        },
+        {
+          "nombre": "Entender qué trae cada plan (Baymard)",
+          "texto": "En las pruebas, entender lo que trae cada plan es la mayor traba al comparar.",
+          "url": "https://baymard.com/blog/saas-benchmark"
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "rotulo": "Primero «¿cuántas personas atienden?» y después un solo plan",
+      "fuente": "el precio según cuántas agendas o profesionales tiene el salón, como https://www.vagaro.com/pro/pricing y https://www.fresha.com/pricing",
+      "cambios": [
+        "Arriba, una pregunta: Solo yo, De 2 a 6 o Más de 6",
+        "Según la respuesta se ve un plan grande y otro al costado como alternativa",
+        "Más de 6 lleva a escribir, en vez de a un plan",
+        "Los tres planes juntos quedan plegados abajo, a un toque"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Ley de Hick",
+          "texto": "Menos opciones a la vista, menos tiempo para decidir: se ve un plan, no tres.",
+          "url": "https://lawsofux.com/hicks-law/"
+        },
+        {
+          "nombre": "Divulgación progresiva (NN/g)",
+          "texto": "Lo que no hace falta para decidir queda en un segundo nivel: los tres planes, plegados.",
+          "url": "https://www.nngroup.com/articles/progressive-disclosure/"
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "rotulo": "Elegís el plan a la izquierda y la agenda muestra qué cambia",
+      "fuente": "propia: quien compra es dueño de una peluquería: «recordatorio» o «agenda por profesional» dicen poco hasta que se ven en su sábado",
+      "cambios": [
+        "Los planes en una lista a la izquierda; el elegido se tiñe con su color",
+        "A la derecha, un sábado de la agenda con ese plan",
+        "Pro suma «Confirmó» y la seña en cada turno; Equipo, una columna por profesional",
+        "Debajo de la agenda, lo que cada plan agrega: la ficha de color o la caja del día"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Entender qué trae cada plan (Baymard)",
+          "texto": "La mayor traba al comparar planes es entender lo que trae cada uno: acá se ve.",
+          "url": "https://baymard.com/blog/saas-benchmark"
+        },
+        {
+          "nombre": "Modelo mental",
+          "texto": "Se muestra en la agenda que el dueño ya usa, no en una lista de funciones.",
+          "url": "https://lawsofux.com/mental-model/"
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "rotulo": "En el celular: Pro abierto, los otros plegados y el botón abajo",
+      "ancho": 390,
+      "fuente": "propia: el dueño mira los precios en el celular entre un cliente y otro; tres tarjetas apiladas son tres pantallas de bajar",
+      "cambios": [
+        "Cada plan es un renglón con su precio; solo uno abierto a la vez",
+        "Empieza abierto Pro, el recomendado",
+        "Una barra abajo con el plan abierto y su botón, siempre al alcance del pulgar",
+        "Por mes / por año ocupa el ancho, arriba de los planes"
+      ],
+      "fundamentos": [
+        {
+          "nombre": "Divulgación progresiva (NN/g)",
+          "texto": "Se ve el detalle de un plan; los otros quedan en su renglón hasta que se abren.",
+          "url": "https://www.nngroup.com/articles/progressive-disclosure/"
+        },
+        {
+          "nombre": "Ley de Fitts",
+          "texto": "El botón grande y abajo se toca rápido con el pulgar.",
+          "url": "https://lawsofux.com/fittss-law/"
+        }
+      ]
+    }
+  ]
+}

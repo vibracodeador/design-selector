@@ -1,0 +1,49 @@
+/* Tokens de Turnero, el proyecto de ejemplo (una app de turnos para peluquerías, inventada).
+   En un proyecto real, laminas.config.json apunta a los tokens que ya tiene: un CSS con sus variables o el figma.txt
+   que sale de leer-figma.js. Letras: Bricolage Grotesque (títulos) y Atkinson Hyperlegible Next (texto: precios y horarios sin confundir 1 con l ni 0 con O), licencia SIL OFL 1.1 (letras/OFL-*.txt). */
+@font-face { font-family: "Bricolage Grotesque"; src: url("letras/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: block; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("letras/atkinson-hyperlegible-next.woff2") format("woff2"); font-weight: 200 800; font-display: block; }
+
+:root {
+  /* Superficies y tinta: lila apagado del matizador, no crema */
+  --fondo: #f5f4f8;
+  --hoja: #ffffff;
+  --tinta: #1f1a24;
+  --tinta-2: #4a4352;
+  --tinta-3: #665f6e;
+  --linea: #e2dfe7;
+  --linea-fuerte: #cdc8d4;
+
+  /* Cada plan tiene el color de un tinte de la carta de colores; se repite donde aparece el plan */
+  --gratis: #56606b;        /* ceniza */
+  --gratis-claro: #eceef1;
+  --pro: #8e2a3c;           /* caoba */
+  --pro-claro: #f7e7eb;
+  --pro-oscuro: #6c1d2c;
+  --equipo: #a4511a;        /* cobre */
+  --equipo-claro: #f9ebe0;
+  --sobre-color: #ffffff;
+  --ahorro: #1f6b4a;
+  --ahorro-claro: #e2f2ea;
+
+  --letra-titulo: "Bricolage Grotesque", system-ui, sans-serif;
+  --letra-texto: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  --aire-4: 4px; --aire-8: 8px; --aire-12: 12px; --aire-16: 16px; --aire-20: 20px; --aire-24: 24px;
+  --aire-32: 32px; --aire-40: 40px; --aire-56: 56px;
+  --radio-8: 8px; --radio-12: 12px; --radio-16: 16px; --radio-24: 24px; --radio-pastilla: 999px;
+}
+
+html, body { background: var(--fondo); }
+body { color: var(--tinta); font-family: var(--letra-texto); font-size: 15px; line-height: 1.5; }
+
+/* Estilos de texto: una clase por estilo, como saldrían de Figma */
+.texto-titulo { font-family: var(--letra-titulo); font-size: 44px; line-height: 1.04; font-weight: 700; letter-spacing: -0.025em; }
+.texto-titulo-plan { font-family: var(--letra-titulo); font-size: 22px; line-height: 1.15; font-weight: 650; letter-spacing: -0.01em; }
+.texto-precio { font-family: var(--letra-titulo); font-size: 46px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.texto-entrada { font-size: 17px; line-height: 1.45; font-weight: 400; }
+.texto-base { font-size: 15px; line-height: 1.5; font-weight: 400; }
+.texto-base-fuerte { font-size: 15px; line-height: 1.45; font-weight: 600; }
+.texto-meta { font-size: 13px; line-height: 1.4; font-weight: 400; }
+.texto-meta-fuerte { font-size: 13px; line-height: 1.4; font-weight: 600; }
+.texto-accion { font-size: 15px; line-height: 1.2; font-weight: 600; }

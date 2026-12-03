@@ -4,7 +4,7 @@ Skill para [Claude Code](https://claude.com/claude-code): cuando hay que decidir
 opciones como **láminas en HTML**, vos las mirás en tu navegador y elegís una entera o **marcás cambios sueltos de
 varias**, cada uno con lo que le cambiarías. Claude lee tu elección y sigue solo con eso, en Figma o en el código.
 
-![Lámina de ejemplo: seis formas de moverse entre las notas de un carrusel, con el panel de la derecha: qué trae cada opción con su casilla, por qué funciona y de dónde sale](docs/lamina.png)
+![Las seis opciones de una página de precios lado a lado, cada una con su rótulo, si tiene referencias y la lista de lo que trae para marcar](docs/comparar.png)
 
 ## Por qué
 
@@ -47,8 +47,12 @@ No hace falta aprender comandos: pedile a Claude algo como «mostrame opciones p
 el encabezado?» o «armá variantes del botón». La skill le marca el camino:
 
 1. Decide si hace falta preguntar (si una regla ya lo resuelve, no).
-2. Lee y captura referencias: librerías, guías y sitios reales.
-3. Arma de 3 a 6 opciones con el mismo contenido, cada una con su rótulo y su fuente.
+2. Lee y captura referencias: librerías, guías y sitios reales. Arranca por las fuentes de
+   [`fuentes.md`](skills/design-selector/fuentes.md), ordenadas según lo que se decide (componentes, dashboards,
+   formularios, landing pages, pantallas de app).
+3. Arma hasta 6 opciones con el mismo contenido, cada una con su rótulo y su fuente. Como mucho dos son propias
+   (con la skill [antialgorithm](https://github.com/mankidev/antialgorithm) si la tenés) y al menos la mitad salen de
+   lo investigado.
 4. Saca una captura y la revisa antes de mostrártela.
 5. Te pasa el link y espera tu elección.
 6. Sigue solo con la elegida.
@@ -82,28 +86,49 @@ node <skill>/scripts/laminas.mjs leer paginacion           # qué elegiste
 
 ## Ejemplo
 
-`ejemplo/` es un proyecto chico con una lámina: seis formas de moverse entre las notas de un carrusel. Diarios y
-notas son inventados; las imágenes son dibujos.
+Este es el pedido, tal cual, con el que se armó la lámina de `ejemplo/`:
+
+> Estoy armando la página de precios de Turnero, mi app de turnos para peluquerías. Tiene 3 planes: Gratis, Pro (USD
+> 12 por mes) y Equipo (USD 29 por mes), con 20 % de descuento si se paga por año. Mostrame opciones de cómo
+> presentar los planes.
+
+Claude leyó páginas de precios reales, guías de Baymard y NN/g y bloques de componentes. Capturó las referencias y
+armó seis opciones: cuatro salen de lo investigado y dos son propias, cada una con su razón (las dos de arriba). Turnero
+es inventado.
+
+Cada opción se ve entera, con el panel para decidir: qué trae, por qué funciona y de dónde sale.
+
+![Una opción abierta: los planes a la izquierda y un sábado de la agenda a la derecha; en el panel, sus cambios con casillas, los fundamentos con link y de dónde sale](docs/opcion.png)
+
+Podés juntar partes de varias: marcás lo que querés de cada una, le escribís qué cambiarías y sumás cambios para todas.
+
+![Comparando las seis: tres cambios marcados de P1, P2 y P5, uno con su nota, y el campo de cambios generales escrito](docs/marcar.png)
+
+Una opción puede tener su propio ancho, por ejemplo la versión de celular:
+
+<img src="docs/celular.png" alt="La opción de celular: Pro abierto, Gratis y Equipo plegados y una barra abajo con el botón de probar" width="320">
+
+Para verla en tu máquina:
 
 ```
-npm install            # solo para el ejemplo: trae Playwright
-cd ejemplo
-node ../skills/design-selector/scripts/laminas.mjs abrir carrusel
+npm install                   # trae Playwright, para capturar las referencias
+npx playwright install chromium
+npm run ejemplo               # investiga y abre la lámina
 ```
 
-## Para videos: reel-selector
-
-El mismo marketplace trae [reel-selector](https://github.com/vibracodeador/reel-selector): la ficha de un video corto
-antes de crearlo, con las voces y la música sonando en un celular.
+## Pruebas
 
 ```
-/plugin install reel-selector@vibracodeador
+npm install
+npx playwright install chromium
+npm test
 ```
 
 ## Privacidad
 
 Todo corre en tu máquina. El servidor escucha solo en `127.0.0.1` y no responde a pedidos de otras páginas. Lo único
-que sale a internet son las páginas de referencia que `investigar` abre con Playwright.
+que sale a internet son las páginas de referencia que `investigar` abre con Playwright y los links de cada opción, que
+`abrir` comprueba que existan.
 
 ## In English
 
@@ -111,7 +136,19 @@ A Claude Code skill: design options are built as HTML boards that you compare in
 single changes from several options and note what you'd change in each. Claude reads your choice and only that moves
 on to Figma or code. Every option must cite the sources it was researched from and at least one proven design
 principle with its link, and one is recommended. An option is marked as the standard only when a published standard
-or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The skill and its messages are in Spanish.
+or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The board won't open until it's researched: at least two
+captured references, at most two options of Claude's own, most options backed by links, and no dead links.
+
+The board page comes in English or Spanish: set `"idioma": "en"` in `laminas.config.json` (or ask Claude in English
+and it sets it per board). The skill's instructions are in Spanish; Claude follows them in any language. Ask
+something like "show me options for the pagination" or "what could the header look like?".
+
+Install:
+
+```
+/plugin marketplace add vibracodeador/design-selector
+/plugin install design-selector@vibracodeador
+```
 
 ## Licencia
 
