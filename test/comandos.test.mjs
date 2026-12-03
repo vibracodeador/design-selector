@@ -1,0 +1,122 @@
+// Pruebas de punta a punta: los comandos en un proyecto de mentira, el servidor y la página en un navegador real.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
+
+const S = fileURLToPath(new URL("../skills/design-selector/scripts/laminas.mjs", import.meta.url));
+const PUERTO = 4800 + Math.floor(Math.random() * 150);
+let raiz;
+const correr = (...a) => spawnSync(process.execPath, [S, ...a], { cwd: raiz, encoding: "utf8", timeout: 30000, env: { ...process.env, LAMINAS_SIN_RED: "1", LAMINAS_RAIZ: raiz } });
+const dir = n => path.join(raiz, "laminas", n);
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
+
+function completar(n, idioma) {
+  const f = path.join(dir(n), "lamina.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
+  const fund = [{ nombre: "Ley de Fitts", texto: "Un blanco grande se toca más rápido.", url: "https://lawsofux.com/fittss-law/" }];
+  Object.assign(l, {
+    titulo: "A · Botón de pagar", pregunta: "¿Dónde va el botón?", idioma,
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example" }, { nombre: "Sitio Dos", url: "https://dos.example" }],
+    opciones: [
+      { id: "A1", rotulo: "Botón abajo, ancho completo", fuente: "como https://uno.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
+      { id: "A2", rotulo: "Botón a la derecha", fuente: "propia: el resto de la app pone las acciones a la derecha", cambios: ["A la derecha", "Más chico"], fundamentos: fund },
+    ],
+  });
+  fs.writeFileSync(f, JSON.stringify(l));
+  fs.mkdirSync(path.join(dir(n), "referencias"), { recursive: true });
+  // investigar guarda con el nombre pasado a slug ("Sitio Dos" → sitio-dos-1.png)
+  fs.writeFileSync(path.join(dir(n), "referencias", "sitio-uno.png"), PNG);
+  fs.writeFileSync(path.join(dir(n), "referencias", "sitio-dos-1.png"), PNG);
+  fs.writeFileSync(path.join(dir(n), "A1.html"), "<button>Pagar</button>");
+  fs.writeFileSync(path.join(dir(n), "A2.html"), "<button>Pagar</button>");
+}
+
+before(() => {
+  raiz = fs.mkdtempSync(path.join(os.tmpdir(), "laminas-prueba-"));
+  fs.writeFileSync(path.join(raiz, "laminas.config.json"), JSON.stringify({ puerto: PUERTO }));
+});
+after(async () => {
+  correr("parar");
+  // En Windows el servidor tarda en soltar la carpeta (es su directorio de trabajo): se espera a que se apague.
+  for (let i = 0; i < 40; i++) {
+    try { fs.rmSync(raiz, { recursive: true, force: true }); return; }
+    catch (e) { if (e.code !== "EBUSY" && e.code !== "EPERM") throw e; await new Promise(r => setTimeout(r, 250)); }
+  }
+  console.log("no se pudo borrar " + raiz);
+});
+
+test("nueva arma la carpeta y abrir se niega sin investigar (código 4)", () => {
+  assert.equal(correr("nueva", "pago", "A", "2", "--idioma", "en").status, 0);
+  assert.ok(fs.existsSync(path.join(dir("pago"), "A1.html")));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir("pago"), "lamina.json"), "utf8")).idioma, "en");
+  const r = correr("abrir", "pago", "--sin-navegador");
+  assert.equal(r.status, 4, r.stderr);
+  assert.match(r.stderr, /referencia\(s\) capturada/);
+  assert.equal(correr("nueva", "pago", "A", "2").status, 1, "no pisa una lámina que ya existe");
+});
+
+let url;
+test("abrir con todo completo levanta el servidor y da el link", () => {
+  completar("pago", "en");
+  const r = correr("abrir", "pago", "--sin-navegador");
+  assert.equal(r.status, 0, r.stderr);
+  url = r.stdout.trim().split("\n").pop();
+  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/l\/pago$/);
+});
+
+test("el servidor: página en el idioma de la lámina, opciones, capturas y rutas cerradas", async () => {
+  const base = new URL(url).origin;
+  const pag = await (await fetch(url)).text();
+  assert.match(pag, /<html lang="en">/);
+  assert.match(pag, /"elegirMarcado":"Choose what's ticked"/);
+  assert.equal((await fetch(base + "/l/pago/o/A1")).status, 200);
+  assert.equal((await fetch(base + "/l/pago/o/Z9")).status, 404);
+  assert.equal((await fetch(base + "/l/pago/a/referencias/sitio-dos-1.png")).status, 200);
+  assert.equal((await fetch(base + "/l/pago/a/..%2F..%2Flaminas.config.json")).status, 403);
+  const sinJson = await fetch(base + "/api/elegir", { method: "POST", body: "{}" });
+  assert.equal(sinJson.status, 403, "un POST sin JSON (formulario de otra página) se rechaza");
+  const otroOrigen = await fetch(base + "/api/elegir", { method: "POST", headers: { "content-type": "application/json", origin: "https://malo.example" }, body: "{}" });
+  assert.equal(otroOrigen.status, 403);
+});
+
+test("elegir cambios sueltos queda en eleccion.json y leer lo arma", async () => {
+  const base = new URL(url).origin;
+  const r = await fetch(base + "/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: "pago", opcion: null, cambios: [{ opcion: "A1", i: 0, nota: "más alto" }, { opcion: "A2", i: 1 }], general: "en verde", notas: {} }) });
+  assert.equal(r.status, 200);
+  const leer = correr("leer", "pago").stdout;
+  assert.match(leer, /cambios generales: en verde/);
+  assert.match(leer, /A1: Ancho completo \(cambio: más alto\)/);
+  assert.match(leer, /A2: Más chico/);
+});
+
+test("la página en un navegador real: sin errores, en castellano y elige", async t => {
+  let pw;
+  try { pw = createRequire(import.meta.url)("playwright"); } catch { return t.skip("falta Playwright"); }
+  correr("nueva", "menu", "B", "2");
+  completar("menu", "es-AR");
+  const r = correr("abrir", "menu", "--sin-navegador");
+  assert.equal(r.status, 0, r.stderr);
+  const b = await pw.chromium.launch().catch(() => null);
+  if (!b) return t.skip("no arrancó Chromium");
+  try {
+    const pg = await b.newPage({ viewport: { width: 1400, height: 900 } });
+    const errores = [];
+    pg.on("pageerror", e => errores.push(e.message));
+    await pg.goto(r.stdout.trim().split("\n").pop());
+    await pg.getByRole("button", { name: "Elegir A1" }).first().waitFor();
+    const panel = pg.locator("#panel");
+    assert.ok(await panel.getByText("Ninguna me sirve").isVisible());
+    assert.ok(await panel.getByText("Con referencias").isVisible());
+    await pg.keyboard.press("ArrowRight");
+    assert.ok(await panel.getByText("Sin referencias").isVisible(), "A2 es propia");
+    await pg.getByRole("button", { name: "Elegir A2" }).last().click();
+    await pg.waitForFunction(() => document.body.textContent.includes("Listo"));
+    assert.deepEqual(errores, []);
+    const e = JSON.parse(fs.readFileSync(path.join(dir("menu"), "eleccion.json"), "utf8"));
+    assert.equal(e.opcion, "A2");
+  } finally { await b.close(); }
+});

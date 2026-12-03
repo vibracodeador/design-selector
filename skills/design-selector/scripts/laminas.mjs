@@ -5,7 +5,7 @@
 //
 // Se corre desde la raíz del proyecto. La configuración (opcional) es laminas.config.json en esa raíz.
 const USO = `Uso (desde la raíz del proyecto):
-  node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960]   arma la carpeta con lamina.json y A1.html…
+  node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   arma la carpeta con lamina.json y A1.html…
   node laminas.mjs investigar <nombre> [ref…]   captura las "referencias" de lamina.json y arma referencias/hoja.png
   node laminas.mjs foto <nombre> [--opcion A1] [--salida x.png] [--ancho 1920]   captura para revisar el diseño
   node laminas.mjs abrir [nombre]               levanta el servidor si no corre y abre la lámina en el navegador
@@ -20,6 +20,8 @@ import path from "node:path";
 import { spawn, execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { controlarFuentes, comprobarEnlaces, enlacesDe, sitio } from "./control.mjs";
+import { textosDe } from "./textos.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -131,7 +133,7 @@ function docOpcion(l, o) {
   const d = dirDe(l.nombre);
   const cuerpo = fs.readFileSync(path.join(d, o.archivo), "utf8");
   const estilo = fs.existsSync(path.join(d, "estilo.css")) ? `<link rel="stylesheet" href="/l/${encodeURIComponent(l.nombre)}/a/estilo.css">` : "";
-  return `<!doctype html><html lang="${esc(CONF.idioma || "es")}"><head><meta charset="utf-8"><title>${esc(o.id)} · ${esc(l.titulo)}</title>
+  return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><title>${esc(o.id)} · ${esc(l.titulo)}</title>
 <link rel="stylesheet" href="/sistema.css">${estilo}<base href="/l/${encodeURIComponent(l.nombre)}/a/">
 <style>body{width:${o.ancho}px}</style></head>
 <body class="lamina-opcion" data-opcion="${esc(o.id)}">${cuerpo}</body></html>`;
@@ -285,34 +287,36 @@ const ICONOS = {
 function capturasDe(l) {
   const dir = path.join(dirDe(l.nombre), "referencias");
   const hay = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
-  return (l.referencias || []).map(r => ({ nombre: r.nombre, url: r.url, capturas: hay.filter(f => f === r.nombre + ".png" || (f.startsWith(r.nombre + "-") && /-\d+\.png$/.test(f))) }));
+  // investigar guarda con el nombre pasado a slug: se busca igual
+  return (l.referencias || []).map(r => { const s = slug(r.nombre || sitio(r.url)); return { nombre: r.nombre, url: r.url, capturas: hay.filter(f => f === s + ".png" || (f.startsWith(s + "-") && /^-\d+\.png$/.test(f.slice(s.length)))) }; });
 }
 
 function docLamina(l) {
-  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0 }).replace(/</g, "\\u003c");
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(l.titulo)} · Láminas</title><style>${SHELL_CSS}</style></head><body>
-<button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="Pantalla completa (F)" title="Pantalla completa (F). Escape vuelve">${ICONOS.completa}</button>
+  const t = textosDe(l.idioma, CONF.idioma);
+  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t }).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(l.titulo)} · ${esc(t.laminas)}</title><style>${SHELL_CSS}</style></head><body>
+<button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="${esc(t.completa)}" title="${esc(t.completaTitulo)}">${ICONOS.completa}</button>
 <main id="escena"></main>
-<nav class="barra" aria-label="Opciones">
-  <button class="ib" data-accion="anterior" aria-label="Anterior" title="Anterior (←)">${ICONOS.izq}</button>
+<nav class="barra" aria-label="${esc(t.opciones)}">
+  <button class="ib" data-accion="anterior" aria-label="${esc(t.anterior)}" title="${esc(t.anterior)} (←)">${ICONOS.izq}</button>
   <span class="cual meta" id="cual"></span>
-  <button class="ib" data-accion="siguiente" aria-label="Siguiente" title="Siguiente (→)">${ICONOS.der}</button>
+  <button class="ib" data-accion="siguiente" aria-label="${esc(t.siguiente)}" title="${esc(t.siguiente)} (→)">${ICONOS.der}</button>
   <span class="sep"></span>
-  <label class="campo"><span class="vh" id="campo-et">Cambios para esta opción</span><input id="nota" type="text" maxlength="2000" autocomplete="off" aria-labelledby="campo-et"></label>
+  <label class="campo"><span class="vh" id="campo-et">${esc(t.cambiosEsta)}</span><input id="nota" type="text" maxlength="2000" autocomplete="off" aria-labelledby="campo-et"></label>
   <span id="elegir-barra"></span>
   <span class="sep"></span>
-  <button class="ib" data-accion="vista" id="vista" aria-label="Vista: ajustada a la pantalla (V)" title="Vista: ajustada a la pantalla (V)">${ICONOS.vista}</button>
-  <button class="ib" data-accion="comparar" aria-pressed="false" aria-label="Ver todas juntas (G)" title="Ver todas juntas (G)">${ICONOS.grilla}</button>
+  <button class="ib" data-accion="vista" id="vista" aria-label="${esc(t.vista + ": " + t.vistas.auto)} (V)" title="${esc(t.vista + ": " + t.vistas.auto)} (V)">${ICONOS.vista}</button>
+  <button class="ib" data-accion="comparar" aria-pressed="false" aria-label="${esc(t.verJuntas)}" title="${esc(t.verJuntas)}">${ICONOS.grilla}</button>
 </nav>
-<aside class="panel" id="panel" aria-label="Para decidir">
+<aside class="panel" id="panel" aria-label="${esc(t.paraDecidir)}">
   <header class="cab"><h1>${esc(l.titulo)}</h1></header>
   <div class="cuerpo" id="cuerpo" tabindex="0"></div>
   <footer class="pie" id="pie"></footer>
 </aside>
 <div class="aviso" id="aviso" role="status"></div>
 <script>
-const D = ${datos};
+const D = ${datos}, T = D.T;
 const $ = id => document.getElementById(id);
 const escena = $("escena"), nota = $("nota");
 const mem = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k + ":" + D.nombre, v); } catch {} } };
@@ -331,7 +335,7 @@ for (const k of Object.keys(marcas)) if (!validas.has(k)) delete marcas[k];
 for (const k of Object.keys(notas)) if (!D.opciones.some(o => o.id === k)) delete notas[k];
 const cambioDe = k => { const [id, h] = k.split(":"), o = D.opciones.find(x => x.id === id), i = o ? o.cambios.findIndex(c => huella(c) === h) : -1; return { o, i, c: i >= 0 ? o.cambios[i] : "" }; };
 const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); mem.set("general", general); };
-const VISTAS = { auto: "ajustada a la pantalla", ancho: "ancho completo", entera: "entera" };
+const VISTAS = T.vistas;
 let vista = VISTAS[mem.get("vista")] ? mem.get("vista") : "auto";
 if (FOTO) document.body.classList.add("foto");
 const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id);
@@ -341,13 +345,13 @@ const URLS = /(https?:\\/\\/[^\\s,;)]+)/g;
 const sitio = u => { try { return new URL(u).hostname.replace(/^www\\./, ""); } catch { return u; } };
 const nombreDe = n => (n.charAt(0).toUpperCase() + n.slice(1)).replace(/-/g, " ");
 // La fuente sin direcciones: cada dirección pasa a su fila en «De dónde sale»
-const prosa = f => { let t = String(f || "").replace(/\\s*\\(\\s*https?:\\/\\/[^\\s)]+\\s*\\)/g, "").replace(URLS, "").replace(/^propia:\\s*/i, "").replace(/^usuario:\\s*/i, "Lo que trajiste: ").replace(/\\s+([,.;])/g, "$1").replace(/\\(\\s*\\)/g, "").replace(/:\\s*(?=[,.;]|$)/g, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
-const pastillas = o => { const p = []; if (o.recomendada) p.push(["recomendada", "Recomendada"]); if (/^usuario/i.test(o.fuente || "")) p.push(["tuya", "La tuya"]); else if (o.estandar) p.push(["estandar", "Estándar"]); else if (/^propia/i.test(o.fuente || "")) p.push(["", "Sin referencias"]); else if (o.fuente) p.push(["", "Con referencias"]); return p; };
+const prosa = f => { let t = String(f || "").replace(/\\s*\\(\\s*https?:\\/\\/[^\\s)]+\\s*\\)/g, "").replace(URLS, "").replace(/^propia:\\s*/i, "").replace(/^usuario:\\s*/i, T.loQueTrajiste).replace(/\\s+([,.;])/g, "$1").replace(/\\(\\s*\\)/g, "").replace(/:\\s*(?=[,.;]|$)/g, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const pastillas = o => { const p = []; if (o.recomendada) p.push(["recomendada", T.recomendada]); if (/^usuario/i.test(o.fuente || "")) p.push(["tuya", T.tuya]); else if (o.estandar) p.push(["estandar", T.estandar]); else if (/^propia/i.test(o.fuente || "")) p.push(["", T.sinRef]); else if (o.fuente) p.push(["", T.conRef]); return p; };
 const htmlPas = (o, extra = "") => '<span class="pastillas">' + pastillas(o).map(([c, t]) => '<span class="pastilla ' + c + '">' + t + "</span>").join("") + extra + "</span>";
 // "entera" si eligió la opción, "partes" si eligió cambios sueltos de ella
 const elegida = o => { const e = D.eleccion; return !e ? "" : e.opcion === o.id ? "entera" : (e.cambios || []).some(c => c.opcion === o.id) ? "partes" : ""; };
-const marcaElegida = o => ({ entera: '<span class="pastilla elegida">Elegida</span>', partes: '<span class="pastilla elegida">Partes elegidas</span>' })[elegida(o)] || "";
-const estadoDe = o => { const nM = o.cambios.filter(c => clave(o, c) in marcas).length; return { entera: "Elegida", partes: "Elegiste partes" }[elegida(o)] || (nM ? nM + (nM === 1 ? " cambio marcado" : " cambios marcados") : "Sin elegir"); };
+const marcaElegida = o => ({ entera: '<span class="pastilla elegida">' + T.elegida + '</span>', partes: '<span class="pastilla elegida">' + T.partesElegidas + '</span>' })[elegida(o)] || "";
+const estadoDe = o => { const nM = o.cambios.filter(c => clave(o, c) in marcas).length; return { entera: T.elegida, partes: T.elegisteParte }[elegida(o)] || (nM ? nM + " " + (nM === 1 ? T.cambioMarcado : T.cambiosMarcados) : T.sinElegir); };
 const marcadas = () => Object.keys(marcas);
 // Repintar con innerHTML no tiene que sacarle el foco a quien usa el teclado: vuelve al botón equivalente
 function conFoco(fn) {
@@ -364,13 +368,13 @@ function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("v
 function htmlCambios(o) {
   if (!o.cambios.length) return '<p class="texto">' + escH(o.rotulo) + "</p>";
   return '<ul class="cambios">' + o.cambios.map(c => { const k = clave(o, c), si = k in marcas;
-    return '<li class="cambio"><label><input type="checkbox" data-k="' + k + '"' + (si ? " checked" : "") + "><span>" + escH(c) + '</span></label><input class="cnota" type="text" data-kn="' + k + '" value="' + escH(marcas[k] || "") + '" placeholder="Qué le cambiarías (opcional)" aria-label="Cambio para ' + escH(o.id) + ": " + escH(c) + '"></li>'; }).join("") + "</ul>";
+    return '<li class="cambio"><label><input type="checkbox" data-k="' + k + '"' + (si ? " checked" : "") + "><span>" + escH(c) + '</span></label><input class="cnota" type="text" data-kn="' + k + '" value="' + escH(marcas[k] || "") + '" placeholder="' + escH(T.queCambiarias) + '" aria-label="' + escH(T.cambioPara) + ' ' + escH(o.id) + ": " + escH(c) + '"></li>'; }).join("") + "</ul>";
 }
 
 // Cartas: una por opción, todas cargadas desde el principio para pasar sin esperas
 const cartas = D.opciones.map((o, i) => {
   const c = document.createElement("div"); c.className = "carta fuera"; c.dataset.i = i; c.style.width = o.ancho + "px";
-  const f = document.createElement("iframe"); f.src = url(o.id); f.title = "Opción " + o.id; f.tabIndex = -1; f.style.width = o.ancho + "px"; f.style.height = "900px"; c.style.height = "900px";
+  const f = document.createElement("iframe"); f.src = url(o.id); f.title = T.opcion + " " + o.id; f.tabIndex = -1; f.style.width = o.ancho + "px"; f.style.height = "900px"; c.style.height = "900px";
   c.appendChild(f);
   const e = document.createElement("div"); e.className = "etq";
   escena.append(c, e);
@@ -435,28 +439,28 @@ function acomodar() {
 // Panel: con una opción, todo lo de esa opción; comparando, lo que marcaste y la lista
 function pintarPanel() {
   const o = D.opciones[actual], cuerpo = $("cuerpo");
-  const lista = '<section><h3>Opciones</h3><div>' + D.opciones.map((x, i) => '<button class="op" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (x.recomendada ? '<span class="pastilla recomendada">Recomendada</span>' : "<span></span>") + "</button>").join("") + "</div></section>";
-  const teclas = '<p class="teclas meta">Flechas o 1 a 9 cambian de opción, V cambia la vista, G las muestra juntas y F pone pantalla completa (Escape la saca).</p>';
+  const lista = '<section><h3>' + T.opciones + '</h3><div>' + D.opciones.map((x, i) => '<button class="op" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (x.recomendada ? '<span class="pastilla recomendada">' + T.recomendada + '</span>' : "<span></span>") + "</button>").join("") + "</div></section>";
+  const teclas = '<p class="teclas meta">' + T.teclas + '</p>';
   const preg = D.pregunta ? '<p class="preg">' + escH(D.pregunta) + "</p>" : "";
   if (comparar) {
     const ks = marcadas();
-    const lo = ks.length ? '<ul class="marcados">' + ks.map(k => { const { o: x, c } = cambioDe(k); return x ? '<li data-km="' + escH(k) + '"><span><span class="de">' + escH(x.id) + "</span> " + escH(c) + '</span><span class="su">' + (marcas[k] ? "Cambio: " + escH(marcas[k]) : "") + "</span></li>" : ""; }).join("") + "</ul>"
-      : '<p class="vacio">Marcá al lado de cada opción los cambios que querés. Podés juntar partes de varias. Tocá una opción para verla entera.</p>';
+    const lo = ks.length ? '<ul class="marcados">' + ks.map(k => { const { o: x, c } = cambioDe(k); return x ? '<li data-km="' + escH(k) + '"><span><span class="de">' + escH(x.id) + "</span> " + escH(c) + '</span><span class="su">' + (marcas[k] ? T.cambio + ": " + escH(marcas[k]) : "") + "</span></li>" : ""; }).join("") + "</ul>"
+      : '<p class="vacio">' + T.vacio + '</p>';
     const ns = Object.entries(notas).filter(([, v]) => v.trim());
-    const lasNotas = ns.length ? '<section><h3>Tus notas</h3><ul class="marcados">' + ns.map(([id, v]) => '<li><span><span class="de">' + escH(id) + "</span> " + escH(v) + "</span></li>").join("") + "</ul></section>" : "";
-    cuerpo.innerHTML = preg + '<section><h3>Lo que marcaste' + (ks.length ? '<span class="cuenta">' + ks.length + "</span>" : "") + "</h3>" + lo + "</section>" + lasNotas + lista + teclas;
+    const lasNotas = ns.length ? '<section><h3>' + T.tusNotas + '</h3><ul class="marcados">' + ns.map(([id, v]) => '<li><span><span class="de">' + escH(id) + "</span> " + escH(v) + "</span></li>").join("") + "</ul></section>" : "";
+    cuerpo.innerHTML = preg + '<section><h3>' + T.loQueMarcaste + (ks.length ? '<span class="cuenta">' + ks.length + "</span>" : "") + "</h3>" + lo + "</section>" + lasNotas + lista + teclas;
   } else {
     const urls = (o.fuente || "").match(URLS) || [];
     const refs = D.refs.filter(r => urls.some(u => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
     const sueltas = urls.filter(u => !refs.some(r => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
-    const fila = (n, u, cap) => '<div class="fila">' + (cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="Ver la captura de ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini"></span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span></span></div>";
+    const fila = (n, u, cap) => '<div class="fila">' + (cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verCaptura) + ' ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini"></span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span></span></div>";
     const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0])).concat(sueltas.map(u => fila(sitio(u), u)));
     cuerpo.innerHTML = preg +
       '<div class="tit"><span class="id">' + escH(o.id) + "</span><h2>" + escH(o.rotulo || "") + "</h2></div>" +
-      '<dl class="props"><dt>Tipo</dt><dd>' + htmlPas(o) + '</dd><dt>Estado</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" +
-      "<section><h3>Qué trae</h3>" + htmlCambios(o) + "</section>" +
-      (o.fundamentos.length ? "<section><h3>Por qué funciona</h3>" + o.fundamentos.map(f => '<div class="fund">' + (f.url ? '<a href="' + escH(f.url) + '" target="_blank" rel="noopener">' + escH(f.nombre) + "</a>" : "<b>" + escH(f.nombre) + "</b>") + '<p class="meta">' + escH(f.texto || "") + "</p></div>").join("") + "</section>" : "") +
-      (o.fuente ? '<section><h3>De dónde sale' + (fuentes.length ? '<span class="cuenta">' + fuentes.length + "</span>" : "") + "</h3>" + (fuentes.length ? '<div class="filas">' + fuentes.join("") + "</div>" : "") + '<p class="texto">' + escH(prosa(o.fuente)) + "</p></section>" : "") +
+      '<dl class="props"><dt>' + T.tipo + '</dt><dd>' + htmlPas(o) + '</dd><dt>' + T.estado + '</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" +
+      "<section><h3>" + T.queTrae + "</h3>" + htmlCambios(o) + "</section>" +
+      (o.fundamentos.length ? "<section><h3>" + T.porQue + "</h3>" + o.fundamentos.map(f => '<div class="fund">' + (f.url ? '<a href="' + escH(f.url) + '" target="_blank" rel="noopener">' + escH(f.nombre) + "</a>" : "<b>" + escH(f.nombre) + "</b>") + '<p class="meta">' + escH(f.texto || "") + "</p></div>").join("") + "</section>" : "") +
+      (o.fuente ? '<section><h3>' + T.deDonde + (fuentes.length ? '<span class="cuenta">' + fuentes.length + "</span>" : "") + "</h3>" + (fuentes.length ? '<div class="filas">' + fuentes.join("") + "</div>" : "") + '<p class="texto">' + escH(prosa(o.fuente)) + "</p></section>" : "") +
       lista + teclas;
   }
   pintarPie();
@@ -464,25 +468,25 @@ function pintarPanel() {
 function pintarPie() {
   const o = D.opciones[actual], ks = marcadas(), ya = elegida(o) === "entera";
   const de = [...new Set(ks.map(k => k.split(":")[0]))];
-  const btn = ks.length ? '<button class="btn lleno" data-elegir="marcado">Elegir lo marcado</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? "Elegida" : "Elegir " + escH(o.id)) + "</button>";
-  conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + (ks.length === 1 ? " cambio" : " cambios") + " de " + de.join(", ").replace(/, ([^,]*)$/, " y $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">Desmarcar todo</button></div>' +
-    '<label class="general"><span>Cambios generales</span><textarea id="general" rows="2" maxlength="2000" placeholder="Lo que va para todas, no para una opción">' + escH(general) + "</textarea></label>" : "") +
-    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">Elegir lo marcado</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? "Elegida" : "Elegir " + escH(o.id)) + "</button>") +
-    '<button class="btn borde" data-elegir="">Ninguna me sirve</button></div>'; });
+  const btn = ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>";
+  conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + " " + (ks.length === 1 ? T.unCambio : T.variosCambios) + " " + T.de + " " + de.join(", ").replace(/, ([^,]*)$/, " " + T.y + " $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">' + T.desmarcar + '</button></div>' +
+    '<label class="general"><span>' + T.generales + '</span><textarea id="general" rows="2" maxlength="2000" placeholder="' + escH(T.generalesPh) + '">' + escH(general) + "</textarea></label>" : "") +
+    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") +
+    '<button class="btn borde" data-elegir="">' + T.ningunaSirve + '</button></div>'; });
 }
 function pintar() {
   const o = D.opciones[actual];
   document.body.classList.toggle("comparar", comparar);
   document.querySelector('[data-accion="comparar"]').setAttribute("aria-pressed", comparar);
-  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> de " + N + (marcaElegida(o) ? " " + marcaElegida(o).replace("pastilla elegida", "pastilla elegida ya-elegida") : "");
-  nota.value = notas[o.id] || ""; nota.placeholder = "Cambios para " + o.id + " (opcional)"; $("campo-et").textContent = "Cambios para " + o.id;
+  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> / " + N + (marcaElegida(o) ? " " + marcaElegida(o).replace("pastilla elegida", "pastilla elegida ya-elegida") : "");
+  nota.value = notas[o.id] || ""; nota.placeholder = T.cambiosPara + " " + o.id + " " + T.opcional; $("campo-et").textContent = T.cambiosPara + " " + o.id;
   conFoco(pintarPanel); acomodar();
 }
 function cambiarVista() {
   const ks = Object.keys(VISTAS); vista = ks[(ks.indexOf(vista) + 1) % ks.length]; mem.set("vista", vista);
-  const t = "Vista: " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t);
+  const t = T.vista + ": " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t);
   if (comparar) verComparar(false); else acomodar();
-  avisar("Vista: " + VISTAS[vista]);
+  avisar(T.vista + ": " + VISTAS[vista]);
 }
 function ir(i) { actual = (i + N) % N; mem.set("actual", actual); sinAnimar(); pintar(); }
 function verComparar(si) { comparar = si; mem.set("modo", si ? "comparar" : "una"); if (si) scrollTo({ top: 0 }); pintar(); }
@@ -513,7 +517,7 @@ function terminar(que) {
   guardar();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   window.close();
-  setTimeout(() => { document.body.className = ""; document.body.innerHTML = '<main class="fin"><h1>Listo: ' + escH(que.charAt(0).toLowerCase() + que.slice(1)) + '</h1><p>Claude ya lo ve. Podés cerrar esta pestaña.</p></main>'; document.title = "Listo · " + D.titulo; }, 200);
+  setTimeout(() => { document.body.className = ""; document.body.innerHTML = '<main class="fin"><h1>' + T.listo + ': ' + escH(que.charAt(0).toLowerCase() + que.slice(1)) + '</h1><p>' + T.claudeLoVe + '</p></main>'; document.title = T.listo + " · " + D.titulo; }, 200);
 }
 async function elegir(cual) {
   const ks = cual === "marcado" ? marcadas() : [];
@@ -522,9 +526,9 @@ async function elegir(cual) {
   const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
   try {
     const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, cambios, notas: conNota, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
-    if (r.ok) { D.eleccion = await r.json(); terminar(opcion ? "Elegiste " + opcion : cambios.length ? "Elegiste " + cambios.length + (cambios.length === 1 ? " cambio" : " cambios") : "Marcaste que ninguna sirve"); }
-    else avisar("No se pudo guardar: " + (await r.text()));
-  } catch { avisar("No se pudo guardar: el servidor no responde."); }
+    if (r.ok) { D.eleccion = await r.json(); terminar(opcion ? T.elegiste + " " + opcion : cambios.length ? T.elegiste + " " + cambios.length + " " + (cambios.length === 1 ? T.unCambio : T.variosCambios) : T.ningunaSirvio); }
+    else avisar(T.noGuardo + ": " + (await r.text()));
+  } catch { avisar(T.noGuardo + ": " + T.sinServidor); }
 }
 document.addEventListener("click", ev => {
   if (ev.target.closest(".cambio, .etq input")) return;
@@ -547,7 +551,7 @@ document.addEventListener("input", ev => {
   const k = t.dataset?.kn; if (!k) return;
   marcas[k] = t.value; guardar();
   document.querySelectorAll('[data-kn="' + k + '"]').forEach(x => { if (x !== t) x.value = t.value; });
-  if (comparar) { const su = [...document.querySelectorAll(".marcados li")].find(li => li.dataset.km === k)?.querySelector(".su"); if (su) su.textContent = t.value ? "Cambio: " + t.value : ""; }
+  if (comparar) { const su = [...document.querySelectorAll(".marcados li")].find(li => li.dataset.km === k)?.querySelector(".su"); if (su) su.textContent = t.value ? T.cambio + ": " + t.value : ""; }
 });
 document.addEventListener("keydown", e => {
   // Escribir en un campo no dispara atajos; una casilla marcada con el teclado, sí deja usarlos
@@ -574,17 +578,18 @@ cambiosSrv.onmessage = () => location.reload();
 // Primera vez sin animar (que no se vea todo volando al cargar)
 document.body.style.setProperty("--sale", "steps(1,start)");
 document.querySelectorAll(".carta").forEach(c => c.style.transition = "none");
-pintarEtq(); pintar(); { const t = "Vista: " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t); }
+pintarEtq(); pintar(); { const t = T.vista + ": " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t); }
 requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.removeProperty("--sale"); document.querySelectorAll(".carta").forEach(c => c.style.transition = ""); }));
 </script></body></html>`;
 }
 
 function docIndice() {
+  const t = textosDe(CONF.idioma);
   const ls = listar().sort((a, b) => (a.eleccion ? 1 : 0) - (b.eleccion ? 1 : 0) || a.nombre.localeCompare(b.nombre));
-  const filas = ls.map(l => `<li><a class="fuerte" href="/l/${encodeURIComponent(l.nombre)}">${esc(l.titulo)}</a> <span class="meta" style="color:var(--t3)">${l.opciones.length} opciones${l.eleccion ? ` · elegida ${esc(l.eleccion.opcion || "ninguna")}` : " · sin elegir"}</span></li>`).join("");
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Láminas</title>
+  const filas = ls.map(l => `<li><a class="fuerte" href="/l/${encodeURIComponent(l.nombre)}">${esc(l.titulo)}</a> <span class="meta" style="color:var(--t3)">${l.opciones.length} ${t.opcionesN}${l.eleccion ? ` · ${t.elegidaN} ${esc(l.eleccion.opcion || t.ninguna)}` : ` · ${t.sinElegir.toLowerCase()}`}</span></li>`).join("");
+  return `<!doctype html><html lang="${esc(CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.laminas)}</title>
 <style>${SHELL_CSS}body{padding:32px}h1{margin:0 0 16px;font-size:22px}ul{list-style:none;padding:0;display:grid;gap:12px}a{color:var(--at)}</style></head>
-<body><h1>Láminas</h1><ul>${filas || "<li>Todavía no hay láminas.</li>"}</ul></body></html>`;
+<body><h1>${esc(t.laminas)}</h1><ul>${filas || `<li>${esc(t.sinLaminas)}</li>`}</ul></body></html>`;
 }
 
 // ---------- servidor ----------
@@ -708,39 +713,6 @@ function exigir(n) {
   return l;
 }
 
-// Guardia: no se muestra una lámina sin investigar. Cada opción lleva "fuente": los links leídos (https://…),
-// «propia: <razón>» o «usuario: <qué trajo>». "estandar": true es opcional: solo cuando un estándar publicado lo
-// fija (WAI-ARIA, Material, Apple HIG…), y entonces su fuente nombra al menos dos sitios distintos. Que varias páginas
-// coincidan no lo vuelve estándar: eso es «Con referencias». Una lámina de confirmación (una sola opción con lo que
-// el usuario ya eligió) lleva "confirmacion": true y no se controla.
-const links = s => String(s || "").match(/https?:\/\/[^\s,;)]+/g) || [];
-const sitio = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
-function controlarFuentes(l) {
-  if (l.confirmacion) return [];
-  const faltan = [];
-  if (l.opciones.length < 2) faltan.push("una lámina compara: hacen falta al menos dos opciones (o \"confirmacion\": true)");
-  for (const o of l.opciones.filter(x => x.estandar)) {
-    const sitios = new Set(links(o.fuente).map(sitio));
-    if (sitios.size < 2) faltan.push(`${o.id}: "estandar" va solo con un estándar publicado (WAI-ARIA, Material, HIG…) y otro sitio que lo use; su "fuente" nombra ${sitios.size} sitio(s). Si no hay estándar de verdad, sacale "estandar"`);
-  }
-  for (const o of l.opciones) {
-    const f = String(o.fuente || "").trim();
-    if (!links(f).length && !/^(propia|usuario):\s*\S.{10,}/i.test(f)) faltan.push(`${o.id}: falta "fuente" con el link leído (o «propia: <razón>», «usuario: <qué trajo>»)`);
-    const r = String(o.rotulo || "").trim();
-    if (!r || /^(Qué cambia y dónde|Qué la distingue)/.test(r)) faltan.push(`${o.id}: falta el "rotulo" (qué la distingue de las otras, en pocas palabras)`);
-    else if (r.length > MAX_ROTULO) faltan.push(`${o.id}: el "rotulo" tiene ${r.length} letras; hasta ${MAX_ROTULO} (el detalle va en "cambios")`);
-    const c = Array.isArray(o.cambios) ? o.cambios.map(x => String(x).trim()).filter(Boolean) : [];
-    if (c.length < 2 || c.length > 6 || c.some(x => /^…$|^Qué trae/.test(x))) faltan.push(`${o.id}: "cambios" lleva de 2 a 6 renglones con lo que trae esta opción que las otras no (cada uno se puede elegir suelto)`);
-    for (const x of c) if (x.length > MAX_CAMBIO) faltan.push(`${o.id}: el cambio «${x.slice(0, 40)}…» tiene ${x.length} letras; hasta ${MAX_CAMBIO}`);
-    const fu = Array.isArray(o.fundamentos) ? o.fundamentos.filter(f => f && String(f.nombre || "").trim() && String(f.texto || "").trim() && links(f.url).length) : [];
-    if (!fu.length) faltan.push(`${o.id}: falta "fundamentos": al menos un principio de diseño probado que la sostenga, con su link leído ({ "nombre", "texto", "url" })`);
-  }
-  const rec = l.opciones.filter(o => o.recomendada).length;
-  if (rec !== 1) faltan.push(`una opción (y una sola) lleva "recomendada": true, la que Claude elegiría; puede ser la estándar (hay ${rec})`);
-  if (String(l.pregunta || "").length > MAX_PREGUNTA) faltan.push(`la "pregunta" tiene ${String(l.pregunta).length} letras; hasta ${MAX_PREGUNTA} (qué se decide y la pregunta; el resto va en cada opción)`);
-  return faltan;
-}
-const MAX_ROTULO = 70, MAX_CAMBIO = 90, MAX_PREGUNTA = 220;
 const resumen = e => {
   if (!e) return "sin elegir";
   const c = e.cambios || [];
@@ -842,7 +814,20 @@ try {
   else if (cmd === "css") process.stdout.write(sistemaCss());
   else if (cmd === "abrir") {
     const n = libres[0], l = n ? exigir(n) : null;
-    const faltan = l ? controlarFuentes(l) : [];
+    let faltan = [];
+    if (l && !l.confirmacion) {
+      // Los links citados se comprueban una vez (quedan en referencias/enlaces.json por 7 días).
+      const fEnl = path.join(dirDe(n), "referencias", "enlaces.json");
+      let enlaces = fs.existsSync(fEnl) ? JSON.parse(fs.readFileSync(fEnl, "utf8")) : {};
+      if (!process.env.LAMINAS_SIN_RED) {
+        enlaces = await comprobarEnlaces(enlacesDe(l), { cache: enlaces, ua: UA });
+        fs.mkdirSync(path.dirname(fEnl), { recursive: true });
+        fs.writeFileSync(fEnl, JSON.stringify(enlaces, null, 2));
+      }
+      const dudosos = enlacesDe(l).filter(u => enlaces[u]?.estado === "dudoso");
+      if (dudosos.length) console.log("Links que no se pudieron comprobar (avisale al usuario):\n" + dudosos.map(u => `- ${u}: ${enlaces[u].detalle}`).join("\n"));
+      faltan = controlarFuentes(l, { capturadas: capturasDe(l).filter(r => r.capturas.length).length, enlaces });
+    }
     if (faltan.length) { console.error("No se abre: la lámina no está investigada.\n- " + faltan.join("\n- ")); process.exit(4); }
     await asegurarServidor();
     const u = l ? `${BASE}/l/${encodeURIComponent(n)}` : BASE + "/";
@@ -887,12 +872,12 @@ try {
     console.log(salida + (faltan.length ? `\nLetras que no cargaron: ${[...new Set(faltan)].join(", ")}` : ""));
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;
-    if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960]"); process.exit(1); }
+    if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]"); process.exit(1); }
     const d = dirDe(n);
     if (fs.existsSync(path.join(d, "lamina.json"))) { console.error("Ya existe"); process.exit(1); }
     fs.mkdirSync(d, { recursive: true });
     const opciones = Array.from({ length: +cant }, (_, i) => ({ id: `${letra}${i + 1}`, rotulo: "Qué la distingue, en pocas palabras", cambios: ["Qué trae que las otras no", "…"], fundamentos: [{ nombre: "", texto: "", url: "" }], fuente: "" }));
-    fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify({ titulo: `${letra} · `, pregunta: "", ancho: Number(opt("ancho", ANCHO)), referencias: [], opciones }, null, 2));
+    fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify({ titulo: `${letra} · `, pregunta: "", ...(opt("idioma") ? { idioma: opt("idioma") } : {}), ancho: Number(opt("ancho", ANCHO)), referencias: [], opciones }, null, 2));
     for (const o of opciones) fs.writeFileSync(path.join(d, `${o.id}.html`), `<!-- ${o.id}: solo el cuerpo; sistema.css y estilo.css ya están cargados -->\n`);
     fs.writeFileSync(path.join(d, "estilo.css"), "/* Lo común a todas las opciones de esta lámina. Las variables y clases del proyecto vienen en sistema.css */\n");
     console.log(d);

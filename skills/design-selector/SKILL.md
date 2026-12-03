@@ -1,6 +1,6 @@
 ---
 name: design-selector
-description: Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador; elige una opción entera o marca cambios sueltos de varias, con lo que le cambiaría a cada uno. Claude lee la elección y solo lo elegido pasa a Figma o al código. Obliga a investigar antes de dibujar (cada opción con su fuente leída, sus fundamentos de diseño con link y el estándar sacado de contar referencias capturadas con Playwright). Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, y cuando el usuario pide elegir algo visual.
+description: Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador; elige una opción entera o marca cambios sueltos de varias, con lo que le cambiaría a cada uno. Claude lee la elección y solo lo elegido pasa a Figma o al código. Obliga a investigar antes de dibujar (cada opción con su fuente leída, sus fundamentos de diseño con link y el estándar sacado de contar referencias capturadas con Playwright). Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, y cuando el usuario pide elegir algo visual. También en inglés: "show me options", "give me alternatives", "what could this look like", "let me pick", "compare designs", "design variants".
 ---
 
 # design-selector: láminas de opciones en HTML
@@ -16,7 +16,7 @@ elegida.
 al cargar la skill). Siempre se corre **desde la raíz del proyecto del usuario**, porque las láminas viven ahí.
 
 ```
-node S nueva <nombre> <letra> <cantidad> [--ancho 960]   # carpeta laminas/<nombre>/ con lamina.json, A1.html… y estilo.css
+node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   # carpeta laminas/<nombre>/ con lamina.json, A1.html… y estilo.css
 node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png
 node S foto <nombre> [--opcion A1] [--ancho 1920]        # captura de la lámina (o de una opción) para revisarla
 node S abrir <nombre>                                    # levanta el servidor y la abre en el navegador; imprime el link
@@ -30,6 +30,9 @@ node S parar                                             # apaga el servidor (de
 - Cada proyecto tiene su servidor en `127.0.0.1` desde el puerto 4747; si está ocupado usa el siguiente. La lista de
   láminas está en la raíz del servidor (`abrir` sin nombre).
 - Si Claude cambia un archivo de la lámina, la página se recarga sola, sin perder lo que el usuario escribió o marcó.
+- **Idioma:** la página (botones, pastillas, panel) va en castellano o en inglés según `"idioma"` de `lamina.json` (o
+  de `laminas.config.json`): lo que empieza con `es` va en castellano y el resto, en inglés. Poné el idioma en que
+  escribe el usuario (`nueva … --idioma en`) y escribí la pregunta, los rótulos y los cambios en ese mismo idioma.
 
 ## Configuración del proyecto (opcional): `laminas.config.json` en la raíz
 
@@ -52,7 +55,9 @@ node S parar                                             # apaga el servidor (de
    no se pregunta. **Una lámina = una pregunta**: si hay tres dudas, son tres láminas (tres carpetas).
 2. **Investigar antes de dibujar.** Nunca se inventan opciones sin mirar cómo se resuelve hoy:
    - Leer (WebFetch o WebSearch) las **librerías más usadas** del componente (3 o más), las guías que apliquen
-     (WAI-ARIA APG, Material, Apple HIG) y **sitios reales conocidos** que lo usen (2 o más).
+     (WAI-ARIA APG, Material, Apple HIG) y **sitios reales conocidos** que lo usen (2 o más). Para saber por dónde
+     empezar según lo que se decide (componentes, dashboards, formularios, landing pages, pantallas de app), y qué
+     sitios bloquean a Playwright, leé [fuentes.md](fuentes.md).
    - Anotarlas en `"referencias"` de `lamina.json` y correr `investigar`. Mirar `referencias/hoja.png` (una sola
      imagen con todas las capturas). Con `"selector"` se captura el componente; con `"buscar"`, una expresión regular
      que lleva a la vista el primer botón o link que coincide (si agarra otra cosa, afinala).
@@ -80,9 +85,12 @@ node S parar                                             # apaga el servidor (de
      heurísticas de Nielsen y artículos de NN/g (https://www.nngroup.com), WCAG, Material, Apple HIG, Baymard.
      `{ "nombre": "Ley de proximidad", "texto": "qué dice aplicado a esta opción, en una línea", "url": "https://…" }`.
      Comprobá que el link cargue y diga lo que citás; si una página bloquea, avisale al usuario y usá otra fuente.
-   - Una o dos opciones que no salen de copiar (si está instalada, con la skill `antialgorithm`), con
-     `fuente: "propia: <la razón del proyecto>"` (la página las muestra como «Sin referencias»; las que tienen links,
-     como «Con referencias»). Solo si tienen una razón del proyecto que las haga útiles; si no, no van.
+   - **Como mucho dos** opciones que no salen de copiar, con `fuente: "propia: <la razón del proyecto>"` (la página
+     las muestra como «Sin referencias»; las que tienen links, como «Con referencias»). Solo si tienen una razón del
+     proyecto que las haga útiles; si no, no van. Si está instalada la skill `antialgorithm`, usala para estas: que
+     salgan de una idea y no de la primera respuesta promedio. Si no está, partí de lo que el proyecto tiene de
+     distinto (su público, su contenido, una regla ya decidida), nunca de «algo distinto» a secas.
+   - **Al menos la mitad** de las opciones con links leídos en su `fuente`. Si no llegás, faltó investigar.
    - **Una sola** lleva `"recomendada": true`: la que Claude elegiría. Su razón tiene
      que estar en sus `cambios` y sus `fundamentos`.
    - La `pregunta` es corta (hasta 220 letras): qué se decide y qué mirar. El detalle de cada opción va en ella.
@@ -93,9 +101,13 @@ node S parar                                             # apaga el servidor (de
    contraste, foco visible, áreas de toque, que solo cambie lo que se decide. Si están instaladas, pasarla por las
    skills de diseño del usuario (por ejemplo `impeccable`, `hallmark`, `emil-design-eng`, `modern-web-guidance`).
    Si `foto` avisa «Letras que no cargaron», arreglar eso antes de seguir.
-6. **Mostrar y esperar.** `abrir <nombre>`. `abrir` **se niega (código 4)** si falta la recomendada,
-   una fuente, el rótulo, los cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son largos: completar y
-   volver a abrir. Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
+6. **Mostrar y esperar.** `abrir <nombre>`. `abrir` **se niega (código 4)** si la lámina no está investigada: menos
+   de 2 referencias con captura en `referencias/` (correr `investigar`), más de 2 opciones «propia», menos de la mitad
+   con links, un link de `fuente` o `fundamentos` que no existe (404 o dominio que no resuelve), o si falta la
+   recomendada, una fuente, el rótulo, los cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son
+   largos: completar y volver a abrir. Los links se comprueban solos (quedan en `referencias/enlaces.json` una
+   semana); los que no se pudieron comprobar (403, bloqueo, sin respuesta) no frenan, pero `abrir` los lista y hay que
+   avisarle al usuario. Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
    van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas.
 7. **Solo lo elegido sigue**: a Figma (si el usuario trabaja ahí) o al código, con los componentes y estilos reales
    del proyecto. Si marcó cambios sueltos, se arma la mezcla: la base es la opción de la que marcó más, con los
@@ -149,5 +161,6 @@ node S parar                                             # apaga el servidor (de
   imprime armado, con «cambios generales: …» arriba de todo. Al elegir, la página se cierra (o queda «Listo» si el navegador no deja cerrarla) y olvida lo
   marcado y escrito: una versión nueva de la lámina se abre de cero.
 
-El repo trae un ejemplo completo en `ejemplo/` (seis formas de moverse en un carrusel de notas). Para verlo:
-`cd ejemplo` y `node ../skills/design-selector/scripts/laminas.mjs abrir carrusel`.
+El repo trae un ejemplo completo en `ejemplo/` (las formas de presentar los planes de una página de precios). Para
+verlo: `cd ejemplo`, `node ../skills/design-selector/scripts/laminas.mjs investigar precios` y
+`node ../skills/design-selector/scripts/laminas.mjs abrir precios`.

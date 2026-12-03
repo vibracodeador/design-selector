@@ -1,0 +1,52 @@
+// Los textos fijos de la página de elegir, en castellano y en inglés. El idioma sale de "idioma" en lamina.json o en
+// laminas.config.json ("es", "es-AR", "en", "en-US"…): lo que empieza con "es" va en castellano y el resto, en inglés.
+export const TEXTOS = {
+  es: {
+    laminas: "Láminas", sinLaminas: "Todavía no hay láminas.", opcionesN: "opciones", elegidaN: "elegida", ninguna: "ninguna", sinElegir: "Sin elegir",
+    completa: "Pantalla completa (F)", completaTitulo: "Pantalla completa (F). Escape vuelve",
+    opciones: "Opciones", anterior: "Anterior", siguiente: "Siguiente", cambiosEsta: "Cambios para esta opción",
+    verJuntas: "Ver todas juntas (G)", paraDecidir: "Para decidir",
+    vista: "Vista", vistas: { auto: "ajustada a la pantalla", ancho: "ancho completo", entera: "entera" },
+    loQueTrajiste: "Lo que trajiste: ",
+    recomendada: "Recomendada", tuya: "La tuya", estandar: "Estándar", sinRef: "Sin referencias", conRef: "Con referencias",
+    elegida: "Elegida", partesElegidas: "Partes elegidas", elegisteParte: "Elegiste partes",
+    cambioMarcado: "cambio marcado", cambiosMarcados: "cambios marcados",
+    queCambiarias: "Qué le cambiarías (opcional)", cambioPara: "Cambio para", opcion: "Opción",
+    teclas: "Flechas o 1 a 9 cambian de opción, V cambia la vista, G las muestra juntas y F pone pantalla completa (Escape la saca).",
+    cambio: "Cambio", vacio: "Marcá al lado de cada opción los cambios que querés. Podés juntar partes de varias. Tocá una opción para verla entera.",
+    tusNotas: "Tus notas", loQueMarcaste: "Lo que marcaste", verCaptura: "Ver la captura de",
+    tipo: "Tipo", estado: "Estado", queTrae: "Qué trae", porQue: "Por qué funciona", deDonde: "De dónde sale",
+    elegirMarcado: "Elegir lo marcado", elegir: "Elegir", unCambio: "cambio", variosCambios: "cambios", de: "de", y: "y",
+    desmarcar: "Desmarcar todo", generales: "Cambios generales", generalesPh: "Lo que va para todas, no para una opción",
+    ningunaSirve: "Ninguna me sirve", cambiosPara: "Cambios para", opcional: "(opcional)",
+    listo: "Listo", claudeLoVe: "Claude ya lo ve. Podés cerrar esta pestaña.",
+    elegiste: "Elegiste", ningunaSirvio: "Marcaste que ninguna sirve", noGuardo: "No se pudo guardar", sinServidor: "el servidor no responde.",
+  },
+  en: {
+    laminas: "Option boards", sinLaminas: "No boards yet.", opcionesN: "options", elegidaN: "chosen", ninguna: "none", sinElegir: "Not chosen",
+    completa: "Full screen (F)", completaTitulo: "Full screen (F). Escape goes back",
+    opciones: "Options", anterior: "Previous", siguiente: "Next", cambiosEsta: "Changes for this option",
+    verJuntas: "See them all (G)", paraDecidir: "To decide",
+    vista: "View", vistas: { auto: "fit to screen", ancho: "full width", entera: "whole" },
+    loQueTrajiste: "What you brought: ",
+    recomendada: "Recommended", tuya: "Yours", estandar: "Standard", sinRef: "No references", conRef: "With references",
+    elegida: "Chosen", partesElegidas: "Parts chosen", elegisteParte: "You chose parts",
+    cambioMarcado: "change marked", cambiosMarcados: "changes marked",
+    queCambiarias: "What would you change (optional)", cambioPara: "Change for", opcion: "Option",
+    teclas: "Arrows or 1 to 9 switch options, V changes the view, G shows them all and F goes full screen (Escape exits).",
+    cambio: "Change", vacio: "Next to each option, tick the changes you want. You can mix parts of several. Click an option to see it whole.",
+    tusNotas: "Your notes", loQueMarcaste: "What you ticked", verCaptura: "See the screenshot of",
+    tipo: "Type", estado: "Status", queTrae: "What it brings", porQue: "Why it works", deDonde: "Where it comes from",
+    elegirMarcado: "Choose what's ticked", elegir: "Choose", unCambio: "change", variosCambios: "changes", de: "from", y: "and",
+    desmarcar: "Untick all", generales: "General changes", generalesPh: "What applies to all of them, not to one option",
+    ningunaSirve: "None of these work", cambiosPara: "Changes for", opcional: "(optional)",
+    listo: "Done", claudeLoVe: "Claude can see it now. You can close this tab.",
+    elegiste: "You chose", ningunaSirvio: "You marked that none of them work", noGuardo: "Couldn't save", sinServidor: "the server isn't responding.",
+  },
+};
+
+export const idiomaDe = (...preferidos) => {
+  const i = String(preferidos.find(Boolean) || "es").toLowerCase();
+  return i.startsWith("es") ? "es" : "en";
+};
+export const textosDe = (...preferidos) => TEXTOS[idiomaDe(...preferidos)];
