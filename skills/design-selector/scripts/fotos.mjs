@@ -12,7 +12,7 @@ const LIBRE = /^(cc0|public domain|pd|cc by(-sa)? \d)/i;
 
 const limpiar = s => String(s || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
-// De la respuesta de la API, las que sirven: licencia libre, foto (no dibujo ni ícono), de 800 px o más y no
+// De la respuesta de la API, las que sirven: licencia libre, foto (no dibujo ni ícono), de 600 px o más de lado corto y no
 // demasiado alargadas. `forma`: "horizontal", "vertical" o cualquiera.
 export function elegirFotos(json, { cantidad = 4, forma } = {}) {
   const paginas = Object.values(json?.query?.pages || {}).sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
