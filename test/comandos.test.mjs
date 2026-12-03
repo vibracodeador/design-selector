@@ -120,3 +120,16 @@ test("la página en un navegador real: sin errores, en castellano y elige", asyn
     assert.equal(e.opcion, "A2");
   } finally { await b.close(); }
 });
+
+test("foto revisa cada opción en su iframe y nombra la que tiene problemas", t => {
+  try { createRequire(import.meta.url)("playwright"); } catch { return t.skip("falta Playwright"); }
+  correr("nueva", "fotito", "C", "2");
+  completar("fotito", "es-AR");
+  fs.writeFileSync(path.join(dir("fotito"), "A2.html"), `<p style="color:#bbb">gris muy claro</p>`);
+  const r = correr("foto", "fotito");
+  if (/Chromium|playwright install/i.test(r.stderr)) return t.skip("no arrancó Chromium");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /A2: 1 problema\(s\)/);
+  assert.match(r.stdout, /gris muy claro.*#bbbbbb sobre #ffffff/);
+  assert.doesNotMatch(r.stdout, /A1:/);
+});

@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { controlarFuentes, comprobarEnlaces, enlacesDe } from "./control.mjs";
 import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe } from "./config.mjs";
 import { guardarEstetica } from "./estetica.mjs";
+import { revisar, textoRevision } from "./revisar.mjs";
 import { sistemaCss } from "./sistema.mjs";
 import { docOpcion, docLamina, docIndice } from "./pagina.mjs";
 import { investigar, cargarPlaywright, lanzar, UA } from "./investigar.mjs";
@@ -236,10 +237,12 @@ try {
     await pg.waitForTimeout(200);
     const salida = path.resolve(opt("salida", path.join(dirDe(l.nombre), `foto${o ? "-" + o.id : ""}.png`)));
     await pg.screenshot({ path: salida, fullPage: true });
-    const docs = o ? [pg.mainFrame()] : pg.frames();
-    const faltan = (await Promise.all(docs.map(fr => fr.evaluate(() => [...document.fonts].filter(f => f.status === "error").map(f => f.family + " " + f.weight)).catch(() => [])))).flat();
+    // Cada opción se revisa en su propio documento, a su ancho real (en comparar, cada iframe).
+    const docs = o ? [{ id: o.id, frame: pg.mainFrame() }]
+      : pg.frames().map(fr => ({ id: decodeURIComponent(fr.url().match(/\/o\/([^/?#]+)$/)?.[1] || ""), frame: fr })).filter(d => d.id);
+    const rev = await revisar(docs);
     await b.close();
-    console.log(salida + (faltan.length ? `\nLetras que no cargaron: ${[...new Set(faltan)].join(", ")}` : ""));
+    console.log(salida + "\n" + textoRevision(rev));
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;
     if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]"); process.exit(1); }
