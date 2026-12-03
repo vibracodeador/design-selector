@@ -145,6 +145,8 @@ button { font: inherit; color: inherit; }
 /* P6: celular */
 .op-celular { padding: 12px 18px 24px; }
 .op-celular .cabecera nav a:not(:last-child) { display: none; }
+/* En celular, el link que queda se toca con el dedo: 44 × 44 como mínimo (Apple HIG) */
+.op-celular .cabecera nav a:last-child { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 4px; }
 .op-celular .entrada { display: block; margin: var(--aire-24) 0 var(--aire-20); }
 .op-celular .texto-titulo { font-size: 31px; }
 .op-celular .entrada .periodo { margin-top: var(--aire-16); display: flex; }
