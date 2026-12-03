@@ -1,0 +1,53 @@
+// La configuración del proyecto (laminas.config.json en su raíz) y cómo se leen las láminas. Lo comparten el
+// servidor, la página y los comandos.
+import fs from "node:fs";
+import path from "node:path";
+import { sitio } from "./control.mjs";
+
+// La raíz del proyecto: la carpeta con laminas.config.json más cercana subiendo desde donde se corre, o esta misma.
+function buscarRaiz() {
+  if (process.env.LAMINAS_RAIZ) return path.resolve(process.env.LAMINAS_RAIZ);
+  for (let d = process.cwd(); ; d = path.dirname(d)) {
+    if (fs.existsSync(path.join(d, "laminas.config.json"))) return d;
+    if (path.dirname(d) === d) return process.cwd();
+  }
+}
+export const RAIZ = buscarRaiz();
+const CONF_F = path.join(RAIZ, "laminas.config.json");
+export const CONF = fs.existsSync(CONF_F) ? JSON.parse(fs.readFileSync(CONF_F, "utf8")) : {};
+export const PUERTO = Number(process.env.LAMINAS_PUERTO || CONF.puerto || 4747);
+export const CARPETA = path.resolve(RAIZ, CONF.carpeta || "laminas");
+export const LETRAS = CONF.letras ? path.resolve(RAIZ, CONF.letras) : null;
+// "tokens": un archivo o una lista. .css se incluye tal cual (con sus url() relativas); .txt es lo que devuelve
+// leer-figma.js (variables y estilos de texto de un archivo de Figma).
+export const TOKENS = [].concat(CONF.tokens || []).map(t => path.resolve(RAIZ, t));
+export const FONDO = CONF.fondo || "#ffffff";
+export const ANCHO = CONF.anchoPorDefecto || 960;
+
+export const slug = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---------- láminas ----------
+export const dirDe = n => { const d = path.join(CARPETA, String(n)); if (!d.startsWith(CARPETA + path.sep)) throw new Error("nombre inválido"); return d; };
+export function leerLamina(n) {
+  const d = dirDe(n), f = path.join(d, "lamina.json");
+  if (!fs.existsSync(f)) return null;
+  const l = JSON.parse(fs.readFileSync(f, "utf8"));
+  l.nombre = n;
+  l.ancho ||= ANCHO;
+  l.opciones = (l.opciones || []).map(o => ({ ...o, archivo: o.archivo || `${o.id}.html`, ancho: o.ancho || l.ancho }));
+  const e = path.join(d, "eleccion.json");
+  l.eleccion = fs.existsSync(e) ? JSON.parse(fs.readFileSync(e, "utf8")) : null;
+  return l;
+}
+export const listar = () => (fs.existsSync(CARPETA) ? fs.readdirSync(CARPETA) : []).map(n => { try { return leerLamina(n); } catch { return null; } }).filter(Boolean);
+
+
+// Las capturas de cada referencia que ya bajó `investigar` (referencias/<nombre>.png o <nombre>-1.png…)
+export function capturasDe(l) {
+  const dir = path.join(dirDe(l.nombre), "referencias");
+  const hay = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+  // investigar guarda con el nombre pasado a slug: se busca igual
+  return (l.referencias || []).map(r => { const s = slug(r.nombre || sitio(r.url)); return { nombre: r.nombre, url: r.url, capturas: hay.filter(f => f === s + ".png" || (f.startsWith(s + "-") && /^-\d+\.png$/.test(f.slice(s.length)))) }; });
+}
+

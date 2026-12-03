@@ -1,0 +1,469 @@
+// Las páginas que sirve el servidor: la de elegir (con su propio estilo, que no depende de los tokens del proyecto),
+// cada opción suelta y el índice de láminas.
+import fs from "node:fs";
+import path from "node:path";
+import { CONF, FONDO, esc, dirDe, listar, capturasDe } from "./config.mjs";
+import { textosDe } from "./textos.mjs";
+
+export function docOpcion(l, o) {
+  const d = dirDe(l.nombre);
+  const cuerpo = fs.readFileSync(path.join(d, o.archivo), "utf8");
+  const estilo = fs.existsSync(path.join(d, "estilo.css")) ? `<link rel="stylesheet" href="/l/${encodeURIComponent(l.nombre)}/a/estilo.css">` : "";
+  return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><title>${esc(o.id)} · ${esc(l.titulo)}</title>
+<link rel="stylesheet" href="/sistema.css">${estilo}<base href="/l/${encodeURIComponent(l.nombre)}/a/">
+<style>body{width:${o.ancho}px}</style></head>
+<body class="lamina-opcion" data-opcion="${esc(o.id)}">${cuerpo}</body></html>`;
+}
+
+// La página de elegir tiene su propio estilo: no depende de los tokens del proyecto.
+// La opción se ve entera, a su ancho. A la derecha, siempre, el panel con todo lo que sirve para decidir: la pregunta,
+// lo que trae la opción (cada cambio con su casilla, para elegir partes de varias), sus fundamentos, de dónde sale,
+// las demás opciones y, fijos al pie, los botones. Abajo, siempre, la barra para pasar de una a otra con un campo
+// para escribir cambios. Comparar pone todas en una pantalla, cada una con sus cambios al lado para marcarlos ahí.
+// Pantalla completa (botón arriba a la izquierda o F) esconde todo; Escape lo vuelve.
+const SHELL_CSS = `
+:root{color-scheme:light;--f:#e8e7e3;--s:#fff;--t:#1c1c1a;--t2:#4f4f4a;--t3:#5f5f59;--l:#d6d5cf;--l2:#ecebe6;--a:#3346c4;--sa:#fff;--ac:#e9ecfb;--at:#28379e;--ok:#1c6e43;--okc:#e1f2e8;--mi:#7a4b00;--mic:#fbeed6;--sombra:0 8px 28px rgb(0 0 0/.16),0 0 0 1px rgb(0 0 0/.06);--sale:cubic-bezier(.2,.8,.2,1);--panel:420px;--lc:#838380;--fondo:${FONDO}}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;background:var(--f);color:var(--t);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:clip;accent-color:var(--a)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
+.meta{font-size:13px;line-height:1.4}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Escena: cada opción es una carta con su iframe a tamaño real; se mueve y se achica con transform */
+#escena{position:relative;width:100%}
+.carta{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:10px;overflow:hidden;background:var(--fondo);box-shadow:0 0 0 1px var(--l);transition:transform .42s var(--sale),opacity .24s ease-out,box-shadow .2s}
+.carta iframe{border:0;display:block;background:var(--fondo)}
+/* Pasar con flechas o números es instantáneo; solo comparar se anima. Al cambiar el tamaño de la ventana, tampoco */
+body.sin-anim .carta,body.sin-anim .etq{transition:none!important}
+.carta.fuera{opacity:0;pointer-events:none}
+body.comparar .carta{cursor:pointer}
+body.comparar .carta iframe{pointer-events:none}
+body.comparar .carta.actual{box-shadow:0 0 0 3px var(--a)}
+/* Al lado (o debajo) de cada carta en comparar: su rótulo, sus pastillas y sus cambios para marcar */
+.etq{position:absolute;left:0;top:0;opacity:0;visibility:hidden;transition:opacity .2s ease-out;display:grid;gap:8px;align-content:start}
+body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
+.etq .ecab{display:flex;gap:8px;align-items:baseline}.etq .ecab b{color:var(--at);flex:none}.etq .ecab span{font-weight:600;text-wrap:pretty}
+/* Pastillas */
+.pastillas{display:flex;flex-wrap:wrap;gap:6px}
+.pastilla{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-weight:600;font-size:12px;line-height:18px;background:var(--l2);color:var(--t2);white-space:nowrap}
+.pastilla.estandar{background:var(--okc);color:var(--ok)}.pastilla.recomendada{background:var(--ac);color:var(--at)}.pastilla.tuya{background:var(--mic);color:var(--mi)}.pastilla.elegida{background:var(--t);color:var(--s)}
+/* Cambios con casilla; al marcar aparece el campo para pedirle un cambio a ese punto */
+.cambios{display:grid;gap:2px}
+.cambio{border-radius:9px;transition:background-color .15s}
+.cambio label{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start;padding:7px 8px;border-radius:9px;cursor:pointer;text-wrap:pretty;transition:background-color .12s}
+.cambio label:active{background:var(--l2)}
+.cambio input[type=checkbox]{width:18px;height:18px;margin:1px 0 0}
+.cambio input[type=checkbox]:focus-visible{outline:none}
+.cambio:has(input[type=checkbox]:focus-visible){outline:2px solid var(--a);outline-offset:-2px}
+.cambio .cnota{display:none;width:calc(100% - 46px);margin:0 8px 8px 38px;height:32px;padding:0 10px;border:1px solid var(--lc);border-radius:8px;background:var(--s);font-size:13px}
+.cambio:has(input[type=checkbox]:checked){background:var(--ac)}
+.cambio:has(input[type=checkbox]:checked) .cnota{display:block}
+.cnota::placeholder,.campo input::placeholder{color:var(--t3)}
+@media (hover:hover){.cambio:not(:has(input:checked)):hover{background:var(--l2)}}
+/* Barra de abajo, siempre a la vista: pasar de una a otra, escribir cambios y comparar */
+.barra{position:fixed;left:calc((100% - var(--panel)) / 2);bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;width:min(760px,calc(100% - var(--panel) - 32px));background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%)}
+.cual{white-space:nowrap;padding:0 6px;color:var(--t2);font-variant-numeric:tabular-nums}.cual b{color:var(--t)}
+.campo{flex:1;min-width:0;display:flex}
+.campo input{width:100%;height:36px;padding:0 12px;border:1px solid var(--lc);border-radius:9px;background:var(--s)}
+.barra .btn{height:36px;padding:0 14px;margin-left:6px}
+.sep{width:1px;height:22px;background:var(--l);flex:none;margin:0 4px}
+.ib{all:unset;flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:9px;color:var(--t2);cursor:pointer;transition:background-color .15s,transform .12s ease-out}
+.ib svg{width:20px;height:20px}
+.ib[aria-pressed=true]{background:var(--ac);color:var(--at)}
+@media (hover:hover){.ib:hover{background:var(--l2)}}
+.ib:active,.btn:active{transform:scale(.97)}
+.ib:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.ya-elegida{flex:none;margin-right:4px}
+/* Botón de pantalla completa: arriba a la izquierda */
+.bpc{position:fixed;left:12px;top:10px;z-index:20;background:var(--s);box-shadow:var(--sombra)}
+/* Panel de la derecha, siempre a la vista */
+.panel{position:fixed;top:0;right:0;bottom:0;z-index:30;width:var(--panel);background:var(--s);box-shadow:-1px 0 0 var(--l);display:flex;flex-direction:column}
+.panel .cab{display:flex;align-items:center;min-height:56px;padding:8px 24px;border-bottom:1px solid var(--l)}
+.panel .cab h1{font-size:14px;font-weight:600;color:var(--t2);line-height:1.3}
+.panel .cuerpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 24px 20px;display:grid;gap:20px;align-content:start}
+.panel .cuerpo:focus-visible{outline-offset:-2px}
+.panel section{border-top:1px solid var(--l);padding-top:16px;display:grid;gap:10px}
+.panel h3{font-size:14px;font-weight:650;color:var(--t)}
+.panel .cuenta{color:var(--t3);font-weight:500;margin-left:4px}
+.preg{font-size:14px;color:var(--t2);text-wrap:pretty}
+.tit{display:grid;gap:8px}
+.tit .id{font-size:13px;font-weight:600;color:var(--at)}
+.tit h2{font-size:18px;line-height:1.4;font-weight:600;text-wrap:pretty}
+.props{display:grid;grid-template-columns:72px 1fr;row-gap:2px;align-items:center}
+.props dt{color:var(--t3);min-height:30px;display:flex;align-items:center}
+.panel .cambios{margin:0 -8px}
+.texto{color:var(--t2);text-wrap:pretty}
+.fund{display:grid;gap:2px}
+.fund a{font-weight:600;color:var(--at);text-decoration:none;justify-self:start;display:inline-flex;align-items:center;min-height:24px}
+@media (hover:hover){.fund a:hover,.fila a:hover{text-decoration:underline}}
+.fund p{color:var(--t2);text-wrap:pretty}
+.filas{display:grid;gap:4px;margin:0 -8px}
+.fila{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:6px 8px;border-radius:9px}
+.fila .mini{display:block;width:88px;height:56px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--l);background:var(--l2)}
+.fila img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.fila a.nom{display:block;min-height:24px;padding-top:2px;font-weight:600;color:var(--t);text-decoration:none;overflow-wrap:anywhere}
+.fila .sitio{color:var(--t3)}
+.op{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;min-height:38px;padding:9px 8px;margin:0 -8px;border-radius:9px;color:var(--t2);transition:background-color .15s;text-wrap:pretty}
+.op .pastillas{flex-wrap:nowrap}
+.op b{color:var(--t)}
+.op[aria-current=true]{background:var(--ac);color:var(--at)}.op[aria-current=true] b{color:var(--at)}
+@media (hover:hover){.op:not([aria-current=true]):hover{background:var(--l2)}}
+.op:focus-visible{outline:2px solid var(--a)}
+.marcados{display:grid;gap:10px}
+.marcados li{display:grid;gap:2px}.marcados .de{color:var(--at);font-weight:600}.marcados .su{color:var(--t3);font-size:13px}
+.vacio{color:var(--t3);text-wrap:pretty}
+.teclas{color:var(--t3);text-wrap:pretty}
+.panel .pie{border-top:1px solid var(--l);padding:14px 24px 18px;display:grid;gap:10px}
+.pie .resumen{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--t2)}
+.botones{display:flex;gap:12px}
+.general{display:grid;gap:6px}
+.general span{font-size:13px;font-weight:600;color:var(--t2)}
+.general textarea{width:100%;min-height:56px;max-height:96px;padding:8px 12px;border:1px solid var(--lc);border-radius:9px;background:var(--s);font:inherit;font-size:13px;line-height:1.4;resize:none;box-sizing:border-box}
+.general textarea::placeholder{color:var(--t3)}
+@media (hover:hover){.btn.lleno:not(.ya):hover{background:var(--at)}.btn.borde:hover{background:var(--l2)}}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:10px;font-weight:600;white-space:nowrap;transition:transform .12s ease-out,background-color .2s,color .2s}
+.btn.lleno{background:var(--a);color:var(--sa)}
+.btn.lleno.ya{background:var(--okc);color:var(--ok)}
+.btn.borde{box-shadow:inset 0 0 0 1px var(--l);color:var(--t)}
+.btn.texto-btn{height:32px;padding:0 6px;color:var(--t2);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.btn:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.fin{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;text-align:center}
+.fin h1{font-size:22px;font-weight:650;margin:0}.fin p{color:var(--t2)}
+.aviso{position:fixed;left:calc((100% - var(--panel)) / 2);top:16px;z-index:40;transform:translate(-50%,-8px);background:var(--t);color:var(--f);padding:9px 14px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s var(--sale)}
+.aviso.ver{opacity:1;transform:translate(-50%,0)}
+body.pc,body.foto{--panel:0px}
+body.pc .barra,body.pc .panel,body.pc .bpc,body.foto .barra,body.foto .panel,body.foto .bpc{display:none}
+@media (max-width:899px){
+  :root{--panel:0px}
+  .panel{position:static;width:auto;box-shadow:none;border-top:1px solid var(--l);margin-bottom:96px}
+  .panel .cuerpo{overflow:visible}
+}
+@media (max-width:700px){
+  .barra{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:none}
+  .ib{width:44px;height:44px}
+  .barra .sep{display:none}
+  .cual{display:none}
+  .campo{min-width:96px}
+  .teclas{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
+`;
+
+const ICONOS = {
+  izq: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg>',
+  der: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
+  grilla: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
+  vista: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7.5 8l-2 2 2 2M12.5 8l2 2-2 2"/></svg>',
+  completa: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>',
+};
+
+export function docLamina(l) {
+  const t = textosDe(l.idioma, CONF.idioma);
+  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t }).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(l.titulo)} · ${esc(t.laminas)}</title><style>${SHELL_CSS}</style></head><body>
+<button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="${esc(t.completa)}" title="${esc(t.completaTitulo)}">${ICONOS.completa}</button>
+<main id="escena"></main>
+<nav class="barra" aria-label="${esc(t.opciones)}">
+  <button class="ib" data-accion="anterior" aria-label="${esc(t.anterior)}" title="${esc(t.anterior)} (←)">${ICONOS.izq}</button>
+  <span class="cual meta" id="cual"></span>
+  <button class="ib" data-accion="siguiente" aria-label="${esc(t.siguiente)}" title="${esc(t.siguiente)} (→)">${ICONOS.der}</button>
+  <span class="sep"></span>
+  <label class="campo"><span class="vh" id="campo-et">${esc(t.cambiosEsta)}</span><input id="nota" type="text" maxlength="2000" autocomplete="off" aria-labelledby="campo-et"></label>
+  <span id="elegir-barra"></span>
+  <span class="sep"></span>
+  <button class="ib" data-accion="vista" id="vista" aria-label="${esc(t.vista + ": " + t.vistas.auto)} (V)" title="${esc(t.vista + ": " + t.vistas.auto)} (V)">${ICONOS.vista}</button>
+  <button class="ib" data-accion="comparar" aria-pressed="false" aria-label="${esc(t.verJuntas)}" title="${esc(t.verJuntas)}">${ICONOS.grilla}</button>
+</nav>
+<aside class="panel" id="panel" aria-label="${esc(t.paraDecidir)}">
+  <header class="cab"><h1>${esc(l.titulo)}</h1></header>
+  <div class="cuerpo" id="cuerpo" tabindex="0"></div>
+  <footer class="pie" id="pie"></footer>
+</aside>
+<div class="aviso" id="aviso" role="status"></div>
+<script>
+const D = ${datos}, T = D.T;
+const $ = id => document.getElementById(id);
+const escena = $("escena"), nota = $("nota");
+const mem = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k + ":" + D.nombre, v); } catch {} } };
+const memJ = (k, d) => { try { return JSON.parse(mem.get(k)) || d; } catch { return d; } };
+const q = new URLSearchParams(location.search), FOTO = q.has("foto"), N = D.opciones.length;
+let comparar = (q.get("modo") || mem.get("modo")) === "comparar", actual = Math.min(+(mem.get("actual") || 0), N - 1);
+// Lo que escribió y marcó el usuario: notas por opción y cambios marcados ("C1:<huella del texto>" → su nota).
+// La huella es del texto: si Claude cambia ese renglón, la marca vieja se cae sola en vez de apuntar a otro.
+const huella = s => { let h = 5381; for (const ch of String(s)) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return h.toString(36); };
+const clave = (o, c) => o.id + ":" + huella(c);
+const notas = memJ("notas", {}), marcas = memJ("marcas", {});
+// «Cambios generales»: lo que va para todas las opciones, no para una (se muestra cuando hay algo marcado).
+let general = String(mem.get("general") || "");
+const validas = new Set(D.opciones.flatMap(o => o.cambios.map(c => clave(o, c))));
+for (const k of Object.keys(marcas)) if (!validas.has(k)) delete marcas[k];
+for (const k of Object.keys(notas)) if (!D.opciones.some(o => o.id === k)) delete notas[k];
+const cambioDe = k => { const [id, h] = k.split(":"), o = D.opciones.find(x => x.id === id), i = o ? o.cambios.findIndex(c => huella(c) === h) : -1; return { o, i, c: i >= 0 ? o.cambios[i] : "" }; };
+const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); mem.set("general", general); };
+const VISTAS = T.vistas;
+let vista = VISTAS[mem.get("vista")] ? mem.get("vista") : "auto";
+if (FOTO) document.body.classList.add("foto");
+const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id);
+const activo = "/l/" + encodeURIComponent(D.nombre) + "/a/";
+const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const URLS = /(https?:\\/\\/[^\\s,;)]+)/g;
+const sitio = u => { try { return new URL(u).hostname.replace(/^www\\./, ""); } catch { return u; } };
+const nombreDe = n => (n.charAt(0).toUpperCase() + n.slice(1)).replace(/-/g, " ");
+// La fuente sin direcciones: cada dirección pasa a su fila en «De dónde sale»
+const prosa = f => { let t = String(f || "").replace(/\\s*\\(\\s*https?:\\/\\/[^\\s)]+\\s*\\)/g, "").replace(URLS, "").replace(/^propia:\\s*/i, "").replace(/^usuario:\\s*/i, T.loQueTrajiste).replace(/\\s+([,.;])/g, "$1").replace(/\\(\\s*\\)/g, "").replace(/:\\s*(?=[,.;]|$)/g, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const pastillas = o => { const p = []; if (o.recomendada) p.push(["recomendada", T.recomendada]); if (/^usuario/i.test(o.fuente || "")) p.push(["tuya", T.tuya]); else if (o.estandar) p.push(["estandar", T.estandar]); else if (/^propia/i.test(o.fuente || "")) p.push(["", T.sinRef]); else if (o.fuente) p.push(["", T.conRef]); return p; };
+const htmlPas = (o, extra = "") => '<span class="pastillas">' + pastillas(o).map(([c, t]) => '<span class="pastilla ' + c + '">' + t + "</span>").join("") + extra + "</span>";
+// "entera" si eligió la opción, "partes" si eligió cambios sueltos de ella
+const elegida = o => { const e = D.eleccion; return !e ? "" : e.opcion === o.id ? "entera" : (e.cambios || []).some(c => c.opcion === o.id) ? "partes" : ""; };
+const marcaElegida = o => ({ entera: '<span class="pastilla elegida">' + T.elegida + '</span>', partes: '<span class="pastilla elegida">' + T.partesElegidas + '</span>' })[elegida(o)] || "";
+const estadoDe = o => { const nM = o.cambios.filter(c => clave(o, c) in marcas).length; return { entera: T.elegida, partes: T.elegisteParte }[elegida(o)] || (nM ? nM + " " + (nM === 1 ? T.cambioMarcado : T.cambiosMarcados) : T.sinElegir); };
+const marcadas = () => Object.keys(marcas);
+// Repintar con innerHTML no tiene que sacarle el foco a quien usa el teclado: vuelve al botón equivalente
+function conFoco(fn) {
+  const a = document.activeElement, d = a?.dataset || {};
+  const sel = d.elegir !== undefined ? '[data-elegir="' + d.elegir + '"]' : d.accion ? '[data-accion="' + d.accion + '"]' : a?.classList?.contains("op") ? '.op[data-i="' + d.i + '"]' : null;
+  const enPie = !!a?.closest?.("#pie");
+  fn();
+  if (sel && !a.isConnected) (document.querySelector(sel) || (enPie && $("pie").querySelector(".btn")))?.focus({ preventScroll: true });
+}
+function sinAnimar() { document.body.classList.add("sin-anim"); clearTimeout(sinAnimar.t); sinAnimar.t = setTimeout(() => document.body.classList.remove("sin-anim"), 160); }
+function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2400); }
+
+// Los cambios de una opción, cada uno con su casilla y el campo para pedirle algo (aparece al marcar)
+function htmlCambios(o) {
+  if (!o.cambios.length) return '<p class="texto">' + escH(o.rotulo) + "</p>";
+  return '<ul class="cambios">' + o.cambios.map(c => { const k = clave(o, c), si = k in marcas;
+    return '<li class="cambio"><label><input type="checkbox" data-k="' + k + '"' + (si ? " checked" : "") + "><span>" + escH(c) + '</span></label><input class="cnota" type="text" data-kn="' + k + '" value="' + escH(marcas[k] || "") + '" placeholder="' + escH(T.queCambiarias) + '" aria-label="' + escH(T.cambioPara) + ' ' + escH(o.id) + ": " + escH(c) + '"></li>'; }).join("") + "</ul>";
+}
+
+// Cartas: una por opción, todas cargadas desde el principio para pasar sin esperas
+const cartas = D.opciones.map((o, i) => {
+  const c = document.createElement("div"); c.className = "carta fuera"; c.dataset.i = i; c.style.width = o.ancho + "px";
+  const f = document.createElement("iframe"); f.src = url(o.id); f.title = T.opcion + " " + o.id; f.tabIndex = -1; f.style.width = o.ancho + "px"; f.style.height = "900px"; c.style.height = "900px";
+  c.appendChild(f);
+  const e = document.createElement("div"); e.className = "etq";
+  escena.append(c, e);
+  const medir = () => { const d = f.contentDocument; if (!d || !d.body) return; const h = Math.ceil(d.body.getBoundingClientRect().height); if (h && h !== o.alto) { o.alto = h; f.style.height = h + "px"; c.style.height = h + "px"; acomodar(); } };
+  f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); });
+  return { c, e, o };
+});
+function pintarEtq() { cartas.forEach(({ e, o }) => { e.innerHTML = '<div class="ecab"><b>' + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span></div>" + htmlPas(o, marcaElegida(o)) + htmlCambios(o); }); }
+
+function acomodar() {
+  const B = document.body.classList, completa = B.contains("pc");
+  const vw = document.documentElement.clientWidth - (FOTO || completa || innerWidth < 900 ? 0 : 420), vh = innerHeight;
+  const m = 16, arriba = FOTO || completa ? 16 : 60, abajo = FOTO || completa ? 16 : 96, gap = 24;
+  if (!comparar) {
+    // Vista ajustada (la de siempre): entera y centrada si achicarla hasta un 40 % alcanza; si no, llena el ancho y se baja.
+    // Una opción angosta (celular, video vertical) o con "ajuste": "alto" se ve siempre entera.
+    // Con V se elige ancho completo o entera para todas.
+    const { o } = cartas[actual], H = vh - arriba - abajo, kAncho = (vw - 2 * m) / o.ancho, kAlto = H / (o.alto || 900);
+    const entera = vista === "entera" || (vista === "auto" && (o.ancho <= 600 || (o.ajuste || D.ajuste) === "alto" || kAlto >= 0.6 * kAncho));
+    const k = vista === "ancho" || !entera ? kAncho : Math.min(kAncho, kAlto), alto = (o.alto || 900) * k;
+    const y0 = arriba + Math.max(0, (H - alto) / 2);
+    cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + y0 + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + y0 + "px)"; });
+    escena.style.height = Math.max(alto + arriba + abajo, y0 + alto + abajo) + "px";
+    return;
+  }
+  // Todas en una pantalla. Cada carta lleva sus cambios al lado (columna de L px) o, si no entra, debajo.
+  // Se prueba cada cantidad de columnas y cada forma, y gana la que deja las cartas más grandes.
+  const W = vw - 2 * m, H = FOTO ? Infinity : vh - arriba - abajo, anchoMax = Math.max(...cartas.map(({ o }) => o.ancho)), L = 280;
+  const altoDe = o => o.alto || 900;
+  const medirEtq = w => { cartas.forEach(({ e }) => { e.style.width = w + "px"; }); return Math.max(...cartas.map(({ e }) => e.offsetHeight)); };
+  const etqAlLado = medirEtq(L);
+  let mejor = null, etqAbajo = 120;
+  for (let pasada = 0; pasada < 2; pasada++) {
+    mejor = null;
+    for (let cols = 1; cols <= N; cols++) {
+      const filas = Math.ceil(N / cols), cw = (W - gap * (cols - 1)) / cols, ch = (H - gap * (filas - 1)) / filas;
+      const kAbajo = Math.min(...cartas.map(({ o }) => Math.min(cw / o.ancho, (ch - etqAbajo - 12) / altoDe(o))), 1);
+      const kLado = cw - L - 20 > 160 && etqAlLado <= ch ? Math.min(...cartas.map(({ o }) => Math.min((cw - L - 20) / o.ancho, ch / altoDe(o))), 1) : 0;
+      for (const [k, lado] of [[kAbajo, false], [kLado, true]]) if (k > 0 && (!mejor || k > mejor.k + 1e-4)) mejor = { cols, k, lado };
+    }
+    if (FOTO) { const cols = D.columnas || Math.min(N, 2); mejor = { cols, k: Math.min(1, ((W - gap * (cols - 1)) / cols) / anchoMax), lado: false }; }
+    if (mejor && !mejor.lado) etqAbajo = medirEtq(anchoMax * mejor.k);
+  }
+  // Si para entrar todas en una pantalla quedan más angostas que MIN_CELDA, ya no se distinguen: van menos columnas
+  // (las que entren de ese ancho, con los cambios debajo) y la página se baja.
+  const MIN_CELDA = 360;
+  if (!FOTO && (!mejor || anchoMax * mejor.k < Math.min(MIN_CELDA, anchoMax))) {
+    const cols = Math.max(1, Math.min(N, Math.floor((W + gap) / (MIN_CELDA + gap))));
+    mejor = { cols, k: Math.min(1, ((W - gap * (cols - 1)) / cols) / anchoMax), lado: false };
+  }
+  const { cols, k, lado } = mejor, celda = anchoMax * k + (lado ? L + 20 : 0), filas = [];
+  if (lado) medirEtq(L); else medirEtq(anchoMax * k);
+  for (let i = 0; i < N; i += cols) filas.push(cartas.slice(i, i + cols));
+  const altosFila = filas.map(f => Math.max(...f.map(({ o, e }) => lado ? Math.max(altoDe(o) * k, e.offsetHeight) : altoDe(o) * k + 12 + e.offsetHeight)));
+  const total = altosFila.reduce((a, h) => a + h, 0) + gap * (filas.length - 1);
+  const x0 = m + (W - (cols * celda + gap * (cols - 1))) / 2;
+  let y = arriba + (FOTO ? 0 : Math.max(0, (H - total) / 2));
+  filas.forEach((f, r) => {
+    f.forEach((t, col) => {
+      const i = r * cols + col, xc = x0 + col * (celda + gap), x = lado ? xc + anchoMax * k - t.o.ancho * k : xc + (anchoMax * k - t.o.ancho * k) / 2;
+      t.c.style.transform = "translate(" + x + "px," + y + "px) scale(" + k + ")"; t.c.classList.remove("fuera"); t.c.classList.toggle("actual", i === actual);
+      t.e.style.transform = lado ? "translate(" + (xc + anchoMax * k + 20) + "px," + y + "px)" : "translate(" + xc + "px," + (y + altoDe(t.o) * k + 12) + "px)";
+    });
+    y += altosFila[r] + gap;
+  });
+  escena.style.height = (FOTO ? y : Math.max(y, vh - abajo)) + abajo + "px";
+}
+
+// Panel: con una opción, todo lo de esa opción; comparando, lo que marcaste y la lista
+function pintarPanel() {
+  const o = D.opciones[actual], cuerpo = $("cuerpo");
+  const lista = '<section><h3>' + T.opciones + '</h3><div>' + D.opciones.map((x, i) => '<button class="op" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (x.recomendada ? '<span class="pastilla recomendada">' + T.recomendada + '</span>' : "<span></span>") + "</button>").join("") + "</div></section>";
+  const teclas = '<p class="teclas meta">' + T.teclas + '</p>';
+  const preg = D.pregunta ? '<p class="preg">' + escH(D.pregunta) + "</p>" : "";
+  if (comparar) {
+    const ks = marcadas();
+    const lo = ks.length ? '<ul class="marcados">' + ks.map(k => { const { o: x, c } = cambioDe(k); return x ? '<li data-km="' + escH(k) + '"><span><span class="de">' + escH(x.id) + "</span> " + escH(c) + '</span><span class="su">' + (marcas[k] ? T.cambio + ": " + escH(marcas[k]) : "") + "</span></li>" : ""; }).join("") + "</ul>"
+      : '<p class="vacio">' + T.vacio + '</p>';
+    const ns = Object.entries(notas).filter(([, v]) => v.trim());
+    const lasNotas = ns.length ? '<section><h3>' + T.tusNotas + '</h3><ul class="marcados">' + ns.map(([id, v]) => '<li><span><span class="de">' + escH(id) + "</span> " + escH(v) + "</span></li>").join("") + "</ul></section>" : "";
+    cuerpo.innerHTML = preg + '<section><h3>' + T.loQueMarcaste + (ks.length ? '<span class="cuenta">' + ks.length + "</span>" : "") + "</h3>" + lo + "</section>" + lasNotas + lista + teclas;
+  } else {
+    const urls = (o.fuente || "").match(URLS) || [];
+    const refs = D.refs.filter(r => urls.some(u => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
+    const sueltas = urls.filter(u => !refs.some(r => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
+    const fila = (n, u, cap) => '<div class="fila">' + (cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verCaptura) + ' ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini"></span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span></span></div>";
+    const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0])).concat(sueltas.map(u => fila(sitio(u), u)));
+    cuerpo.innerHTML = preg +
+      '<div class="tit"><span class="id">' + escH(o.id) + "</span><h2>" + escH(o.rotulo || "") + "</h2></div>" +
+      '<dl class="props"><dt>' + T.tipo + '</dt><dd>' + htmlPas(o) + '</dd><dt>' + T.estado + '</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" +
+      "<section><h3>" + T.queTrae + "</h3>" + htmlCambios(o) + "</section>" +
+      (o.fundamentos.length ? "<section><h3>" + T.porQue + "</h3>" + o.fundamentos.map(f => '<div class="fund">' + (f.url ? '<a href="' + escH(f.url) + '" target="_blank" rel="noopener">' + escH(f.nombre) + "</a>" : "<b>" + escH(f.nombre) + "</b>") + '<p class="meta">' + escH(f.texto || "") + "</p></div>").join("") + "</section>" : "") +
+      (o.fuente ? '<section><h3>' + T.deDonde + (fuentes.length ? '<span class="cuenta">' + fuentes.length + "</span>" : "") + "</h3>" + (fuentes.length ? '<div class="filas">' + fuentes.join("") + "</div>" : "") + '<p class="texto">' + escH(prosa(o.fuente)) + "</p></section>" : "") +
+      lista + teclas;
+  }
+  pintarPie();
+}
+function pintarPie() {
+  const o = D.opciones[actual], ks = marcadas(), ya = elegida(o) === "entera";
+  const de = [...new Set(ks.map(k => k.split(":")[0]))];
+  const btn = ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>";
+  conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + " " + (ks.length === 1 ? T.unCambio : T.variosCambios) + " " + T.de + " " + de.join(", ").replace(/, ([^,]*)$/, " " + T.y + " $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">' + T.desmarcar + '</button></div>' +
+    '<label class="general"><span>' + T.generales + '</span><textarea id="general" rows="2" maxlength="2000" placeholder="' + escH(T.generalesPh) + '">' + escH(general) + "</textarea></label>" : "") +
+    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") +
+    '<button class="btn borde" data-elegir="">' + T.ningunaSirve + '</button></div>'; });
+}
+function pintar() {
+  const o = D.opciones[actual];
+  document.body.classList.toggle("comparar", comparar);
+  document.querySelector('[data-accion="comparar"]').setAttribute("aria-pressed", comparar);
+  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> / " + N + (marcaElegida(o) ? " " + marcaElegida(o).replace("pastilla elegida", "pastilla elegida ya-elegida") : "");
+  nota.value = notas[o.id] || ""; nota.placeholder = T.cambiosPara + " " + o.id + " " + T.opcional; $("campo-et").textContent = T.cambiosPara + " " + o.id;
+  conFoco(pintarPanel); acomodar();
+}
+function cambiarVista() {
+  const ks = Object.keys(VISTAS); vista = ks[(ks.indexOf(vista) + 1) % ks.length]; mem.set("vista", vista);
+  const t = T.vista + ": " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t);
+  if (comparar) verComparar(false); else acomodar();
+  avisar(T.vista + ": " + VISTAS[vista]);
+}
+function ir(i) { actual = (i + N) % N; mem.set("actual", actual); sinAnimar(); pintar(); }
+function verComparar(si) { comparar = si; mem.set("modo", si ? "comparar" : "una"); if (si) scrollTo({ top: 0 }); pintar(); }
+// Pantalla completa: esconde todo; Escape (o salir de la pantalla completa del navegador) lo vuelve
+function completa(si) {
+  document.body.classList.toggle("pc", si);
+  document.querySelector(".bpc").setAttribute("aria-pressed", si);
+  if (si && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  if (!si && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  acomodar();
+}
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("pc")) completa(false); });
+// Marcar un cambio desde el panel o desde comparar: las dos casillas quedan iguales
+function marcar(k, si) {
+  if (si) marcas[k] = marcas[k] || ""; else delete marcas[k];
+  guardar();
+  document.querySelectorAll('[data-k="' + k + '"]').forEach(x => { x.checked = si; });
+  if (comparar) conFoco(pintarPanel); else { pintarPie(); const dd = $("estado"); if (dd) dd.textContent = estadoDe(D.opciones[actual]); }
+  acomodar();
+}
+// Elegido: la página se cierra para que una versión nueva de la lámina no se confunda con esta. Si el navegador no
+// deja cerrar la pestaña, queda «Listo» en su lugar. Lo marcado y escrito ya está en la elección: se olvida acá.
+function terminar(que) {
+  cambiosSrv.close();
+  for (const k of Object.keys(marcas)) delete marcas[k];
+  for (const k of Object.keys(notas)) delete notas[k];
+  general = "";
+  guardar();
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  window.close();
+  setTimeout(() => { document.body.className = ""; document.body.innerHTML = '<main class="fin"><h1>' + T.listo + ': ' + escH(que.charAt(0).toLowerCase() + que.slice(1)) + '</h1><p>' + T.claudeLoVe + '</p></main>'; document.title = T.listo + " · " + D.titulo; }, 200);
+}
+async function elegir(cual) {
+  const ks = cual === "marcado" ? marcadas() : [];
+  const cambios = ks.map(k => { const { o, i } = cambioDe(k); return o && i >= 0 ? { opcion: o.id, i, nota: marcas[k] || "" } : null; }).filter(Boolean);
+  const opcion = cual && cual !== "marcado" ? cual : null;
+  const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
+  try {
+    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, cambios, notas: conNota, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
+    if (r.ok) { D.eleccion = await r.json(); terminar(opcion ? T.elegiste + " " + opcion : cambios.length ? T.elegiste + " " + cambios.length + " " + (cambios.length === 1 ? T.unCambio : T.variosCambios) : T.ningunaSirvio); }
+    else avisar(T.noGuardo + ": " + (await r.text()));
+  } catch { avisar(T.noGuardo + ": " + T.sinServidor); }
+}
+document.addEventListener("click", ev => {
+  if (ev.target.closest(".cambio, .etq input")) return;
+  const carta = ev.target.closest(".carta"); if (carta && comparar) { actual = +carta.dataset.i; mem.set("actual", actual); return verComparar(false); }
+  const op = ev.target.closest(".op"); if (op) { actual = +op.dataset.i; mem.set("actual", actual); return comparar ? verComparar(false) : ir(actual); }
+  const el = ev.target.closest("[data-elegir]"); if (el) return elegir(el.dataset.elegir || null);
+  const a = ev.target.closest("[data-accion]")?.dataset.accion; if (!a) return;
+  if (a === "anterior") ir(actual - 1);
+  else if (a === "siguiente") ir(actual + 1);
+  else if (a === "comparar") verComparar(!comparar);
+  else if (a === "vista") cambiarVista();
+  else if (a === "completa") completa(true);
+  else if (a === "desmarcar") { for (const k of marcadas()) delete marcas[k]; guardar(); pintarEtq(); pintar(); }
+});
+document.addEventListener("change", ev => { const k = ev.target.dataset?.k; if (k) marcar(k, ev.target.checked); });
+document.addEventListener("input", ev => {
+  const t = ev.target;
+  if (t.id === "general") { general = t.value; guardar(); return; }
+  if (t === nota) { notas[D.opciones[actual].id] = t.value; guardar(); return; }
+  const k = t.dataset?.kn; if (!k) return;
+  marcas[k] = t.value; guardar();
+  document.querySelectorAll('[data-kn="' + k + '"]').forEach(x => { if (x !== t) x.value = t.value; });
+  if (comparar) { const su = [...document.querySelectorAll(".marcados li")].find(li => li.dataset.km === k)?.querySelector(".su"); if (su) su.textContent = t.value ? T.cambio + ": " + t.value : ""; }
+});
+document.addEventListener("keydown", e => {
+  // Escribir en un campo no dispara atajos; una casilla marcada con el teclado, sí deja usarlos
+  const escribiendo = e.target.matches?.("input:not([type=checkbox]),textarea,select,[contenteditable]");
+  // Enter en el campo de la barra (una sola línea) elige, igual que el botón de al lado, con lo escrito como nota
+  if (e.target === nota && e.key === "Enter" && !e.isComposing) { e.preventDefault(); document.querySelector("#elegir-barra [data-elegir]")?.click(); return; }
+  if (e.key === "Escape") { if (document.body.classList.contains("pc")) completa(false); else if (escribiendo) e.target.blur(); else if (comparar) verComparar(false); return; }
+  if (escribiendo || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (e.repeat && !/^arrow/.test(k)) return;
+  if (e.key === "ArrowRight") ir(actual + 1);
+  else if (e.key === "ArrowLeft") ir(actual - 1);
+  else if (/^[1-9]$/.test(e.key) && +e.key <= N) ir(+e.key - 1);
+  else if (k === "g") verComparar(!comparar);
+  else if (k === "v") cambiarVista();
+  else if (k === "f") completa(!document.body.classList.contains("pc"));
+  else return;
+  e.preventDefault();
+});
+addEventListener("resize", () => { sinAnimar(); acomodar(); });
+// Si Claude cambia un archivo de la lámina, se recarga sola (lo escrito y marcado ya está guardado).
+const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
+cambiosSrv.onmessage = () => location.reload();
+// Primera vez sin animar (que no se vea todo volando al cargar)
+document.body.style.setProperty("--sale", "steps(1,start)");
+document.querySelectorAll(".carta").forEach(c => c.style.transition = "none");
+pintarEtq(); pintar(); { const t = T.vista + ": " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t); }
+requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.removeProperty("--sale"); document.querySelectorAll(".carta").forEach(c => c.style.transition = ""); }));
+</script></body></html>`;
+}
+
+export function docIndice() {
+  const t = textosDe(CONF.idioma);
+  const ls = listar().sort((a, b) => (a.eleccion ? 1 : 0) - (b.eleccion ? 1 : 0) || a.nombre.localeCompare(b.nombre));
+  const filas = ls.map(l => `<li><a class="fuerte" href="/l/${encodeURIComponent(l.nombre)}">${esc(l.titulo)}</a> <span class="meta" style="color:var(--t3)">${l.opciones.length} ${t.opcionesN}${l.eleccion ? ` · ${t.elegidaN} ${esc(l.eleccion.opcion || t.ninguna)}` : ` · ${t.sinElegir.toLowerCase()}`}</span></li>`).join("");
+  return `<!doctype html><html lang="${esc(CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.laminas)}</title>
+<style>${SHELL_CSS}body{padding:32px}h1{margin:0 0 16px;font-size:22px}ul{list-style:none;padding:0;display:grid;gap:12px}a{color:var(--at)}</style></head>
+<body><h1>${esc(t.laminas)}</h1><ul>${filas || `<li>${esc(t.sinLaminas)}</li>`}</ul></body></html>`;
+}
+
