@@ -416,7 +416,14 @@ function acomodar() {
       for (const [k, lado] of [[kAbajo, false], [kLado, true]]) if (k > 0 && (!mejor || k > mejor.k + 1e-4)) mejor = { cols, k, lado };
     }
     if (FOTO) { const cols = D.columnas || Math.min(N, 2); mejor = { cols, k: Math.min(1, ((W - gap * (cols - 1)) / cols) / anchoMax), lado: false }; }
-    if (!mejor.lado) etqAbajo = medirEtq(anchoMax * mejor.k);
+    if (mejor && !mejor.lado) etqAbajo = medirEtq(anchoMax * mejor.k);
+  }
+  // Si para entrar todas en una pantalla quedan más angostas que MIN_CELDA, ya no se distinguen: van menos columnas
+  // (las que entren de ese ancho, con los cambios debajo) y la página se baja.
+  const MIN_CELDA = 360;
+  if (!FOTO && (!mejor || anchoMax * mejor.k < Math.min(MIN_CELDA, anchoMax))) {
+    const cols = Math.max(1, Math.min(N, Math.floor((W + gap) / (MIN_CELDA + gap))));
+    mejor = { cols, k: Math.min(1, ((W - gap * (cols - 1)) / cols) / anchoMax), lado: false };
   }
   const { cols, k, lado } = mejor, celda = anchoMax * k + (lado ? L + 20 : 0), filas = [];
   if (lado) medirEtq(L); else medirEtq(anchoMax * k);

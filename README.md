@@ -102,7 +102,7 @@ Cada opción se ve entera, con el panel para decidir: qué trae, por qué funcio
 
 Podés juntar partes de varias: marcás lo que querés de cada una, le escribís qué cambiarías y sumás cambios para todas.
 
-![Comparando las seis: tres cambios marcados de P1, P2 y P5, uno con su nota, y el campo de cambios generales escrito](docs/marcar.png)
+![Comparando las seis: tres cambios marcados de P1, P2 y P3, uno con su nota, y el campo de cambios generales escrito](docs/marcar.png)
 
 Una opción puede tener su propio ancho, por ejemplo la versión de celular:
 

@@ -148,7 +148,7 @@ node S parar                                             # apaga el servidor (de
   referencias), «Qué trae» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la
   captura de cada referencia, la lista de opciones y, fijos al pie, «Elegir C1» (o «Elegir lo marcado») y «Ninguna me
   sirve». Cuando hay algo marcado, arriba de los botones aparece el campo «Cambios generales» (para lo que va para todas). Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa opción y el mismo botón de elegir, por si
-  el panel queda lejos. Comparar pone todas en una pantalla, cada una con sus cambios al lado para marcarlos ahí, y el panel lista
+  el panel queda lejos. Comparar pone todas juntas (si en una pantalla quedarían de menos de 360 px, van en menos columnas y se baja), cada una con sus cambios al lado para marcarlos ahí, y el panel lista
   lo marcado. El botón de arriba a la izquierda pone pantalla completa (esconde todo); Escape lo vuelve.
   Teclas: flechas o 1 a 9 cambian de opción, V cambia la vista, G compara, F pantalla completa. Enter en el campo de
   la barra elige esa opción con lo escrito.
