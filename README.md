@@ -45,12 +45,9 @@ En Claude Code:
 O a mano: copiá la carpeta `skills/design-selector` en `~/.claude/skills/` (para todos tus proyectos) o en
 `.claude/skills/` de un proyecto.
 
-Hace falta Node 18 o más nuevo. Para las capturas (`foto` e `investigar`), Playwright:
-
-```
-npm i -g playwright
-npx playwright install chromium
-```
+Hace falta Node 18 o más nuevo. Para las capturas hace falta Playwright: la primera vez, Claude te pide permiso y lo
+instala con `laminas.mjs preparar` en `~/.design-selector` (sirve para todos tus proyectos, no instala nada global y,
+si no tenés Chromium, lo baja: unos 150 MB).
 
 ## Usar
 
@@ -74,6 +71,7 @@ Los comandos, por si querés usarlos vos (desde la raíz de tu proyecto):
 ```
 node <skill>/scripts/laminas.mjs nueva paginacion A 4      # laminas/paginacion/ con lamina.json, A1.html…A4.html
 node <skill>/scripts/laminas.mjs investigar paginacion     # capturas de las referencias → referencias/hoja.png
+node <skill>/scripts/laminas.mjs fotos paginacion "bread"  # fotos libres de Wikimedia, con autor y licencia
 node <skill>/scripts/laminas.mjs foto paginacion           # captura de la lámina
 node <skill>/scripts/laminas.mjs abrir paginacion          # la abre en el navegador
 node <skill>/scripts/laminas.mjs leer paginacion           # qué elegiste
@@ -141,7 +139,8 @@ npm test
 
 Todo corre en tu máquina. El servidor escucha solo en `127.0.0.1` y no responde a pedidos de otras páginas. Lo único
 que sale a internet son las páginas de referencia que `investigar` abre con Playwright, los links de cada opción, que
-`abrir` comprueba que existan, y las letras de Google Fonts que cargan las plantillas de estilos.
+`abrir` comprueba que existan, la búsqueda de `fotos` en Wikimedia Commons (solo las palabras que se buscan), las
+letras de Google Fonts que cargan las plantillas de estilos y, con `preparar`, la descarga de Playwright.
 
 ## In English
 

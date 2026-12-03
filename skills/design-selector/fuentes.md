@@ -30,6 +30,30 @@ Primitivas accesibles sin estilo: [Radix](https://www.radix-ui.com/), [Base UI](
 Para los `fundamentos`: [Laws of UX](https://lawsofux.com), [NN/g](https://www.nngroup.com/articles/), WCAG,
 Material, Apple HIG, Baymard.
 
+### Fundamentos frecuentes, ya leídos
+
+Para no leer de nuevo los de siempre (links comprobados el 3/12/2026). Cada uno, con lo que dice:
+
+| Fundamento | Qué dice | Link |
+|---|---|---|
+| Ley de Fitts | Un blanco grande y cerca se toca más rápido que uno chico y lejos. | https://lawsofux.com/fittss-law/ |
+| Ley de Hick | Cuantas más opciones y más complejas, más se tarda en decidir. | https://lawsofux.com/hicks-law/ |
+| Ley de Jakob | La gente pasa la mayor parte del tiempo en otros sitios: espera que el tuyo funcione igual. | https://lawsofux.com/jakobs-law/ |
+| Ley de proximidad | Lo que está cerca se lee como un grupo. | https://lawsofux.com/law-of-proximity/ |
+| Ley de semejanza | Lo que se parece (color, forma, tamaño) se lee como un grupo. | https://lawsofux.com/law-of-similarity/ |
+| Región común | Lo que comparte un área con borde o fondo se lee como un grupo. | https://lawsofux.com/law-of-common-region/ |
+| Efecto estética-usabilidad | Lo que se ve lindo se percibe como más fácil de usar. | https://lawsofux.com/aesthetic-usability-effect/ |
+| Efecto Von Restorff | Entre cosas parecidas, la que se distingue es la que se recuerda. | https://lawsofux.com/von-restorff-effect/ |
+| Efecto de posición serial | Se recuerdan mejor lo primero y lo último de una lista. | https://lawsofux.com/serial-position-effect/ |
+| Jerarquía visual | El tamaño, el color, el contraste y la posición dicen qué mirar primero. | https://www.nngroup.com/articles/visual-hierarchy-ux-definition/ |
+| Diseño estético y minimalista (heurística 8) | Cada cosa de más compite con lo que importa y lo esconde. | https://www.nngroup.com/articles/aesthetic-minimalist-design/ |
+| Coincidir con el mundo real (heurística 2) | Las palabras y el orden del usuario, no los del sistema. | https://www.nngroup.com/articles/match-system-real-world/ |
+| Íconos con rótulo | Pocos íconos se entienden solos: con su texto al lado se reconocen. | https://www.nngroup.com/articles/icon-usability/ |
+| Lectura en F | En pantalla se lee de arriba a la izquierda y se escanea: lo importante va en las primeras palabras. | https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content/ |
+| Divulgación progresiva | Lo principal a la vista y lo avanzado un paso más allá. | https://www.nngroup.com/articles/progressive-disclosure/ |
+
+Más los de WCAG del paso 5 de SKILL.md (contraste, área de toque, foco, color, reflujo).
+
 **No sirven para `investigar`** (bloquean a los navegadores automáticos o no cargan): uiverse.io, land-book.com,
 lapa.ninja, saaspo.com, behance.net, dribbble.com. Tailwind Plus es pago.
 

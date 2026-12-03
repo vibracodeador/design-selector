@@ -17,16 +17,22 @@ al cargar la skill). Siempre se corre **desde la raíz del proyecto del usuario*
 ```
 node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   # carpeta laminas/<nombre>/ con lamina.json, A1.html… y estilo.css
 node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png
+node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1920]        # captura de la lámina (o de una opción) para revisarla
 node S abrir <nombre>                                    # revisa, levanta el servidor y la abre en el navegador; imprime el link
+node S preparar                                          # instala Playwright y Chromium, una sola vez por máquina
 node S esperar <nombre> --tope 900                       # termina cuando el usuario elige (código 2 si vence el tope)
 node S leer <nombre>                                     # la elección guardada
 node S estetica <nombre> [opcion]                        # la estética elegida pasa a todas las láminas (ver «Estética»)
 node S parar                                             # apaga el servidor (después de cambiar laminas.config.json)
 ```
 
-- Requisitos: Node 18 o más nuevo. `foto` e `investigar` usan Playwright (del proyecto o global); si falta, el script
-  dice cómo instalarlo (`npm i -g playwright` y `npx playwright install chromium`). Avisale al usuario antes de instalar.
+- **Rápido:** cada paso relee todo el chat, así que cada paso de más se nota en tiempo y en gasto. Todo lo que hacen y
+  aceptan los comandos está en este archivo: no leas los scripts. No busques fotos, letras ni Playwright a mano, ni
+  compruebes links o el servidor con curl: los comandos ya lo hacen. Escribí `lamina.json` entero de una vez (lo que
+  arma `nueva` es solo un molde).
+- Requisitos: Node 18 o más nuevo. `investigar`, `foto` y `abrir` usan Playwright; si falta, lo dicen: pedile permiso
+  al usuario y corré `preparar` (lo instala en `~/.design-selector` para todos los proyectos y no toca nada más).
 - Cada proyecto tiene su servidor en `127.0.0.1` desde el puerto 4747; si está ocupado usa el siguiente. La lista de
   láminas está en la raíz del servidor (`abrir` sin nombre).
 - Si Claude cambia un archivo de la lámina, la página se recarga sola, sin perder lo que el usuario escribió o marcó.
@@ -91,7 +97,9 @@ se tiene que ver.
      sitios bloquean a Playwright, leé [fuentes.md](fuentes.md).
    - Anotarlas en `"referencias"` de `lamina.json` y correr `investigar`. Mirar `referencias/hoja.png` (una sola
      imagen con todas las capturas). Con `"selector"` se captura el componente; con `"buscar"`, una expresión regular
-     que lleva a la vista el primer botón o link que coincide (si agarra otra cosa, afinala).
+     que lleva a la vista el primer botón o link que coincide (si agarra otra cosa, afinala). Si no encuentra nada,
+     la salida lista los botones y las clases que sí hay: corregí con eso y volvé a correr solo esa
+     (`investigar <nombre> <ref>`).
    - **La captura tiene que mostrar el patrón que se está decidiendo**: la pantalla o el componente, no el texto de
      un artículo ni un cartel de cookies. `investigar` acepta las cookies y saca los carteles (país, descuentos, chat)
      antes de capturar; si justo se estudia un cartel, `"carteles": false` en esa referencia. En notas de ayuda y artículos, capturá la imagen de la interfaz con
@@ -116,7 +124,8 @@ se tiene que ver.
      con su link: leyes de UX (https://lawsofux.com: proximidad, Hick, Fitts, Jakob, región común, semejanza…),
      heurísticas de Nielsen y artículos de NN/g (https://www.nngroup.com), WCAG, Material, Apple HIG, Baymard.
      `{ "nombre": "Ley de proximidad", "texto": "qué dice aplicado a esta opción, en una línea", "url": "https://…" }`.
-     Comprobá que el link cargue y diga lo que citás; si una página bloquea, avisale al usuario y usá otra fuente.
+     Que el link exista lo comprueba `abrir`; que diga lo que citás, leyéndolo (los de [fuentes.md](fuentes.md) ya
+     están leídos).
    - **Como mucho dos** opciones que no salen de copiar, con `fuente: "propia: <la razón del proyecto>"` (la página
      las muestra como «Sin referencias»; las que tienen links, como «Con referencias»). Solo si tienen una razón del
      proyecto que las haga útiles; si no, no van. Si está instalada la skill `antialgorithm`, usala para estas: que
@@ -135,6 +144,8 @@ se tiene que ver.
    - **Una sola** lleva `"recomendada": true`: la que Claude elegiría. Su razón tiene
      que estar en sus `cambios` y sus `fundamentos`.
    - La `pregunta` es corta (hasta 220 letras): qué se decide y qué mirar. El detalle de cada opción va en ella.
+   - **Fotos:** las del proyecto si tiene; si no, `fotos <nombre> "<qué se ve, en inglés>"` baja fotos libres con su
+     autor y licencia (`fotos/creditos.json`). Las mismas fotos en todas las opciones.
    - `nueva` arma la carpeta; cada `A1.html` lleva **solo el cuerpo** (`sistema.css` y `estilo.css` ya están cargados;
      imágenes y scripts, al lado, con rutas relativas). Si las opciones comparten mucho, un script que las genere
      (como `armar.mjs` del ejemplo) evita que se desparejen.
@@ -167,7 +178,8 @@ se tiene que ver.
    largos: completar y volver a abrir. Los links se comprueban solos (quedan en `referencias/enlaces.json` una
    semana); los que no se pudieron comprobar (403, bloqueo, sin respuesta) no frenan, pero `abrir` los lista y hay que
    avisarle al usuario. Después **revisa cada opción** como `foto` y **se niega (código 5)** si queda un problema:
-   arreglarlo y volver a abrir (`--igual` solo si es a propósito, y se le dice al usuario). Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
+   arreglarlo y volver a abrir (`--igual` solo si es a propósito, y se le dice al usuario). Si sale bien, la lámina
+   ya responde: no hace falta comprobarla. Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
    van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas.
 7. **Solo lo elegido sigue**: a Figma (si el usuario trabaja ahí) o al código, con los componentes y estilos reales
    del proyecto. Si marcó cambios sueltos, se arma la mezcla: la base es la opción de la que marcó más, con los
