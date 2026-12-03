@@ -64,6 +64,17 @@ test("áreas de toque: dos botones chicos pegados fallan; uno solo, en celular, 
   assert.deepEqual(escritorio, [], "en escritorio, 30×30 pasa");
 });
 
+test("un botón que es solo un ícono necesita nombre", async t => {
+  const svg = `<svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 12h18" stroke="#111"/></svg>`;
+  const p = await revisarHtml(t, `<button style="width:44px;height:44px" id="mal">${svg}</button>
+    <button style="width:44px;height:44px;margin-left:40px" aria-label="Cerrar">${svg}</button>
+    <a href="#" style="display:inline-block;width:44px;height:44px;margin-left:40px">${svg.replace("<path", "<title>Buscar</title><path")}</a>`);
+  if (!p) return;
+  const n = p.filter(x => x.tipo === "nombre");
+  assert.equal(n.length, 1, JSON.stringify(p));
+  assert.match(n[0].texto, /^button es solo un ícono/);
+});
+
 // La negrita inventada (falta ese peso de la letra) necesita una letra web cargada: se probó en una lámina real.
 test("imágenes y letras que no cargan", async t => {
   const p = await revisarHtml(t, `<img src="no-existe.png" alt="falta"><p style="font-family:'Letra Que No Existe'">hola</p>`);

@@ -132,6 +132,16 @@ export function revisarPagina() {
   }
   if (chicos.length) out.push({ tipo: "toque", aviso: true, texto: `En celular, ${chicos.length} botón(es) de menos de 44×44 (Apple pide 44): ${chicos.slice(0, 3).map(el => { const r = el.getBoundingClientRect(); return `${nombre(el)} ${Math.round(r.width)}×${Math.round(r.height)}`; }).join(", ")}${chicos.length > 3 ? "…" : ""}` });
 
+  // 4b. Un botón o link que es solo un ícono necesita un nombre (aria-label, title, alt o <title>): si no, un lector
+  //     de pantalla no sabe qué hace. WCAG 4.1.2.
+  for (const el of toques) {
+    if (!el.matches("a[href],button,[role=button],[role=link]") || (el.innerText || "").trim()) continue;
+    const ref = el.getAttribute("aria-labelledby");
+    const nom = el.getAttribute("aria-label") || el.title || (ref && ref.split(/\s+/).map(id => document.getElementById(id)?.textContent || "").join("")) ||
+      [...el.querySelectorAll("img[alt], svg title, [aria-label]")].map(x => x.alt || x.getAttribute("aria-label") || x.textContent).join("");
+    if (!nom.trim()) out.push({ tipo: "nombre", texto: `${nombre(el)} es solo un ícono y no tiene nombre: sumale aria-label con lo que hace` });
+  }
+
   // 5. Imágenes que no cargaron.
   for (const img of document.images) if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) out.push({ tipo: "imagen", texto: `no cargó la imagen ${img.getAttribute("src")}` });
 
@@ -169,7 +179,7 @@ export async function revisar(docs) {
 }
 
 export function textoRevision(res, tope = 8) {
-  if (!res.length) return "Revisión automática: nada que arreglar (desbordes, texto cortado, contraste, áreas de toque, imágenes, letras).";
+  if (!res.length) return "Revisión automática: nada que arreglar (desbordes, texto cortado, contraste, áreas de toque, botones sin nombre, imágenes, letras).";
   const lineas = ["Revisión automática (arreglar antes de mostrar; un «aviso» es para mirarlo en la captura):"];
   for (const { id, problemas } of res) {
     const malos = problemas.filter(p => !p.aviso), avisos = problemas.filter(p => p.aviso);
