@@ -21,7 +21,7 @@ node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]
 node S foto <nombre> [--opcion A1] [--ancho 1920]        # captura de la lámina (o de una opción) para revisarla
 node S abrir <nombre>                                    # revisa, levanta el servidor y la abre en el navegador; imprime el link
 node S preparar                                          # instala Playwright y Chromium, una sola vez por máquina
-node S esperar <nombre> --tope 900                       # termina cuando el usuario elige (código 2 si vence el tope)
+node S esperar <nombre> --tope 900                       # termina cuando elige, o al toque si ya eligió y no se leyó (2: tope)
 node S leer <nombre>                                     # la elección guardada
 node S estetica <nombre> [opcion]                        # la estética elegida pasa a todas las láminas (ver «Estética»)
 node S parar                                             # apaga el servidor (después de cambiar laminas.config.json)
@@ -185,7 +185,9 @@ se tiene que ver.
    avisarle al usuario. Después **revisa cada opción** como `foto` y **se niega (código 5)** si queda un problema:
    arreglarlo y volver a abrir (`--igual` solo si es a propósito, y se le dice al usuario). Si sale bien, la lámina
    ya responde: no hace falta comprobarla. Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat
-   van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas.
+   van el link y una línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas. Si eligió
+   antes de que arranque `esperar`, sale al toque con esa elección; «sin elección nueva» al vencer el tope quiere decir
+   que la última ya se leyó, no que nunca eligió.
 7. **Solo lo elegido sigue**: a Figma (si el usuario trabaja ahí) o al código, con los componentes y estilos reales
    del proyecto. Si marcó cambios sueltos, se arma la mezcla: la base es la opción de la que marcó más, con los
    cambios de las otras encima, y cada nota se aplica a su cambio y los «cambios generales» (`general`) van sobre todo el resultado. Si la mezcla choca (dos cambios que no pueden ir

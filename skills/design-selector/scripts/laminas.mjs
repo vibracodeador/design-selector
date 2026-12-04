@@ -180,6 +180,13 @@ function exigir(n) {
   return l;
 }
 
+// La elección que Claude ya leyó (con leer o esperar) queda anotada por su hora en eleccion-leida.txt: así esperar
+// devuelve al toque una elección hecha antes de arrancar y que nadie leyó. abrir no la marca: una reapertura (por
+// ejemplo después de que se cae el servidor) taparía justo la elección que falta leer.
+const fLeida = n => path.join(dirDe(n), "eleccion-leida.txt");
+const marcarLeida = (n, e) => { if (e?.hora) fs.writeFileSync(fLeida(n), e.hora); };
+const sinLeer = (n, e) => !!e?.hora && (fs.existsSync(fLeida(n)) ? fs.readFileSync(fLeida(n), "utf8").trim() : "") !== e.hora;
+
 const resumen = e => {
   if (!e) return "sin elegir";
   const c = e.cambios || [];
@@ -221,6 +228,7 @@ try {
         process.exit(5);
       } else console.log(textoRevision(rev, 4));
     }
+    if (l && sinLeer(n, l.eleccion)) console.log(`Ya hay una elección sin leer (${l.eleccion.hora}): esperar o leer la devuelve.`);
     const u = l ? `${BASE}/l/${encodeURIComponent(n)}` : BASE + "/";
     // Comprobado acá para que nadie tenga que pedirle la página al servidor después.
     const st = await fetch(u, { signal: AbortSignal.timeout(10000) }).then(r => r.status).catch(() => 0);
@@ -231,16 +239,22 @@ try {
       else spawn(process.platform === "darwin" ? "open" : "xdg-open", [u], { detached: true, stdio: "ignore" }).unref();
     }
     console.log(u);
-  } else if (cmd === "leer") console.log(resumen(exigir(libres[0]).eleccion));
+  } else if (cmd === "leer") { const n = libres[0], e = exigir(n).eleccion; console.log(resumen(e)); marcarLeida(n, e); }
   else if (cmd === "esperar") {
-    const n = libres[0]; exigir(n);
+    const n = libres[0], previa = exigir(n).eleccion;
+    if (sinLeer(n, previa)) { console.log("Eligió antes de este esperar:\n" + resumen(previa)); marcarLeida(n, previa); process.exit(0); }
     const f = path.join(dirDe(n), "eleccion.json"), antes = fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0;
     const tope = Date.now() + 1000 * Number(opt("tope", 900));
     while (Date.now() < tope) {
-      if (fs.existsSync(f) && fs.statSync(f).mtimeMs > antes) { await esperarMs(300); console.log(resumen(leerLamina(n).eleccion)); process.exit(0); }
+      if (fs.existsSync(f) && fs.statSync(f).mtimeMs > antes) {
+        await esperarMs(300);
+        const e = leerLamina(n).eleccion; console.log(resumen(e)); marcarLeida(n, e); process.exit(0);
+      }
       await esperarMs(1000);
     }
-    console.log("Venció el tope sin elección."); process.exit(2);
+    const e = leerLamina(n).eleccion;
+    console.log(e ? `Venció el tope sin elección nueva (la última ya la leíste: ${e.hora}; leer ${n} la repite).` : "Venció el tope: todavía no eligió nada.");
+    process.exit(2);
   } else if (cmd === "estetica") {
     const l = exigir(libres[0]), e = l.eleccion;
     const op = libres[1] || e?.opcion;

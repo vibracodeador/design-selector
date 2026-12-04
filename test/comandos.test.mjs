@@ -93,6 +93,18 @@ test("elegir cambios sueltos queda en eleccion.json y leer lo arma", async () =>
   assert.match(leer, /A2: Más chico/);
 });
 
+test("esperar devuelve al toque una elección hecha antes y no leída; la ya leída no la repite", async () => {
+  const base = new URL(url).origin;
+  const r = await fetch(base + "/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: "pago", opcion: "A2", cambios: [], notas: {} }) });
+  assert.equal(r.status, 200);
+  const primero = correr("esperar", "pago", "--tope", "1");
+  assert.equal(primero.status, 0);
+  assert.match(primero.stdout, /Eligió antes de este esperar:\neligió A2/);
+  const segundo = correr("esperar", "pago", "--tope", "1");
+  assert.equal(segundo.status, 2);
+  assert.match(segundo.stdout, /sin elección nueva/);
+});
+
 test("la página en un navegador real: sin errores, en castellano y elige", async t => {
   let pw;
   try { pw = createRequire(import.meta.url)("playwright"); } catch { return t.skip("falta Playwright"); }
