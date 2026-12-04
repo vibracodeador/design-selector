@@ -150,7 +150,8 @@ se tiene que ver.
    - `nueva` arma la carpeta; cada `A1.html` lleva **solo el cuerpo** (`sistema.css` y `estilo.css` ya están cargados;
      imágenes y scripts, al lado, con rutas relativas). Si las opciones comparten mucho, un script que las genere
      (como `armar.mjs` del ejemplo) evita que se desparejen.
-5. **Revisar antes de mostrar.** La skill trae su propia revisión: no hace falta ninguna otra.
+5. **Revisar antes de mostrar.** La skill trae su propia revisión; si el usuario ya tiene una de diseño, se usa
+   también (ver el último punto).
    - **Una** `foto <nombre>`: saca la captura de todas las opciones y **revisa sola cada una** a su ancho real: lo que
      se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, los botones de solo ícono sin
      nombre, las imágenes y las letras que no cargan. Cada problema se arregla antes de mostrar. Un «aviso» (texto
@@ -170,8 +171,11 @@ se tiene que ver.
      8. Nada de relleno: cada cosa en pantalla tiene un trabajo; si no, se saca (sombras, degradés, íconos o tarjetas de adorno) ([heurística 8](https://www.nngroup.com/articles/aesthetic-minimalist-design/)).
      9. Textos reales en las palabras del usuario, sin lorem ni jerga; cada botón dice lo que hace ([heurística 2](https://www.nngroup.com/articles/match-system-real-world/)).
      10. Entre opciones, solo cambia lo que se decide: el mismo contenido, las mismas fotos y la misma estética.
-   - Si el usuario tiene instaladas otras skills de diseño (`impeccable`, `hallmark`, `emil-design-eng`…), suman una
-     segunda mirada, pero no reemplazan esta lista ni se le pide que las instale.
+   - **La revisión del usuario, si tiene una:** mirar en la lista de skills si hay una de revisión de diseño (dice
+     «revisión de diseño», «design review» o parecido). Si la hay, se corre sobre la lámina después de `foto`; si su
+     lista ya incluye estos 10 puntos, se mira la captura con la suya y no dos veces. `foto` y `abrir` revisan igual.
+     Otras skills de diseño sueltas (`impeccable`, `hallmark`, `emil-design-eng`…) suman una segunda mirada, pero no
+     reemplazan esta lista. Nunca se le pide que instale nada.
 6. **Mostrar y esperar.** `abrir <nombre>`. `abrir` **se niega (código 4)** si la lámina no está investigada: menos
    de 2 referencias con captura en `referencias/` (correr `investigar`), más de 2 opciones «propia», menos de la mitad
    con links, un link de `fuente` o `fundamentos` que no existe (404 o dominio que no resuelve), o si falta la
