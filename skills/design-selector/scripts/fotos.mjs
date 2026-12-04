@@ -62,13 +62,15 @@ export async function fotos(dirLamina, consulta, { cantidad = 4, forma, ancho = 
   return { dir, fotos: bajadas, hoja: await hojaDeFotos(dir, creditos) };
 }
 
-// La hoja es una ayuda: si no hay Playwright, las fotos igual quedan bajadas y se avisa cómo tenerla.
+// La hoja es una ayuda: si no hay Playwright o falla al armarla, las fotos igual quedan bajadas y el comando no se corta.
 export async function hojaDeFotos(dir, creditos) {
   const pw = cargarPlaywright(true, { callado: true });
   const b = pw && await lanzar(pw, true);
   if (!b) return null;
   try {
-    const celdas = creditos.map(c => ({ archivo: path.join(dir, c.archivo), titulo: c.archivo, detalle: c.titulo.replace(/\.\w+$/, "").slice(0, 70) }));
+    const celdas = creditos.filter(c => c?.archivo).map(c => ({ archivo: path.join(dir, c.archivo), titulo: c.archivo,
+      detalle: String(c.titulo || "").replace(/\.\w+$/, "").slice(0, 70) }));
     return await armarHoja(b, path.join(dir, "hoja.png"), celdas) ? path.join(dir, "hoja.png") : null;
-  } finally { await b.close(); }
+  } catch { return null; }
+  finally { await b.close(); }
 }
