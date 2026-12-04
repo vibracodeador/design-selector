@@ -241,9 +241,11 @@ try {
     console.log(u);
   } else if (cmd === "leer") { const n = libres[0], e = exigir(n).eleccion; console.log(resumen(e)); marcarLeida(n, e); }
   else if (cmd === "esperar") {
-    const n = libres[0], previa = exigir(n).eleccion;
-    if (sinLeer(n, previa)) { console.log("Eligió antes de este esperar:\n" + resumen(previa)); marcarLeida(n, previa); process.exit(0); }
+    const n = libres[0]; exigir(n);
+    // Primero la hora del archivo y después la elección: si elige justo en el medio, la ve una de las dos.
     const f = path.join(dirDe(n), "eleccion.json"), antes = fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0;
+    const previa = leerLamina(n).eleccion;
+    if (sinLeer(n, previa)) { console.log("Eligió antes de este esperar:\n" + resumen(previa)); marcarLeida(n, previa); process.exit(0); }
     const tope = Date.now() + 1000 * Number(opt("tope", 900));
     while (Date.now() < tope) {
       if (fs.existsSync(f) && fs.statSync(f).mtimeMs > antes) {
@@ -253,6 +255,7 @@ try {
       await esperarMs(1000);
     }
     const e = leerLamina(n).eleccion;
+    if (sinLeer(n, e)) { console.log(resumen(e)); marcarLeida(n, e); process.exit(0); }
     console.log(e ? `Venció el tope sin elección nueva (la última ya la leíste: ${e.hora}; leer ${n} la repite).` : "Venció el tope: todavía no eligió nada.");
     process.exit(2);
   } else if (cmd === "estetica") {
