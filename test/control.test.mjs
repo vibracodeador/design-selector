@@ -72,6 +72,16 @@ test("rótulo, cambios, pregunta y fundamentos con sus topes", () => {
   assert.match(f, /la "pregunta" tiene 221/);
 });
 
+test("un cambio puede ser un texto o { texto, marca }: los dos cuentan igual", () => {
+  const l = buena();
+  l.opciones[0].cambios = [{ texto: "Pro levantado", marca: ".plan-pro" }, "Sin puntos abajo"];
+  assert.deepEqual(controlarFuentes(l, { capturadas: 2 }), []);
+  l.opciones[0].cambios = [{ texto: "x".repeat(91), marca: ".a" }, { texto: "ok", marca: ".b" }];
+  assert.match(controlarFuentes(l, { capturadas: 2 }).join("\n"), /A1: el cambio .* tiene 91 letras/);
+  l.opciones[0].cambios = [{ texto: "solo", marca: ".a" }];
+  assert.match(controlarFuentes(l, { capturadas: 2 }).join("\n"), /A1: "cambios" lleva de 2 a 6/);
+});
+
 test("un link muerto no abre; uno dudoso sí", () => {
   const l = buena();
   assert.ok(controlarFuentes(l, { capturadas: 2, enlaces: { "https://ejemplo.com/a": { estado: "muerto", detalle: "respondió 404" } } }).some(x => /no existe/.test(x)));

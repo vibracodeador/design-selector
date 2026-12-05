@@ -164,7 +164,7 @@ const ICONOS = {
 
 export function docLamina(l) {
   const t = textosDe(l.idioma, CONF.idioma);
-  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t }).replace(/</g, "\\u003c");
+  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · ${esc(t.laminas)}</title><style>${SHELL_CSS}</style></head><body>
 <button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="${esc(t.completa)}" title="${esc(t.completaTitulo)}">${ICONOS.completa}</button>
@@ -238,8 +238,8 @@ function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("v
 // Los cambios de una opción, cada uno con su casilla y el campo para pedirle algo (aparece al marcar)
 function htmlCambios(o) {
   if (!o.cambios.length) return '<p class="texto">' + escH(o.rotulo) + "</p>";
-  return '<ul class="cambios">' + o.cambios.map(c => { const k = clave(o, c), si = k in marcas;
-    return '<li class="cambio"><label><input type="checkbox" data-k="' + k + '"' + (si ? " checked" : "") + "><span>" + escH(c) + '</span></label><input class="cnota" type="text" data-kn="' + k + '" value="' + escH(marcas[k] || "") + '" placeholder="' + escH(T.queCambiarias) + '" aria-label="' + escH(T.cambioPara) + ' ' + escH(o.id) + ": " + escH(c) + '"></li>'; }).join("") + "</ul>";
+  return '<ul class="cambios">' + o.cambios.map((c, i) => { const k = clave(o, c), si = k in marcas;
+    return '<li class="cambio"' + (o.marcas?.[i] ? ' data-cm="' + escH(o.id) + "|" + i + '"' : "") + '><label><input type="checkbox" data-k="' + k + '"' + (si ? " checked" : "") + "><span>" + escH(c) + '</span></label><input class="cnota" type="text" data-kn="' + k + '" value="' + escH(marcas[k] || "") + '" placeholder="' + escH(T.queCambiarias) + '" aria-label="' + escH(T.cambioPara) + ' ' + escH(o.id) + ": " + escH(c) + '"></li>'; }).join("") + "</ul>";
 }
 
 // Cartas: una por opción, todas cargadas desde el principio para pasar sin esperas
@@ -453,6 +453,63 @@ addEventListener("resize", () => { sinAnimar(); acomodar(); });
 // Si Claude cambia un archivo de la lámina, se recarga sola (lo escrito y marcado ya está guardado).
 const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
 cambiosSrv.onmessage = () => location.reload();
+// Resaltar en la muestra lo que corresponde a un renglón de «cambios» (los que traen "marca": un selector CSS).
+// Se ve mientras el mouse está encima, el renglón tiene foco por teclado, está apretado o se escribe su nota, y ~2 s
+// después de un clic o un toque. Se dibuja dentro del documento de la opción: un velo que oscurece el resto y un
+// contorno con halo alrededor de cada elemento. Sin "marca" (o sin coincidencias) no pasa nada.
+const REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)");
+const resalte = { hover: null, foco: null, apretado: null, hasta: null, mostrado: null };
+const MARCA_CSS = "#__ds-marca{position:absolute;left:0;top:0;pointer-events:none;z-index:2147483647;animation:__ds-ent .16s ease-out}" +
+  "#__ds-marca .velo{position:absolute;left:0;top:0;background:rgba(14,16,40,.42)}" +
+  "#__ds-marca .aro{position:absolute;border-radius:8px;outline:3px solid #5b73ff;outline-offset:0;box-shadow:0 0 0 6px rgba(91,115,255,.28),0 0 28px rgba(91,115,255,.6);animation:__ds-pulso 1.1s ease-in-out infinite}" +
+  "@keyframes __ds-ent{from{opacity:0}to{opacity:1}}" +
+  "@keyframes __ds-pulso{50%{box-shadow:0 0 0 11px rgba(91,115,255,.14),0 0 36px rgba(91,115,255,.75)}}" +
+  "@media (prefers-reduced-motion:reduce){#__ds-marca,#__ds-marca .aro{animation:none}}";
+function quitarMarca() {
+  const m = resalte.mostrado; resalte.mostrado = null;
+  if (m) try { m.d.getElementById("__ds-marca")?.remove(); } catch {}
+}
+function ponerMarca(k) {
+  quitarMarca();
+  const [id, i] = k.split("|"), o = D.opciones.find(x => x.id === id), sel = o?.marcas?.[+i];
+  const c = cartas[D.opciones.findIndex(x => x.id === id)], f = c?.c.querySelector("iframe"), d = f?.contentDocument;
+  if (!sel || !d || !d.body) return;
+  let els; try { els = [...d.querySelectorAll(sel)].filter(e => e.getClientRects().length); } catch { return; }
+  if (!els.length) return;
+  const de = d.documentElement, W = Math.max(de.scrollWidth, d.body.scrollWidth), H = Math.max(de.scrollHeight, d.body.scrollHeight), sx = f.contentWindow.scrollX, sy = f.contentWindow.scrollY;
+  const cajas = els.map(e => { const r = e.getBoundingClientRect(); return { x: r.left + sx - 5, y: r.top + sy - 5, w: r.width + 10, h: r.height + 10 }; });
+  const raiz = d.createElement("div"); raiz.id = "__ds-marca"; raiz.style.width = W + "px"; raiz.style.height = H + "px";
+  // El velo cubre todo menos las cajas (agujeros en sentido contrario, así los que se superponen no se vuelven a oscurecer)
+  const hoyos = cajas.map(b => "M" + b.x + " " + b.y + "V" + (b.y + b.h) + "H" + (b.x + b.w) + "V" + b.y + "Z").join("");
+  raiz.innerHTML = "<style>" + MARCA_CSS + '</style><div class="velo" style="width:' + W + "px;height:" + H + "px;clip-path:path(nonzero,'M0 0H" + W + "V" + H + "H0Z" + hoyos + "')" + '"></div>' +
+    cajas.map(b => '<div class="aro" style="left:' + b.x + "px;top:" + b.y + "px;width:" + b.w + "px;height:" + b.h + 'px"></div>').join("");
+  de.appendChild(raiz);
+  resalte.mostrado = { k, d };
+  // Si lo marcado no está a la vista, la página se mueve hasta el primero
+  const fr = f.getBoundingClientRect(), z = fr.width / (f.offsetWidth || 1), r0 = els[0].getBoundingClientRect();
+  const arriba = fr.top + r0.top * z, abajo = fr.top + r0.bottom * z, libre0 = document.body.classList.contains("pc") ? 0 : 60, libre1 = innerHeight - (document.body.classList.contains("pc") ? 0 : 96);
+  if (arriba < libre0 || abajo > libre1) scrollBy({ top: (arriba + abajo) / 2 - (libre0 + libre1) / 2, behavior: REDUCIDO.matches ? "auto" : "smooth" });
+}
+// Apretado gana; después el mouse encima, el foco y, al final, los ~2 s que quedan después de un clic
+function evaluar() {
+  const h = resalte.hasta && resalte.hasta.t > Date.now() ? resalte.hasta.k : null;
+  const k = resalte.apretado || resalte.hover || resalte.foco || h;
+  if (k === (resalte.mostrado?.k || null)) return;
+  if (k) ponerMarca(k); else quitarMarca();
+}
+const cmDe = ev => ev.target.closest?.("li.cambio[data-cm]")?.dataset.cm || null;
+document.addEventListener("mouseover", ev => { const k = cmDe(ev); if (k !== resalte.hover) { resalte.hover = k; evaluar(); } });
+document.documentElement.addEventListener("mouseleave", () => { resalte.hover = null; evaluar(); });
+document.addEventListener("pointerdown", ev => { const k = cmDe(ev); if (k) { resalte.apretado = k; if (ev.pointerType !== "mouse") resalte.hover = k; evaluar(); } });
+const soltar = ev => {
+  if (!resalte.apretado) return;
+  resalte.hasta = { k: resalte.apretado, t: Date.now() + 2000 }; resalte.apretado = null;
+  if (ev.pointerType && ev.pointerType !== "mouse") resalte.hover = null;
+  evaluar(); clearTimeout(soltar.t); soltar.t = setTimeout(evaluar, 2050);
+};
+document.addEventListener("pointerup", soltar); document.addEventListener("pointercancel", soltar);
+document.addEventListener("focusin", ev => { const t = ev.target, k = cmDe(ev); if (k && (t.matches(":focus-visible") || t.classList.contains("cnota"))) { resalte.foco = k; evaluar(); } });
+document.addEventListener("focusout", () => { resalte.foco = null; setTimeout(evaluar, 0); });
 // Primera vez sin animar (que no se vea todo volando al cargar)
 document.body.style.setProperty("--sale", "steps(1,start)");
 document.querySelectorAll(".carta").forEach(c => c.style.transition = "none");

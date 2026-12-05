@@ -66,8 +66,8 @@
       "recomendada": true,
       "fuente": "Pro al medio y marcado, como «Popular» en https://www.vagaro.com/pro/pricing y https://calendly.com/pricing; columnas sobre una misma hoja, como https://linear.app/pricing",
       "cambios": [
-        "Los tres planes lado a lado, en una sola hoja",
-        "Pro en el medio, levantado, con borde caoba y «Recomendado»",
+        { "texto": "Los tres planes lado a lado, en una sola hoja", "marca": ".tres" },
+        { "texto": "Pro en el medio, levantado, con borde caoba y «Recomendado»", "marca": ".plan-pro" },
         "Cada plan con todo lo que trae (4 o 5 renglones): con tan pocas cosas no hace falta tabla",
         "Por mes / por año arriba a la derecha, con el 20 % escrito"
       ],

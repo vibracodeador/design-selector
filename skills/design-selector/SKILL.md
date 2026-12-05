@@ -217,6 +217,13 @@ se tiene que ver.
 }
 ```
 
+- `cambios`: cada renglón es un texto (`"Sin puntos abajo"`) o un objeto `{ "texto": "Sin puntos abajo", "marca": ".dots" }`.
+  `marca` es un selector CSS que se busca dentro del HTML de la opción: al pasar el mouse por el renglón (o tener el foco
+  por teclado, apretarlo o escribir su nota) la página oscurece el resto de la muestra y rodea con un contorno con halo
+  todo lo que coincide (y baja hasta el primero si no está a la vista); después de un clic o un toque queda ~2 s. Sirve
+  en una opción y en comparar. Sin `marca` (o si el selector no encuentra nada) no se resalta nada y no hay error; con
+  `prefers-reduced-motion` el halo no late. Usá selectores que existan en el HTML de la opción (clases propias del
+  HTML de la muestra). En `eleccion.json`, `cambio` sigue siendo el texto; el largo máximo (90) cuenta el `texto`.
 - `ancho`: el ancho real de la muestra en píxeles (una opción puede tener el suyo, por ejemplo un celular a 390).
   De a una, la vista ajustada (por defecto) la muestra entera y centrada si achicarla hasta un 40 % alcanza; si no,
   llena el ancho y se baja. Una opción de hasta 600 de ancho (celular, video vertical) se ve siempre entera. El botón
@@ -224,7 +231,7 @@ se tiene que ver.
   `"ajuste": "alto"` (en la lámina o en una opción) fuerza verla entera en cualquier ancho.
 - La página muestra una opción por vez, entera y estirada al ancho que queda. A la derecha, siempre a la vista, un
   panel con la pregunta, el rótulo y las pastillas (Recomendada, Estándar, La tuya, Con referencias o Sin
-  referencias), «Qué trae» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la
+  referencias), «Características» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la
   captura de cada referencia, la lista de opciones y, fijos al pie, «Elegir C1» (o «Elegir lo marcado») y «Ninguna me
   sirve». Cuando hay algo marcado, arriba de los botones aparece el campo «Cambios generales» (para lo que va para todas). Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa opción y el mismo botón de elegir, por si
   el panel queda lejos. Comparar pone todas juntas (si en una pantalla quedarían de menos de 360 px, van en menos columnas y se baja), cada una con sus cambios al lado para marcarlos ahí, y el panel lista

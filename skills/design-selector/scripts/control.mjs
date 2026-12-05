@@ -22,6 +22,11 @@ export const enlacesDe = l => [...new Set((l.opciones || []).flatMap(o => [...li
 
 // l: la lámina. capturadas: cuántas referencias tienen al menos una captura en referencias/.
 // enlaces: { url: { estado: "ok" | "muerto" | "dudoso", detalle } } de comprobarEnlaces (los que no están, no se juzgan).
+// Un renglón de "cambios" es un texto o { "texto": "…", "marca": "<selector CSS>" }; "marca" dice qué parte de la muestra
+// se resalta al pasar el mouse por el renglón. Todo lo demás (largos, elección) trabaja con el texto.
+export const textoDeCambio = c => String(c && typeof c === "object" ? c.texto ?? "" : c ?? "");
+export const marcaDeCambio = c => (c && typeof c === "object" && typeof c.marca === "string" && c.marca.trim() ? c.marca.trim() : null);
+
 export function controlarFuentes(l, { capturadas = 0, enlaces = {} } = {}) {
   if (l.confirmacion) return [];
   const faltan = [], ops = l.opciones || [], n = ops.length;
@@ -41,7 +46,7 @@ export function controlarFuentes(l, { capturadas = 0, enlaces = {} } = {}) {
     const r = String(o.rotulo || "").trim();
     if (!r || /^(Qué cambia y dónde|Qué la distingue)/.test(r)) faltan.push(`${o.id}: falta el "rotulo" (qué la distingue de las otras, en pocas palabras)`);
     else if (r.length > MAX_ROTULO) faltan.push(`${o.id}: el "rotulo" tiene ${r.length} letras; hasta ${MAX_ROTULO} (el detalle va en "cambios")`);
-    const c = Array.isArray(o.cambios) ? o.cambios.map(x => String(x).trim()).filter(Boolean) : [];
+    const c = Array.isArray(o.cambios) ? o.cambios.map(x => textoDeCambio(x).trim()).filter(Boolean) : [];
     if (c.length < 2 || c.length > 6 || c.some(x => /^…$|^Qué trae/.test(x))) faltan.push(`${o.id}: "cambios" lleva de 2 a 6 renglones con lo que trae esta opción que las otras no (cada uno se puede elegir suelto)`);
     for (const x of c) if (x.length > MAX_CAMBIO) faltan.push(`${o.id}: el cambio «${x.slice(0, 40)}…» tiene ${x.length} letras; hasta ${MAX_CAMBIO}`);
     const fu = Array.isArray(o.fundamentos) ? o.fundamentos.filter(f => f && String(f.nombre || "").trim() && String(f.texto || "").trim() && links(f.url).length) : [];

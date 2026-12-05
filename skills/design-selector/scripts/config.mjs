@@ -2,7 +2,7 @@
 // servidor, la página y los comandos.
 import fs from "node:fs";
 import path from "node:path";
-import { sitio } from "./control.mjs";
+import { sitio, textoDeCambio, marcaDeCambio } from "./control.mjs";
 
 // La raíz del proyecto: la carpeta con laminas.config.json más cercana subiendo desde donde se corre, o esta misma.
 function buscarRaiz() {
@@ -35,7 +35,8 @@ export function leerLamina(n) {
   const l = JSON.parse(fs.readFileSync(f, "utf8"));
   l.nombre = n;
   l.ancho ||= ANCHO;
-  l.opciones = (l.opciones || []).map(o => ({ ...o, archivo: o.archivo || `${o.id}.html`, ancho: o.ancho || l.ancho }));
+  // "cambios" acepta textos u objetos { texto, marca }: de acá para adelante "cambios" son los textos y "marcas" sus selectores
+  l.opciones = (l.opciones || []).map(o => ({ ...o, ...(Array.isArray(o.cambios) ? { cambios: o.cambios.map(textoDeCambio), marcas: o.cambios.map(marcaDeCambio) } : {}), archivo: o.archivo || `${o.id}.html`, ancho: o.ancho || l.ancho }));
   const e = path.join(d, "eleccion.json");
   l.eleccion = fs.existsSync(e) ? JSON.parse(fs.readFileSync(e, "utf8")) : null;
   return l;
