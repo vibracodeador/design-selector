@@ -1,5 +1,6 @@
 ---
 name: design-selector
+effort: medium
 description: 'Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador; elige una opción entera o marca cambios sueltos de varias, con lo que le cambiaría a cada uno. Claude lee la elección y solo lo elegido pasa a Figma o al código. Obliga a investigar antes de dibujar (cada opción con su fuente leída, sus fundamentos de diseño con link y el estándar sacado de contar referencias capturadas con Playwright). En un proyecto sin sistema de diseño, primero arma la estética: 1 o 2 preguntas y una lámina con 4 a 6 estilos de su catálogo (cada uno medido en sitios reales) aplicados a la primera pantalla; la elegida pasa a todas las láminas. Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, cuando el usuario pide elegir algo visual y cuando pide que algo se vea más lindo o con otro estilo ("¿cómo se tendría que ver?", "cambiale el estilo"). También en inglés: "show me options", "give me alternatives", "what could this look like", "let me pick", "compare designs", "design variants", "pick a style", "make it look better".'
 ---
 
