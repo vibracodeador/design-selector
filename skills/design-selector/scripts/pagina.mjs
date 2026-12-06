@@ -120,7 +120,8 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 .teclas{color:var(--t3);text-wrap:pretty}
 .panel .pie{border-top:1px solid var(--l);padding:14px 24px 18px;display:grid;gap:10px}
 .pie .resumen{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--t2)}
-.botones{display:flex;gap:12px}
+.botones{display:flex;flex-wrap:wrap;gap:12px}
+.btn .corto{display:none}
 .general{display:grid;gap:6px}
 .general span{font-size:13px;font-weight:600;color:var(--t2)}
 .general textarea{width:100%;min-height:56px;max-height:96px;padding:8px 12px;border:1px solid var(--lc);border-radius:9px;background:var(--s);font:inherit;font-size:13px;line-height:1.4;resize:none;box-sizing:border-box}
@@ -147,8 +148,11 @@ body.pc .barra,body.pc .panel,body.pc .bpc,body.foto .barra,body.foto .panel,bod
   .barra{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:none}
   .ib{width:44px;height:44px}
   .barra .sep{display:none}
+  .btn .largo{display:none}
+  .btn .corto{display:inline}
   .cual{display:none}
-  .campo{min-width:96px}
+  .campo{min-width:56px}
+  .barra .btn{padding:0 10px;margin-left:2px}
   .teclas{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
@@ -227,7 +231,7 @@ const marcadas = () => Object.keys(marcas);
 // Repintar con innerHTML no tiene que sacarle el foco a quien usa el teclado: vuelve al botón equivalente
 function conFoco(fn) {
   const a = document.activeElement, d = a?.dataset || {};
-  const sel = d.elegir !== undefined ? '[data-elegir="' + d.elegir + '"]' : d.accion ? '[data-accion="' + d.accion + '"]' : a?.classList?.contains("op") ? '.op[data-i="' + d.i + '"]' : null;
+  const sel = d.elegir !== undefined ? '[data-elegir="' + d.elegir + '"]' : d.iterar !== undefined ? "[data-iterar]" : d.accion ? '[data-accion="' + d.accion + '"]' : a?.classList?.contains("op") ? '.op[data-i="' + d.i + '"]' : null;
   const enPie = !!a?.closest?.("#pie");
   fn();
   if (sel && !a.isConnected) (document.querySelector(sel) || (enPie && $("pie").querySelector(".btn")))?.focus({ preventScroll: true });
@@ -346,10 +350,13 @@ function pintarPanel() {
 function pintarPie() {
   const o = D.opciones[actual], ks = marcadas(), ya = elegida(o) === "entera";
   const de = [...new Set(ks.map(k => k.split(":")[0]))];
-  const btn = ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>";
+  // La barra itera sobre la opción que se ve (con lo escrito en su campo); el panel, solo con algo marcado, sobre todo lo marcado
+  const itBarra = '<button class="btn borde" data-iterar="' + escH(o.id) + '" title="' + escH(T.iterarTitulo) + '" aria-label="' + escH(T.iterar + " " + o.id) + '"><span class="largo">' + T.iterar + " " + escH(o.id) + '</span><span class="corto">' + T.iterarCorto + "</span></button>";
+  const itPanel = ks.length ? '<button class="btn borde" data-iterar="marcado" title="' + escH(T.iterarMarcadoTitulo) + '">' + T.iterarMarcado + "</button>" : "";
+  const btn = (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") + itBarra;
   conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + " " + (ks.length === 1 ? T.unCambio : T.variosCambios) + " " + T.de + " " + de.join(", ").replace(/, ([^,]*)$/, " " + T.y + " $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">' + T.desmarcar + '</button></div>' +
     '<label class="general"><span>' + T.generales + '</span><textarea id="general" rows="2" maxlength="2000" placeholder="' + escH(T.generalesPh) + '">' + escH(general) + "</textarea></label>" : "") +
-    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") +
+    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") + itPanel +
     '<button class="btn borde" data-elegir="">' + T.ningunaSirve + '</button></div>'; });
 }
 function pintar() {
@@ -397,14 +404,15 @@ function terminar(que) {
   window.close();
   setTimeout(() => { document.body.className = ""; document.body.innerHTML = '<main class="fin"><h1>' + T.listo + ': ' + escH(que.charAt(0).toLowerCase() + que.slice(1)) + '</h1><p>' + T.claudeLoVe + '</p></main>'; document.title = T.listo + " · " + D.titulo; }, 200);
 }
-async function elegir(cual) {
+async function elegir(cual, iterar = false) {
   const ks = cual === "marcado" ? marcadas() : [];
   const cambios = ks.map(k => { const { o, i } = cambioDe(k); return o && i >= 0 ? { opcion: o.id, i, nota: marcas[k] || "" } : null; }).filter(Boolean);
-  const opcion = cual && cual !== "marcado" ? cual : null;
+  const opcion = cual && cual !== "marcado" && !iterar ? cual : null;
+  const desde = iterar && cual !== "marcado" ? cual : null;
   const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
   try {
-    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, cambios, notas: conNota, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
-    if (r.ok) { D.eleccion = await r.json(); terminar(opcion ? T.elegiste + " " + opcion : cambios.length ? T.elegiste + " " + cambios.length + " " + (cambios.length === 1 ? T.unCambio : T.variosCambios) : T.ningunaSirvio); }
+    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
+    if (r.ok) { D.eleccion = await r.json(); terminar(iterar ? T.pediste + " " + (desde || [...new Set(cambios.map(c => c.opcion))].join(", ")) : opcion ? T.elegiste + " " + opcion : cambios.length ? T.elegiste + " " + cambios.length + " " + (cambios.length === 1 ? T.unCambio : T.variosCambios) : T.ningunaSirvio); }
     else avisar(T.noGuardo + ": " + (await r.text()));
   } catch { avisar(T.noGuardo + ": " + T.sinServidor); }
 }
@@ -413,6 +421,7 @@ document.addEventListener("click", ev => {
   const carta = ev.target.closest(".carta"); if (carta && comparar) { actual = +carta.dataset.i; mem.set("actual", actual); return verComparar(false); }
   const op = ev.target.closest(".op"); if (op) { actual = +op.dataset.i; mem.set("actual", actual); return comparar ? verComparar(false) : ir(actual); }
   const el = ev.target.closest("[data-elegir]"); if (el) return elegir(el.dataset.elegir || null);
+  const it = ev.target.closest("[data-iterar]"); if (it) return elegir(it.dataset.iterar, true);
   const a = ev.target.closest("[data-accion]")?.dataset.accion; if (!a) return;
   if (a === "anterior") ir(actual - 1);
   else if (a === "siguiente") ir(actual + 1);
@@ -521,7 +530,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.re
 export function docIndice() {
   const t = textosDe(CONF.idioma);
   const ls = listar().sort((a, b) => (a.eleccion ? 1 : 0) - (b.eleccion ? 1 : 0) || a.nombre.localeCompare(b.nombre));
-  const filas = ls.map(l => `<li><a class="fuerte" href="/l/${encodeURIComponent(l.nombre)}">${esc(l.titulo)}</a> <span class="meta" style="color:var(--t3)">${l.opciones.length} ${t.opcionesN}${l.eleccion ? ` · ${t.elegidaN} ${esc(l.eleccion.opcion || t.ninguna)}` : ` · ${t.sinElegir.toLowerCase()}`}</span></li>`).join("");
+  const filas = ls.map(l => `<li><a class="fuerte" href="/l/${encodeURIComponent(l.nombre)}">${esc(l.titulo)}</a> <span class="meta" style="color:var(--t3)">${l.opciones.length} ${t.opcionesN}${l.eleccion ? ` · ${t.elegidaN} ${esc(l.eleccion.iterar ? t.iterando : l.eleccion.opcion || t.ninguna)}` : ` · ${t.sinElegir.toLowerCase()}`}</span></li>`).join("");
   return `<!doctype html><html lang="${esc(CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.laminas)}</title>
 <style>${SHELL_CSS}body{padding:32px}h1{margin:0 0 16px;font-size:22px}ul{list-style:none;padding:0;display:grid;gap:12px}a{color:var(--at)}</style></head>
 <body><h1>${esc(t.laminas)}</h1><ul>${filas || `<li>${esc(t.sinLaminas)}</li>`}</ul></body></html>`;

@@ -7,7 +7,7 @@ description: 'Arma las opciones de una decisión de diseño (un componente, un p
 
 Una **lámina** es una página local con las opciones de **una** decisión de diseño, lado a lado o de a una a tamaño
 real. El usuario elige una opción entera, marca cambios sueltos de varias (cada uno con lo que le cambiaría) o toca
-«Ninguna me sirve», y la elección queda en un archivo que Claude lee. A Figma o al código pasa solo la elegida.
+«Ninguna me sirve» o «Iterar» (otra vuelta partiendo de lo que marcó), y la elección queda en un archivo que Claude lee. A Figma o al código pasa solo la elegida.
 
 ## Comandos
 
@@ -192,6 +192,10 @@ se tiene que ver.
    del proyecto. Si marcó cambios sueltos, se arma la mezcla: la base es la opción de la que marcó más, con los
    cambios de las otras encima, y cada nota se aplica a su cambio y los «cambios generales» (`general`) van sobre todo el resultado. Si la mezcla choca (dos cambios que no pueden ir
    juntos), se pregunta antes. La lámina queda como registro (`eleccion.json` y `historial.jsonl`).
+   **Si `leer`/`esperar` dicen «ITERAR (no eligió)»** (`iterar: true`), el usuario no eligió: pidió otra vuelta. No se
+   pasa nada a Figma ni al código: se arma la **lámina siguiente** (pasos 1 a 6, con otro nombre) partiendo de las
+   opciones de `desde`, con sus cambios marcados y notas (`notas`, la `nota` de cada cambio y los `general`) como lo que
+   hay que cambiar. Las nuevas opciones salen de esas, con variaciones sobre lo que pidió, y se investiga solo lo que falta.
 
 ## `lamina.json`
 
@@ -232,9 +236,9 @@ se tiene que ver.
 - La página muestra una opción por vez, entera y estirada al ancho que queda. A la derecha, siempre a la vista, un
   panel con la pregunta, el rótulo y las pastillas (Recomendada, Estándar, La tuya, Con referencias o Sin
   referencias), «Características» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la
-  captura de cada referencia, la lista de opciones y, fijos al pie, «Elegir C1» (o «Elegir lo marcado») y «Ninguna me
-  sirve». Cuando hay algo marcado, arriba de los botones aparece el campo «Cambios generales» (para lo que va para todas). Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa opción y el mismo botón de elegir, por si
-  el panel queda lejos. Comparar pone todas juntas (si en una pantalla quedarían de menos de 360 px, van en menos columnas y se baja), cada una con sus cambios al lado para marcarlos ahí, y el panel lista
+  captura de cada referencia, la lista de opciones y, fijos al pie, «Elegir C1» (o «Elegir lo marcado»), «Ninguna me
+  sirve» y, cuando hay algo marcado, «Iterar sobre lo marcado». Cuando hay algo marcado, arriba de los botones aparece el campo «Cambios generales» (para lo que va para todas). Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con un campo para escribir cambios a esa opción, el mismo botón de elegir, por si
+  el panel queda lejos, y «Iterar sobre C1» (otra vuelta sobre esa opción, con lo escrito en el campo). Comparar pone todas juntas (si en una pantalla quedarían de menos de 360 px, van en menos columnas y se baja), cada una con sus cambios al lado para marcarlos ahí, y el panel lista
   lo marcado. El botón de arriba a la izquierda pone pantalla completa (esconde todo); Escape lo vuelve.
   Teclas: flechas o 1 a 9 cambian de opción, V cambia la vista, G compara, F pantalla completa. Enter en el campo de
   la barra elige esa opción con lo escrito.
@@ -242,7 +246,10 @@ se tiene que ver.
 - `"confirmacion": true`: una lámina con una sola opción para confirmar lo que el usuario ya eligió. No se controla.
 - La elección queda en `eleccion.json`: `{ opcion, rotulo, cambios: [{ opcion, cambio, nota }], notas: { C1: "…" }, nota, general, hora }`.
   Opción entera: `opcion` es su id y `cambios` va vacío. Cambios sueltos: `opcion: null` y `cambios` con cada uno.
-  Ninguna: `opcion: null` y `cambios` vacío. `notas` es lo que escribió en la barra para cada opción. `general` (solo si lo escribió) son los «Cambios
+  Ninguna: `opcion: null` y `cambios` vacío. **Iterar**: `iterar: true`, `opcion: null` y `desde: ["C1", "C3"]` (las
+  opciones de partida: las de los cambios marcados o, sin marcas, la que se veía); `cambios`, `notas` y `general` como
+  en una elección, y `leer` lo imprime como «ITERAR (no eligió): quiere otra vuelta sobre C1 y C3 (con estos cambios
+  marcados): …». `historial.jsonl` lo registra igual. `notas` es lo que escribió en la barra para cada opción. `general` (solo si lo escribió) son los «Cambios
   generales»: van para todas las opciones, no para una; al armar la mezcla se aplican sobre el resultado entero. `leer` lo
   imprime armado, con «cambios generales: …» arriba de todo. Al elegir, la página se cierra (o queda «Listo» si el navegador no deja cerrarla) y olvida lo
   marcado y escrito: una versión nueva de la lámina se abre de cero.

@@ -111,7 +111,11 @@ function servir() {
         // Lo que escribió en la barra para cada opción
         const notas = Object.fromEntries(Object.entries(b.notas && typeof b.notas === "object" ? b.notas : {})
           .filter(([id, v]) => l.opciones.some(x => x.id === id) && String(v).trim()).map(([id, v]) => [id, String(v).trim().slice(0, 2000)]));
-        const e = { opcion: o?.id || null, rotulo: o?.rotulo || null, cambios, notas, nota: String(b.nota || "").slice(0, 2000), ...(String(b.general || "").trim() ? { general: String(b.general).trim().slice(0, 2000) } : {}), hora: new Date().toISOString() };
+        // Iterar: no elige nada, pide otra vuelta partiendo de lo marcado o, sin marcas, de la opción que se veía (desde)
+        const iterar = b.iterar === true;
+        const desde = !iterar ? [] : cambios.length ? [...new Set(cambios.map(c => c.opcion))] : l.opciones.filter(x => x.id === b.desde).map(x => x.id);
+        if (iterar && !desde.length) { res.writeHead(400); return res.end("iterar necesita una opción de partida o cambios marcados"); }
+        const e = { ...(iterar ? { iterar: true, desde } : {}), opcion: iterar ? null : o?.id || null, rotulo: iterar ? null : o?.rotulo || null, cambios, notas, nota: iterar ? "" : String(b.nota || "").slice(0, 2000), ...(String(b.general || "").trim() ? { general: String(b.general).trim().slice(0, 2000) } : {}), hora: new Date().toISOString() };
         const d = dirDe(l.nombre);
         fs.writeFileSync(path.join(d, "eleccion.json"), JSON.stringify(e, null, 2));
         fs.appendFileSync(path.join(d, "historial.jsonl"), JSON.stringify(e) + "\n");
@@ -190,6 +194,14 @@ const sinLeer = (n, e) => !!e?.hora && (fs.existsSync(fLeida(n)) ? fs.readFileSy
 const resumen = e => {
   if (!e) return "sin elegir";
   const c = e.cambios || [];
+  if (e.iterar) {
+    // No eligió: pide otra vuelta. Las notas de cada opción son lo que quiere que cambie en la próxima.
+    const d = e.desde?.length ? e.desde : [...new Set(c.map(x => x.opcion))];
+    const lista = d.length > 1 ? `${d.slice(0, -1).join(", ")} y ${d[d.length - 1]}` : d[0] || "?";
+    const marcados = c.length ? ` (con estos cambios marcados):${c.map(x => `\n- ${x.opcion}: ${x.cambio}${x.nota ? ` (cambio: ${x.nota})` : ""}`).join("")}` : "";
+    const notas = Object.entries(e.notas || {}).map(([id, v]) => `\nnota para ${id}: ${v}`).join("");
+    return `ITERAR (no eligió): quiere otra vuelta sobre ${lista}${marcados}${e.general ? `\ncambios generales: ${e.general}` : ""}${notas}\n(${e.hora})`;
+  }
   const que = e.opcion ? `eligió ${e.opcion}${e.rotulo ? ` («${e.rotulo}»)` : ""}`
     : c.length ? `eligió ${c.length} cambio(s) sueltos:${c.map(x => `\n- ${x.opcion}: ${x.cambio}${x.nota ? ` (cambio: ${x.nota})` : ""}`).join("")}` : "ninguna le sirve";
   const otras = Object.entries(e.notas || {}).filter(([id]) => id !== e.opcion).map(([id, v]) => `\nnota para ${id}: ${v}`).join("");
@@ -262,7 +274,8 @@ try {
     const l = exigir(libres[0]), e = l.eleccion;
     const op = libres[1] || e?.opcion;
     if (!op) {
-      console.error(e ? `En «${l.nombre}» eligió partes de varias opciones (o ninguna): armá la mezcla en ${path.join(dirDe(l.nombre), "mezcla.tokens.css")} y corré: estetica ${l.nombre} mezcla`
+      console.error(e?.iterar ? `En «${l.nombre}» pidió otra vuelta (iterar), no eligió una estética: armá la lámina siguiente y esperá su elección`
+        : e ? `En «${l.nombre}» eligió partes de varias opciones (o ninguna): armá la mezcla en ${path.join(dirDe(l.nombre), "mezcla.tokens.css")} y corré: estetica ${l.nombre} mezcla`
         : `«${l.nombre}» todavía no tiene elección: esperá a que elija o indicá la opción (estetica ${l.nombre} E1)`);
       process.exit(1);
     }

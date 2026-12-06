@@ -63,8 +63,10 @@ el encabezado?» o «armá variantes del botón». La skill le marca el camino:
    lo investigado.
 4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo (y `abrir` otra vez: no te la
    abre si queda un problema), y el resto, con la lista de la skill.
-5. Te pasa el link y espera tu elección.
-6. Sigue solo con la elegida.
+5. Te pasa el link y espera tu elección. Además de elegir (una opción, partes de varias o «Ninguna me sirve»),
+   podés tocar **«Iterar»**: no elegís nada, le pedís otra vuelta partiendo de una opción (el botón de la barra de
+   abajo, con lo que escribas en su campo) o de todo lo marcado (el del panel, con tus notas y los «Cambios generales»).
+6. Sigue solo con la elegida, o arma la lámina siguiente si pediste iterar.
 
 Los comandos, por si querés usarlos vos (desde la raíz de tu proyecto):
 

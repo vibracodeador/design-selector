@@ -93,6 +93,34 @@ test("elegir cambios sueltos queda en eleccion.json y leer lo arma", async () =>
   assert.match(leer, /A2: Más chico/);
 });
 
+test("iterar no elige: queda en eleccion.json con la partida y leer/esperar lo distinguen de una elección", async () => {
+  const base = new URL(url).origin, post = b => fetch(base + "/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: "pago", ...b }) });
+  assert.equal((await post({ iterar: true, cambios: [], notas: {} })).status, 400, "sin partida no hay qué iterar");
+  assert.equal((await post({ iterar: true, desde: "Z9", cambios: [], notas: {} })).status, 400);
+  // Varias: lo marcado de A1 y A2, con nota por cambio, por opción y cambios generales
+  let r = await post({ iterar: true, opcion: "A1", cambios: [{ opcion: "A1", i: 0, nota: "más alto" }, { opcion: "A2", i: 1 }], notas: { A1: "probá sin borde" }, general: "en verde" });
+  assert.equal(r.status, 200);
+  const e = await r.json();
+  assert.equal(e.iterar, true);
+  assert.equal(e.opcion, null, "iterar no elige ninguna");
+  assert.deepEqual(e.desde, ["A1", "A2"]);
+  let leer = correr("leer", "pago").stdout;
+  assert.match(leer, /^ITERAR \(no eligió\): quiere otra vuelta sobre A1 y A2 \(con estos cambios marcados\):/);
+  assert.match(leer, /- A1: Ancho completo \(cambio: más alto\)/);
+  assert.match(leer, /cambios generales: en verde/);
+  assert.match(leer, /nota para A1: probá sin borde/);
+  assert.doesNotMatch(leer, /eligió A/);
+  // Una sola, sin nada marcado: la que se veía
+  r = await post({ iterar: true, desde: "A2", cambios: [], notas: { A2: "más aire" } });
+  assert.equal(r.status, 200);
+  const esp = correr("esperar", "pago", "--tope", "1");
+  assert.equal(esp.status, 0);
+  assert.match(esp.stdout, /Eligió antes de este esperar:\nITERAR \(no eligió\): quiere otra vuelta sobre A2\n/);
+  assert.match(esp.stdout, /nota para A2: más aire/);
+  const hist = fs.readFileSync(path.join(dir("pago"), "historial.jsonl"), "utf8").trim().split("\n").map(x => JSON.parse(x));
+  assert.deepEqual(hist.filter(x => x.iterar).map(x => x.desde), [["A1", "A2"], ["A2"]]);
+});
+
 test("esperar devuelve al toque una elección hecha antes y no leída; la ya leída no la repite", async () => {
   const base = new URL(url).origin;
   const r = await fetch(base + "/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: "pago", opcion: "A2", cambios: [], notas: {} }) });
@@ -130,6 +158,25 @@ test("la página en un navegador real: sin errores, en castellano y elige", asyn
     assert.deepEqual(errores, []);
     const e = JSON.parse(fs.readFileSync(path.join(dir("menu"), "eleccion.json"), "utf8"));
     assert.equal(e.opcion, "A2");
+    // «Iterar» junto a Elegir, en el panel y en la barra, con el mismo foco por teclado
+    const p2 = await b.newPage({ viewport: { width: 1400, height: 900 } });
+    await p2.goto(r.stdout.trim().split("\n").pop());
+    await p2.getByRole("button", { name: "Iterar sobre A1" }).first().waitFor();
+    assert.equal(await p2.getByRole("button", { name: "Iterar sobre A1" }).count(), 1, "solo la barra, la del panel sale con algo marcado");
+    assert.equal(await p2.getByRole("button", { name: "Iterar sobre lo marcado" }).count(), 0);
+    assert.ok(await p2.locator("#panel").getByText("Ninguna me sirve").isVisible());
+    await p2.locator(".cambio label >> visible=true").first().click();
+    assert.ok(await p2.locator("#pie").getByRole("button", { name: "Iterar sobre lo marcado" }).isVisible());
+    await p2.locator(".cambio label >> visible=true").first().click();
+    await p2.getByRole("button", { name: "Iterar sobre lo marcado" }).waitFor({ state: "detached" });
+    await p2.locator("#nota").fill("más grande");
+    await p2.locator("#elegir-barra [data-iterar]").focus();
+    await p2.keyboard.press("Enter");
+    await p2.waitForFunction(() => document.body.textContent.includes("Listo"));
+    const i = JSON.parse(fs.readFileSync(path.join(dir("menu"), "eleccion.json"), "utf8"));
+    assert.equal(i.iterar, true);
+    assert.deepEqual(i.desde, ["A1"]);
+    assert.equal(i.notas.A1, "más grande");
   } finally { await b.close(); }
 });
 
