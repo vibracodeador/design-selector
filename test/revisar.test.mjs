@@ -83,11 +83,25 @@ test("imágenes y letras que no cargan", async t => {
   assert.ok(p.some(x => x.tipo === "letra" && /Letra Que No Existe/.test(x.texto)), JSON.stringify(p));
 });
 
-test("el texto para Claude: limpio, o por opción con tope", () => {
+test("el texto para Claude: limpio, o con tope de renglones", () => {
   assert.match(textoRevision([]), /nada que arreglar/);
   const muchos = Array.from({ length: 10 }, (_, i) => ({ tipo: "contraste", texto: `cosa ${i}` }));
   const s = textoRevision([{ id: "A1", problemas: [...muchos, { tipo: "toque", aviso: true, texto: "chico" }] }], 3);
-  assert.match(s, /A1: 10 problema\(s\), 1 aviso\(s\)/);
+  assert.match(s, /10 problema\(s\), 1 aviso\(s\)/);
   assert.match(s, /… y 8 más/);
   assert.doesNotMatch(s, /cosa 5/);
+});
+
+test("el texto para Claude: el mismo problema en varias opciones sale una vez con su lista", () => {
+  const igual = { tipo: "contraste", texto: "p «hola»: #bbbbbb sobre #ffffff da 1.9:1" };
+  const aviso = { tipo: "toque", aviso: true, texto: "chico" };
+  const s = textoRevision([
+    { id: "Y1", problemas: [igual, aviso] }, { id: "Y2", problemas: [igual] }, { id: "Y3", problemas: [igual] },
+    { id: "Y4", problemas: [igual, { tipo: "desborde", texto: "solo de Y4" }] }, { id: "Y5", problemas: [igual] },
+    { id: "Y7", problemas: [aviso] }]);
+  assert.equal(s.split("p «hola»").length, 2, s);
+  assert.match(s, /Y1–Y5: p «hola»/);
+  assert.match(s, /Y4: solo de Y4/);
+  assert.match(s, /Y1, Y7: aviso: chico/);
+  assert.ok(s.indexOf("solo de Y4") < s.indexOf("aviso: chico"), "los problemas van antes que los avisos");
 });

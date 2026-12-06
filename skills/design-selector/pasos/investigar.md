@@ -1,0 +1,50 @@
+# Pasos 2 y 3: investigar antes de dibujar
+
+Nunca se inventan opciones sin mirar cómo se resuelve hoy.
+
+## 2a. Lo que el proyecto ya tiene: lo explora UN agente, no el chat principal
+
+Para saber qué hay en el código del proyecto (pantallas, componentes, textos, estados reales, scripts de QA, láminas
+anteriores, reglas de diseño) **no leas archivos desde el chat principal** (`sed`, `Read`, `grep` de a uno: en una
+lámina real llegaron a ~55k tokens en 40 llamadas, y cada paso relee todo el chat). Lanzá **un solo** agente `Explore`
+con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`):
+
+> Inventario para armar una lámina de opciones sobre `<qué se decide>` en este proyecto. Buscá (solo lectura, sin
+> editar ni correr nada): las pantallas y componentes donde aparece o aparecería `<lo que se decide>`; los archivos de
+> estilos, tokens y reglas de diseño que lo afectan; los textos reales (rótulos, mensajes, datos de ejemplo) y los
+> estados que tiene (vacío, cargando, error, lleno, deshabilitado); láminas anteriores sobre lo mismo y lo que se
+> eligió; scripts de prueba o de capturas que ya lo muestran. Respondé **como mucho 2.000 tokens (~1.500 palabras)**:
+> una lista con `archivo:línea` — qué muestra o hace — y los textos y estados reales entre comillas. Sin copiar
+> archivos enteros ni explicar de más. Al final, qué NO encontraste.
+
+- El chat principal trabaja con ese inventario. Solo abre un archivo puntual si el inventario no alcanza, **por rango**
+  (`Read` con `offset` y `limit`, o `sed -n 40,80p`), nunca entero.
+- Un solo agente por lámina; si el inventario queda corto, se lo continúa con `SendMessage` en vez de lanzar otro.
+- Si el usuario ya trajo todo lo necesario (una captura, el texto, el archivo exacto), no hace falta el agente.
+
+## 2b. Cómo lo resuelven afuera
+
+- Leer (WebFetch o WebSearch) las **librerías más usadas** del componente (3 o más), las guías que apliquen
+  (WAI-ARIA APG, Material, Apple HIG) y **sitios reales conocidos** que lo usen (2 o más). Para saber por dónde
+  empezar según lo que se decide (componentes, dashboards, formularios, landing pages, pantallas de app), y qué
+  sitios bloquean a Playwright, leé [fuentes.md](../fuentes.md).
+- Anotarlas en `"referencias"` de `lamina.json` y correr `investigar`. Mirar `referencias/hoja.png` (una sola
+  imagen con todas las capturas, cada una recortada a lo de arriba; la captura entera de cada una está al lado). Con
+  `"selector"` se captura el componente; con `"buscar"`, una expresión regular que lleva a la vista el primer botón o
+  link que coincide (si agarra otra cosa, afinala). Si no encuentra nada, la salida lista los botones y las clases que
+  sí hay: corregí con eso y volvé a correr solo esa (`investigar <nombre> <ref>`).
+- **La captura tiene que mostrar el patrón que se está decidiendo**: la pantalla o el componente, no el texto de un
+  artículo ni un cartel de cookies. `investigar` acepta las cookies y saca los carteles (país, descuentos, chat) antes
+  de capturar; si justo se estudia un cartel, `"carteles": false` en esa referencia. En notas de ayuda y artículos,
+  capturá la imagen de la interfaz con `"selector": "img[alt^='…']"`. Si ninguna imagen de la página lo muestra, esa
+  página no es referencia de nada.
+- Si una página no se puede leer (bloqueo, login, 403, captura vacía), **decírselo al usuario** con el motivo y
+  proponer otra fuente. No seguir como si nada.
+
+## 3. «Estándar» solo si lo hay de verdad
+
+Casi nunca existe un estándar de la industria: lo normal es que haya opciones que usan sitios conocidos, y eso es
+«Con referencias». `"estandar": true` va únicamente cuando un estándar publicado o una guía de plataforma lo fija
+(WAI-ARIA APG, Material, Apple HIG, WCAG) y su `fuente` lo nombra con el link, más al menos otro sitio que lo use. Si
+no, ninguna opción lo lleva. Que varias páginas coincidan no lo convierte en estándar. Lo que trajo el usuario va como
+**su propia opción** (`fuente: "usuario: …"`).

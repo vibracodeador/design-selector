@@ -1,7 +1,7 @@
 // Revisión automática de cada opción, la parte que se mide sin mirar: lo que se sale o se corta, el contraste del
 // texto (WCAG 1.4.3), las áreas de toque (WCAG 2.5.8 y Apple HIG en celular), las imágenes y las letras que no
 // cargan. `foto` la corre en cada opción e imprime lo que encuentra; lo que necesita ojo (jerarquía, relleno, foco)
-// va en la lista de SKILL.md.
+// va en la lista de pasos/revisar.md.
 
 // Corre dentro de la página de una opción (Playwright la serializa: no puede usar nada de afuera).
 export function revisarPagina() {
@@ -178,14 +178,40 @@ export async function revisar(docs) {
   return res;
 }
 
+// Los ids de opción como los diría una persona: «Y1–Y5» si son una tanda seguida de la misma letra (3 o más), si no
+// «Y1, Y2, Y4».
+function listaDeIds(ids) {
+  const num = id => id.match(/^(\D*)(\d+)$/);
+  const sal = [];
+  for (let i = 0; i < ids.length;) {
+    const m = num(ids[i]);
+    let j = i;
+    while (m && j + 1 < ids.length) {
+      const n = num(ids[j + 1]);
+      if (!n || n[1] !== m[1] || +n[2] !== +num(ids[j])[2] + 1) break;
+      j++;
+    }
+    if (j - i >= 2) { sal.push(`${ids[i]}–${ids[j]}`); i = j + 1; }
+    else { sal.push(ids[i]); i++; }
+  }
+  return sal.join(", ");
+}
+
+// Un problema que sale igual (mismo texto) en varias opciones se imprime una vez con la lista de opciones; lo propio
+// de cada una, aparte. Primero los problemas y después los avisos, y como mucho `tope` renglones («… y N más»).
 export function textoRevision(res, tope = 8) {
   if (!res.length) return "Revisión automática: nada que arreglar (desbordes, texto cortado, contraste, áreas de toque, botones sin nombre, imágenes, letras).";
-  const lineas = ["Revisión automática (arreglar antes de mostrar; un «aviso» es para mirarlo en la captura):"];
-  for (const { id, problemas } of res) {
-    const malos = problemas.filter(p => !p.aviso), avisos = problemas.filter(p => p.aviso);
-    lineas.push(`${id}: ${malos.length} problema(s)${avisos.length ? `, ${avisos.length} aviso(s)` : ""}`);
-    for (const p of [...malos, ...avisos].slice(0, tope)) lineas.push(`  - ${p.aviso ? "aviso: " : ""}${p.texto}`);
-    if (problemas.length > tope) lineas.push(`  - … y ${problemas.length - tope} más`);
+  const grupos = new Map();
+  for (const { id, problemas } of res) for (const p of problemas) {
+    const k = (p.aviso ? "1" : "0") + p.texto;
+    if (!grupos.has(k)) grupos.set(k, { aviso: !!p.aviso, texto: p.texto, ids: [] });
+    const g = grupos.get(k);
+    if (!g.ids.includes(id)) g.ids.push(id);
   }
+  const todos = [...grupos.values()].sort((a, b) => a.aviso - b.aviso || b.ids.length - a.ids.length);
+  const malos = todos.filter(g => !g.aviso).length;
+  const lineas = [`Revisión automática (arreglar antes de mostrar; un «aviso» es para mirarlo en la captura): ${malos} problema(s)${todos.length > malos ? `, ${todos.length - malos} aviso(s)` : ""}`];
+  for (const g of todos.slice(0, tope)) lineas.push(`  - ${listaDeIds(g.ids)}: ${g.aviso ? "aviso: " : ""}${g.texto}`);
+  if (todos.length > tope) lineas.push(`  - … y ${todos.length - tope} más`);
   return lineas.join("\n");
 }

@@ -1,6 +1,6 @@
 {
   "name": "design-selector",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Te ayuda a diseñar mejor ayudándote a elegir: varias opciones sacadas de sitios reales, lado a lado; elegís una o partes de varias y se termina solo lo elegido, así gasta poco.",
   "author": { "name": "vibracodeador", "url": "https://github.com/vibracodeador" },
   "homepage": "https://github.com/vibracodeador/design-selector",

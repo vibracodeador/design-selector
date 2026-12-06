@@ -9,7 +9,7 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs investigar <nombre> [ref…]   captura las "referencias" de lamina.json y arma referencias/hoja.png
   node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
-  node laminas.mjs foto <nombre> [--opcion A1] [--salida x.png] [--ancho 1920]   captura para revisar el diseño
+  node laminas.mjs foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera] [--salida x.png]   captura de la parte visible (ancho x alto); --entera, la página entera
   node laminas.mjs abrir [nombre] [--igual]     revisa cada opción y, si no hay problemas, abre la lámina en el navegador
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (código 2 si vence el tope)
   node laminas.mjs leer <nombre>                muestra la elección guardada
@@ -161,21 +161,23 @@ async function asegurarServidor() {
 }
 // Abre la lámina (o una opción) en Chromium, saca la captura si se pide `salida` y revisa cada opción a su ancho real
 // (en comparar, cada iframe). null si no hay Playwright y `opcional`.
-async function revisarLamina(l, o, { ancho = 1920, salida, opcional } = {}) {
+async function revisarLamina(l, o, { ancho = 1440, alto = 900, entera = false, salida, opcional } = {}) {
   const pw = cargarPlaywright(opcional), b = pw && await lanzar(pw, opcional);
   if (!b) return null;
   try {
-    const pg = await b.newPage({ viewport: { width: o ? o.ancho : ancho, height: 1080 } });
+    const pg = await b.newPage({ viewport: { width: o ? o.ancho : ancho, height: alto } });
     await pg.goto(o ? `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(o.id)}` : `${BASE}/l/${encodeURIComponent(l.nombre)}?modo=comparar&foto=1`);
     await pg.evaluate(() => document.fonts.ready);
     if (!o) await pg.waitForFunction(() => [...document.querySelectorAll("iframe")].every(f => f.contentDocument?.readyState === "complete" && f.style.height), null, { timeout: 20000 });
     await pg.waitForTimeout(200);
-    if (salida) await pg.screenshot({ path: salida, fullPage: true });
+    if (salida) await pg.screenshot({ path: salida, fullPage: entera }); // por defecto, solo lo visible: la página entera pesa 3 veces más
     const docs = o ? [{ id: o.id, frame: pg.mainFrame() }]
       : pg.frames().map(fr => ({ id: decodeURIComponent(fr.url().match(/\/o\/([^/?#]+)$/)?.[1] || ""), frame: fr })).filter(d => d.id);
     return await revisar(docs);
   } finally { await b.close(); }
 }
+// Ancho x alto de un PNG (de su encabezado), para decir cuánto pesa mirar la captura.
+const pngMedidas = f => { try { const b = fs.readFileSync(f); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; } catch { return ""; } };
 const hayProblemas = rev => rev.some(r => r.problemas.some(p => !p.aviso));
 
 function exigir(n) {
@@ -234,7 +236,7 @@ try {
     if (l) {
       // Si la revisión misma se cae (una opción que no termina de cargar), se abre igual y se avisa.
       const rev = await revisarLamina(l, null, { opcional: true }).catch(e => (console.log("La revisión automática falló: " + String(e.message || e).split("\n")[0]), null));
-      if (!rev) console.log("Sin revisión automática: revisala vos con la lista de SKILL.md.");
+      if (!rev) console.log("Sin revisión automática: revisala vos con la lista de pasos/revisar.md.");
       else if (hayProblemas(rev) && !args.includes("--igual")) {
         console.error("No se abre: " + textoRevision(rev, 4) + "\nArreglalos y volvé a abrir (--igual solo si es a propósito, y decíselo al usuario).");
         process.exit(5);
@@ -311,8 +313,10 @@ try {
     if (op && !o) { console.error(`No existe la opción ${op}`); process.exit(1); }
     await asegurarServidor();
     const salida = path.resolve(opt("salida", path.join(dirDe(l.nombre), `foto${o ? "-" + o.id : ""}.png`)));
-    const rev = await revisarLamina(l, o, { ancho: Number(opt("ancho", 1920)), salida });
-    console.log(salida + "\n" + textoRevision(rev));
+    const entera = args.includes("--entera");
+    const rev = await revisarLamina(l, o, { ancho: Number(opt("ancho", 1440)), alto: Number(opt("alto", 900)), entera, salida });
+    const dim = pngMedidas(salida);
+    console.log(`${salida}${dim ? ` (${dim})` : ""}${entera ? "" : ": parte visible; --entera para la página entera"}\n` + textoRevision(rev, 12));
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;
     if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]"); process.exit(1); }
@@ -324,7 +328,7 @@ try {
     for (const o of opciones) fs.writeFileSync(path.join(d, `${o.id}.html`), `<!-- ${o.id}: solo el cuerpo; sistema.css y estilo.css ya están cargados -->\n`);
     fs.writeFileSync(path.join(d, "estilo.css"), "/* Lo común a todas las opciones de esta lámina. Las variables y clases del proyecto vienen en sistema.css */\n");
     console.log(d);
-    if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (SKILL.md, «Estética»).");
+    if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (pasos/estetica.md).");
   } else console.log(USO);
 } catch (e) {
   console.error(String(e.message || e));

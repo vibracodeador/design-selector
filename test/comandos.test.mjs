@@ -188,8 +188,8 @@ test("foto revisa cada opción en su iframe y nombra la que tiene problemas", t 
   const r = correr("foto", "fotito");
   if (/Chromium|playwright install/i.test(r.stderr)) return t.skip("no arrancó Chromium");
   assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /A2: 1 problema\(s\)/);
-  assert.match(r.stdout, /gris muy claro.*#bbbbbb sobre #ffffff/);
+  assert.match(r.stdout, /: 1 problema\(s\)/);
+  assert.match(r.stdout, /A2: .*gris muy claro.*#bbbbbb sobre #ffffff/);
   assert.doesNotMatch(r.stdout, /A1:/);
 });
 
@@ -201,9 +201,9 @@ test("abrir revisa: con un problema no abre (código 5) y --igual abre igual", t
   const r = correr("abrir", "guardia", "--sin-navegador");
   if (/Chromium|playwright install/i.test(r.stderr) && r.status === 0) return t.skip("no arrancó Chromium");
   assert.equal(r.status, 5, r.stderr);
-  assert.match(r.stderr, /No se abre[\s\S]*A2: 1 problema/);
+  assert.match(r.stderr, /No se abre[\s\S]*A2: .*gris muy claro/);
   assert.doesNotMatch(r.stdout, /\/l\/guardia/);
   const igual = correr("abrir", "guardia", "--sin-navegador", "--igual");
   assert.equal(igual.status, 0, igual.stderr);
-  assert.match(igual.stdout, /A2: 1 problema[\s\S]*\/l\/guardia\s*$/);
+  assert.match(igual.stdout, /A2: .*gris muy claro[\s\S]*\/l\/guardia\s*$/);
 });

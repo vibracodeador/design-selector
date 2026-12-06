@@ -193,7 +193,7 @@ export async function armarHoja(b, salida, celdas) {
   const pg = await b.newPage({ viewport: { width: 1520, height: 900 } });
   await pg.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:16px;background:#fff;font:13px/1.3 system-ui,sans-serif;color:#222}
     .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0;display:grid;gap:6px;align-content:start}
-    img{width:100%;border:1px solid #ddd;border-radius:6px}b{font-weight:600}span{color:#666}</style><div class="g">${hay.map(x =>
+    img{width:100%;max-height:440px;object-fit:cover;object-position:top;border:1px solid #ddd;border-radius:6px}b{font-weight:600}span{color:#666}</style><div class="g">${hay.map(x =>
     `<figure><figcaption><b>${esc(x.titulo)}</b> <span>${esc(x.detalle)}</span></figcaption><img src="data:image/${tipo(x.archivo)};base64,${fs.readFileSync(x.archivo).toString("base64")}"></figure>`).join("")}</div>`);
   await pg.screenshot({ path: salida, fullPage: true });
   await pg.close();

@@ -74,7 +74,7 @@ Los comandos, por si querés usarlos vos (desde la raíz de tu proyecto):
 node <skill>/scripts/laminas.mjs nueva paginacion A 4      # laminas/paginacion/ con lamina.json, A1.html…A4.html
 node <skill>/scripts/laminas.mjs investigar paginacion     # capturas de las referencias → referencias/hoja.png
 node <skill>/scripts/laminas.mjs fotos paginacion "bread"  # fotos libres de Wikimedia, con autor y licencia
-node <skill>/scripts/laminas.mjs foto paginacion           # captura de la lámina
+node <skill>/scripts/laminas.mjs foto paginacion           # captura de la parte visible + revisión
 node <skill>/scripts/laminas.mjs abrir paginacion          # la abre en el navegador
 node <skill>/scripts/laminas.mjs leer paginacion           # qué elegiste
 node <skill>/scripts/laminas.mjs estetica estetica         # la estética elegida pasa a todas las láminas
