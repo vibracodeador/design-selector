@@ -1,5 +1,8 @@
 # Pasos 2 y 3: investigar antes de dibujar
 
+**Leé:** este archivo, `fuentes.md` (por dónde empezar) y el inventario que devuelve el agente Explore.
+**No cargues:** el código del proyecto (lo trae el agente, nunca el chat principal), láminas anteriores enteras (solo su `eleccion.json` si importa lo ya elegido), capturas de página entera, `armar.md` y los demás pasos.
+
 Nunca se inventan opciones sin mirar cómo se resuelve hoy.
 
 ## 2a. Lo que el proyecto ya tiene: lo explora UN agente, no el chat principal

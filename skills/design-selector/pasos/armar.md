@@ -1,5 +1,8 @@
 # Paso 4: armar las opciones y `lamina.json`
 
+**Leé:** este archivo, la `lamina.json` que dejó `nueva`, el `armar.mjs` que dejó `nueva` y la `estilo.css` de la lámina (el CSS de la base ya viene copiado: no lo releas).
+**No cargues:** otras láminas del proyecto, el código del proyecto, `<base>/lamina.mjs` (el resumen de sus helpers está acá), `investigar.md` y los demás pasos.
+
 ## Las opciones (apuntar a 6, mínimo 2)
 
 - **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Si para llegar a
@@ -37,9 +40,20 @@
 - **Fotos:** las del proyecto si tiene; si no, `fotos <nombre> "<qué se ve, en inglés>"` baja fotos libres con su
   autor y licencia (`fotos/creditos.json`) y las junta en `fotos/hoja.png`: mirá esa, no las fotos de a una. Las
   mismas fotos en todas las opciones.
-- `nueva` arma la carpeta; cada `A1.html` lleva **solo el cuerpo** (`sistema.css` y `estilo.css` ya están cargados;
-  imágenes y scripts, al lado, con rutas relativas). Si las opciones comparten mucho, un script que las genere (como
-  `armar.mjs` del ejemplo) evita que se desparejen.
+- **La base de lámina: no se reescribe, se completa.** `nueva` ya dejó en la carpeta de la lámina un `armar.mjs` con
+  el esqueleto, una `estilo.css` que empieza con el CSS genérico de la skill y el de la base del proyecto, y en la
+  base del proyecto (`laminas.config.json` → `base`, por defecto `<carpeta>/_base`) el armador `lamina.mjs`. Vos escribís
+  **solo lo de esta lámina**:
+  1. En `armar.mjs`: `DATOS` (el contenido real, igual en todas), `OPCIONES` (un objeto por id con lo que distingue a
+     cada una) y `cuerpo(id, o)` (el HTML de una opción). `node armar.mjs` escribe `A1.html…`; cada `A1.html` es **solo
+     el cuerpo** (`sistema.css` y `estilo.css` ya están cargados). Falla si las opciones no coinciden con `lamina.json`.
+  2. En `estilo.css`, debajo de la línea «Lo propio de esta lámina»: solo lo que ninguna otra lámina necesita.
+  3. Lo que ya está en la base **no se vuelve a escribir**: de `lamina.mjs`, `esc`, `ico(nombre)` (SVG desde
+     `<base>/iconos.json`), `copiar("fotos/x.jpg", "menus.js")` (trae al lado de la lámina archivos de la base),
+     `plata`, `pct`, `datos(archivo.json)`, `escribir`, `armar`; de la base del proyecto, lo que haya (su `estilo.css`
+     ya viene copiado, y sus fotos, íconos y scripts compartidos). Si una pieza se repite en dos láminas, va a la
+     base del proyecto, no se copia.
+  4. Si falta un ícono, se agrega a `<base>/iconos.json` copiado del set del proyecto (nunca dibujado).
 - Escribí `lamina.json` entero de una vez (lo que arma `nueva` es solo un molde). No busques fotos, letras ni
   Playwright a mano: los comandos ya lo hacen.
 

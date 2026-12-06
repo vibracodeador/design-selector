@@ -1,11 +1,19 @@
 # Configuración del proyecto (opcional): `laminas.config.json` en la raíz
 
+**Leé:** `laminas.config.json` del proyecto (si existe) y este archivo.
+**No cargues:** `SKILL.md` otra vez, otros pasos, los scripts, láminas viejas.
+
 Se lee al preparar la primera lámina de un proyecto o cuando `nueva` avisa que no hay tokens.
 
 ```json
-{ "carpeta": "laminas", "tokens": "src/styles/tokens.css", "letras": "src/fonts", "fondo": "#ffffff", "idioma": "es-AR", "puerto": 4747, "anchoPorDefecto": 960 }
+{ "carpeta": "laminas", "tokens": "src/styles/tokens.css", "letras": "src/fonts", "fondo": "#ffffff", "idioma": "es-AR", "puerto": 4747, "anchoPorDefecto": 960, "base": "laminas/_base" }
 ```
 
+- `base`: la carpeta del proyecto con **lo común a todas sus láminas** (por defecto `<carpeta>/_base`; sirve ponerla
+  junto al sistema visual, por ejemplo `docs/laminas/base`). `nueva` la crea y deja: `lamina.mjs` (el armador de la
+  skill, se pisa en cada `nueva`: no se edita), `estilo.css` (CSS de piezas del proyecto que se repiten; se copia al
+  principio del `estilo.css` de cada lámina nueva), `iconos.json` (`{ "Nombre": "<paths del svg>" }`, para `ico()`) y
+  lo que el proyecto sume (fotos, scripts compartidos, datos). Cuando algo se repite en dos láminas, se mueve ahí.
 - `tokens`: uno o varios archivos, que cada opción recibe en `sistema.css`. Puede ser un **`.css`** del proyecto (sus
   variables y clases; se incluye tal cual, y sus `url()` relativas siguen andando) o un **`.txt` de Figma**: se pega
   `scripts/leer-figma.js` en `use_figma` (solo lectura) sobre el archivo del sistema de diseño y se guarda lo que

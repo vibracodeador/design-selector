@@ -59,6 +59,35 @@ test("nueva arma la carpeta y abrir se niega sin investigar (código 4)", () => 
   assert.equal(correr("nueva", "pago", "A", "2").status, 1, "no pisa una lámina que ya existe");
 });
 
+test("nueva deja la base del proyecto y un armar.mjs que escribe las opciones con los helpers", () => {
+  const base = path.join(raiz, "laminas", "_base");
+  assert.ok(fs.existsSync(path.join(base, "lamina.mjs")), "copia el armador genérico a la base del proyecto");
+  assert.equal(fs.readFileSync(path.join(base, "iconos.json"), "utf8").trim(), "{}");
+  // lo del proyecto (estilo e íconos) se respeta: no se pisa y la lámina siguiente lo recibe
+  fs.writeFileSync(path.join(base, "estilo.css"), ".pieza-del-proyecto { color: red; }\n");
+  fs.writeFileSync(path.join(base, "iconos.json"), JSON.stringify({ Check: '<path d="M5 12l5 5L20 7"/>' }));
+  assert.equal(correr("nueva", "otra", "B", "2").status, 0);
+  const css = fs.readFileSync(path.join(dir("otra"), "estilo.css"), "utf8");
+  assert.match(css, /prefers-reduced-motion/, "trae la base genérica de la skill");
+  assert.match(css, /\.pieza-del-proyecto/, "trae la base del proyecto");
+  assert.match(css, /Lo propio de esta lámina/);
+  assert.ok(JSON.parse(fs.readFileSync(path.join(base, "iconos.json"), "utf8")).Check, "no pisa los íconos del proyecto");
+  const armar = path.join(dir("otra"), "armar.mjs");
+  const src = fs.readFileSync(armar, "utf8");
+  assert.match(src, /from "\.\.\/_base\/lamina\.mjs"/);
+  fs.writeFileSync(armar, src.replace("B1: {},", 'B1: { t: "Hola <b>" },').replace("B2: {},", 'B2: { t: "Chau" },')
+    .replace(/const cuerpo = [\s\S]*?`;\n/, 'const cuerpo = (id, o) => `<p>${esc(o.t)}${L.ico("Check")}</p>`;\n'));
+  const r = spawnSync(process.execPath, [armar], { encoding: "utf8", timeout: 20000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(fs.readFileSync(path.join(dir("otra"), "B1.html"), "utf8"), /<p>Hola &lt;b&gt;<svg class="ico"/);
+  // una opción de más o de menos respecto de lamina.json es un error claro
+  fs.writeFileSync(armar, fs.readFileSync(armar, "utf8").replace('B2: { t: "Chau" },', ""));
+  const mal = spawnSync(process.execPath, [armar], { encoding: "utf8", timeout: 20000 });
+  assert.notEqual(mal.status, 0);
+  assert.match(mal.stderr, /no coinciden \(faltan: B2/);
+  fs.rmSync(dir("otra"), { recursive: true, force: true });
+});
+
 let url;
 test("abrir con todo completo levanta el servidor y da el link", () => {
   completar("pago", "en");

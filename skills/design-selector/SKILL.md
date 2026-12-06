@@ -21,7 +21,7 @@ leas los scripts ni más archivos de la skill con `sed`: todo lo que hacen los c
 al cargar la skill). Siempre se corre **desde la raíz del proyecto del usuario**, porque las láminas viven ahí.
 
 ```
-node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   # carpeta laminas/<nombre>/ con lamina.json, A1.html… y estilo.css
+node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   # carpeta laminas/<nombre>/ lista: lamina.json, armar.mjs, estilo.css (con la base); node armar.mjs escribe A1.html…
 node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png
 node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera]   # captura de la parte visible + revisión automática
@@ -36,6 +36,11 @@ node S parar                                             # apaga el servidor (de
 - **Rápido:** cada paso relee todo el chat, así que cada paso de más se nota en tiempo y en gasto. No busques fotos,
   letras ni Playwright a mano, ni compruebes links o el servidor con curl: los comandos ya lo hacen. Escribí
   `lamina.json` entero de una vez (lo que arma `nueva` es solo un molde).
+- **La base ya está hecha:** `nueva` deja el armador, el CSS genérico y el CSS común del proyecto (su carpeta `base`,
+  ver `pasos/configuracion.md`). Nunca escribas de cero un `armar.mjs`, un reset de CSS ni un cargador de íconos:
+  completá `DATOS` y `OPCIONES` del `armar.mjs` que dejó `nueva` (`pasos/armar.md`).
+- **Cada paso dice arriba qué leer y qué no cargar:** hacelo; no leas láminas viejas ni el código del proyecto
+  desde el chat principal.
 - Requisitos: Node 18 o más nuevo. `investigar`, `foto` y `abrir` usan Playwright; si falta, lo dicen: pedile permiso
   al usuario y corré `preparar` (lo instala en `~/.design-selector` para todos los proyectos y no toca nada más).
 - La configuración del proyecto (`laminas.config.json`: tokens, letras, idioma, puerto), el idioma de la página y el
@@ -74,7 +79,7 @@ node S parar                                             # apaga el servidor (de
    estados reales, láminas anteriores); el chat principal solo abre un archivo puntual, por rango, si no alcanza. Después
    referencias de afuera (`fuentes.md`, `investigar`) y el estándar (paso 3, solo si lo hay de verdad).
 3. **Estándar:** `pasos/investigar.md`, al final.
-4. **Armar las opciones y `lamina.json`:** leé `pasos/armar.md` (reglas de cada campo, fotos, íconos, formato del
+4. **Armar las opciones y `lamina.json`:** `nueva`, y leé `pasos/armar.md` (la base de lámina, reglas de cada campo, fotos, íconos, formato del
    JSON, `marca`, `ancho`, `columnas`, `confirmacion`). El repo trae un ejemplo en `ejemplo/`.
 5. **Revisar antes de mostrar:** leé `pasos/revisar.md` (`foto`, cómo se lee la revisión agrupada, lista de 10
    puntos, revisión del usuario si la tiene).

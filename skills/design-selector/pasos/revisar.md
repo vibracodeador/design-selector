@@ -1,5 +1,8 @@
 # Paso 5: revisar antes de mostrar
 
+**Leé:** este archivo y la salida de `foto <nombre>` (la revisión agrupada y UNA captura, la parte visible).
+**No cargues:** capturas de página entera (`--entera` solo si el recorte no alcanza), `foto` repetido para confirmar arreglos (`abrir` ya revisa), `armar.md` y los demás pasos.
+
 La skill trae su propia revisión; si el usuario ya tiene una de diseño, se usa también (último punto).
 
 - **Una** `foto <nombre>`: saca la captura de todas las opciones juntas y **revisa sola cada una** a su ancho real: lo

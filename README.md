@@ -71,7 +71,7 @@ el encabezado?» o «armá variantes del botón». La skill le marca el camino:
 Los comandos, por si querés usarlos vos (desde la raíz de tu proyecto):
 
 ```
-node <skill>/scripts/laminas.mjs nueva paginacion A 4      # laminas/paginacion/ con lamina.json, A1.html…A4.html
+node <skill>/scripts/laminas.mjs nueva paginacion A 4      # laminas/paginacion/ con lamina.json, armar.mjs y estilo.css (con la base); armar.mjs escribe A1.html…A4.html
 node <skill>/scripts/laminas.mjs investigar paginacion     # capturas de las referencias → referencias/hoja.png
 node <skill>/scripts/laminas.mjs fotos paginacion "bread"  # fotos libres de Wikimedia, con autor y licencia
 node <skill>/scripts/laminas.mjs foto paginacion           # captura de la parte visible + revisión

@@ -1,5 +1,8 @@
 # Estética
 
+**Leé:** este archivo, `estilos/README.md` (la tabla) y la ficha `.md` + `.tokens.css` de los 4 a 6 estilos que sirven para el rubro.
+**No cargues:** las fichas de los demás estilos, láminas anteriores, el código del proyecto, otros pasos.
+
 Se lee solo si el proyecto no tiene sistema de diseño (`nueva` lo avisa) o si el usuario quiere cambiar cómo se ve.
 
 Sin una estética elegida, las láminas heredan la de cualquiera (la de la página que se copió, la de Claude) y no se

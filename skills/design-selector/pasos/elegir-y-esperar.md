@@ -1,5 +1,8 @@
 # Pasos 6 y 7: mostrar, esperar y aplicar lo elegido
 
+**Leé:** este archivo y la salida de `abrir`; después solo `leer <nombre>` o lo que imprime `esperar`.
+**No cargues:** `eleccion.json` a mano, el código de la página, capturas, otros pasos.
+
 ## 6. Mostrar y esperar
 
 `abrir <nombre>`. `abrir` **se niega (código 4)** si la lámina no está investigada: menos de 2 referencias con captura

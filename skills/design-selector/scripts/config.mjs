@@ -17,6 +17,9 @@ const CONF_F = path.join(RAIZ, "laminas.config.json");
 export const CONF = fs.existsSync(CONF_F) ? JSON.parse(fs.readFileSync(CONF_F, "utf8")) : {};
 export const PUERTO = Number(process.env.LAMINAS_PUERTO || CONF.puerto || 4747);
 export const CARPETA = path.resolve(RAIZ, CONF.carpeta || "laminas");
+// "base": la carpeta del proyecto con lo común a todas sus láminas (estilo.css, iconos.json, fotos, archivos
+// compartidos); por defecto <carpeta>/_base. `nueva` la crea y le copia lamina.mjs, el armador de la skill.
+export const BASE = path.resolve(RAIZ, CONF.base || path.join(CONF.carpeta || "laminas", "_base"));
 export const LETRAS = CONF.letras ? path.resolve(RAIZ, CONF.letras) : null;
 // "tokens": un archivo o una lista. .css se incluye tal cual (con sus url() relativas); .txt es lo que devuelve
 // leer-figma.js (variables y estilos de texto de un archivo de Figma).

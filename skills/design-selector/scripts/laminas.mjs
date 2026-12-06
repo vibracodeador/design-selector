@@ -5,7 +5,7 @@
 //
 // Se corre desde la raíz del proyecto. La configuración (opcional) es laminas.config.json en esa raíz.
 const USO = `Uso (desde la raíz del proyecto):
-  node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   arma la carpeta con lamina.json y A1.html…
+  node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   arma la carpeta con lamina.json, armar.mjs y estilo.css (con la base del proyecto)
   node laminas.mjs investigar <nombre> [ref…]   captura las "referencias" de lamina.json y arma referencias/hoja.png
   node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { controlarFuentes, comprobarEnlaces, enlacesDe } from "./control.mjs";
 import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe } from "./config.mjs";
 import { guardarEstetica } from "./estetica.mjs";
+import { nuevaLamina } from "./nueva.mjs";
 import { revisar, textoRevision } from "./revisar.mjs";
 import { sistemaCss } from "./sistema.mjs";
 import { docOpcion, docLamina, docIndice } from "./pagina.mjs";
@@ -320,14 +321,9 @@ try {
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;
     if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]"); process.exit(1); }
-    const d = dirDe(n);
-    if (fs.existsSync(path.join(d, "lamina.json"))) { console.error("Ya existe"); process.exit(1); }
-    fs.mkdirSync(d, { recursive: true });
-    const opciones = Array.from({ length: +cant }, (_, i) => ({ id: `${letra}${i + 1}`, rotulo: "Qué la distingue, en pocas palabras", cambios: ["Qué trae que las otras no", "…"], fundamentos: [{ nombre: "", texto: "", url: "" }], fuente: "" }));
-    fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify({ titulo: `${letra} · `, pregunta: "", ...(opt("idioma") ? { idioma: opt("idioma") } : {}), ancho: Number(opt("ancho", ANCHO)), referencias: [], opciones }, null, 2));
-    for (const o of opciones) fs.writeFileSync(path.join(d, `${o.id}.html`), `<!-- ${o.id}: solo el cuerpo; sistema.css y estilo.css ya están cargados -->\n`);
-    fs.writeFileSync(path.join(d, "estilo.css"), "/* Lo común a todas las opciones de esta lámina. Las variables y clases del proyecto vienen en sistema.css */\n");
-    console.log(d);
+    let r;
+    try { r = nuevaLamina(n, letra, cant, { ancho: opt("ancho", ANCHO), idioma: opt("idioma") }); } catch (e) { console.error(e.message); process.exit(1); }
+    console.log(`${r.dir}\n  lamina.json · ${letra}1.html…${letra}${cant}.html (los escribe armar.mjs) · estilo.css (base de la skill + la del proyecto, y abajo lo propio) · armar.mjs (solo DATOS y OPCIONES)\n  base del proyecto: ${r.base} (estilo.css, iconos.json, fotos y archivos compartidos)`);
     if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (pasos/estetica.md).");
   } else console.log(USO);
 } catch (e) {
