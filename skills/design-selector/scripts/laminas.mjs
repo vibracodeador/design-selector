@@ -241,6 +241,11 @@ try {
       const dudosos = enlacesDe(l).filter(u => enlaces[u]?.estado === "dudoso");
       if (dudosos.length) console.log("Links que no se pudieron comprobar (avisale al usuario):\n" + dudosos.map(u => `- ${u}: ${enlaces[u].detalle}`).join("\n"));
       faltan = controlarFuentes(l, { capturadas: capturasDe(l).filter(r => r.capturas.length).length, enlaces });
+      // Referencias de componentes que se abren (diálogo, menú, popover) capturadas sin abrirlos: no muestran el patrón.
+      try {
+        const sin = JSON.parse(fs.readFileSync(path.join(dirDe(n), "referencias", "resultado.json"), "utf8")).filter(x => x.sinAbrir);
+        if (sin.length) console.log('Referencias capturadas sin abrir el componente (avisale al usuario o corregilas con "clic" y "capturar" en lamina.json):\n' + sin.map(x => `- ${x.nombre}`).join("\n"));
+      } catch {}
     }
     if (faltan.length) { console.error("No se abre: la lámina no está investigada.\n- " + faltan.join("\n- ")); process.exit(4); }
     await asegurarServidor();

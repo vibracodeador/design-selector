@@ -34,7 +34,9 @@ con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`
 - Anotarlas en `"referencias"` de `lamina.json` y correr `investigar`. Mirar `referencias/hoja.png` (una sola
   imagen con todas las capturas, cada una recortada a lo de arriba; la captura entera de cada una está al lado). Con
   `"selector"` se captura el componente; con `"buscar"`, una expresión regular que lleva a la vista el primer botón o
-  link que coincide (si agarra otra cosa, afinala). Si no encuentra nada, la salida lista los botones y las clases que
+  link que coincide (si agarra otra cosa, afinala). Para lo que está detrás de un botón (diálogo, menú, popover),
+  `"clic": "Open modal"` (texto, regex o lista de pasos) y `"capturar": "[role=dialog]"` (lo que aparece): aprieta,
+  espera y captura eso abierto. Si no encuentra nada, la salida lista los botones y las clases que
   sí hay: corregí con eso y volvé a correr solo esa (`investigar <nombre> <ref>`).
 - **La captura tiene que mostrar el patrón que se está decidiendo**: la pantalla o el componente, no el texto de un
   artículo ni un cartel de cookies. `investigar` acepta las cookies y saca los carteles (país, descuentos, chat) antes

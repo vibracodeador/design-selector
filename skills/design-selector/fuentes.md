@@ -8,6 +8,8 @@ Las marcadas con **JS** se arman con JavaScript: con WebFetch se ve poco y hay q
 (Playwright). Las marcadas con **cuenta** muestran una parte sin cuenta y el resto con login o pago: usar solo lo
 que se ve sin cuenta y no pedirle al usuario que se registre.
 
+Las referencias son productos y sistemas de diseño de empresas grandes (Atlassian, IBM Carbon, Apple HIG, Material, GitHub Primer, Shopify Polaris), y la captura muestra el componente abierto, nunca la página de documentación con texto o código (`"clic"` + `"capturar"` en `lamina.json`).
+
 ## Por tipo de decisión
 
 | Qué se decide | Empezar por |

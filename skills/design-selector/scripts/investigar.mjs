@@ -65,7 +65,7 @@ export function sacarCarteles() {
   const vw = innerWidth, vh = innerHeight, sacados = [];
   const cartel = /cookie|consent|onetrust|didomi|klaviyo|popup|pop-up|modal|newsletter|overlay|backdrop|geo-?(modal|popup|redirect)|country-?(selector|modal|popup)|intercom|chat-?widget/i;
   const sacar = el => { sacados.push((el.id || el.tagName).slice(0, 30)); el.remove(); };
-  for (const el of document.querySelectorAll("dialog[open], [aria-modal='true'], [role='dialog'], [role='alertdialog']")) sacar(el);
+  for (const el of document.querySelectorAll("dialog[open], [aria-modal='true'], [role='dialog'], [role='alertdialog']")) { const c = el.getBoundingClientRect(); if (c.width > 0 && c.height > 0) sacar(el); } // un diálogo escondido es parte de la página: se abre con un clic
   for (const el of [...document.querySelectorAll("body *")]) {
     if (!el.isConnected) continue;
     const cs = getComputedStyle(el);
@@ -79,7 +79,9 @@ export function sacarCarteles() {
   return sacados;
 }
 
-// Captura cada referencia de lamina.json ("referencias": [{ nombre, url, selector?, cuantas?, buscar?, ancho?, alto? }]):
+// Captura cada referencia de lamina.json ("referencias": [{ nombre, url, selector?, cuantas?, buscar?, clic?, capturar?, ancho?, alto? }]):
+// con "clic" (texto o expresión regular del botón, o una lista de pasos) aprieta y captura lo que aparece ("capturar",
+// un selector; por defecto diálogos, menús y popovers): para componentes que están detrás de un botón.
 // con "selector", los primeros elementos que se ven (el componente, no la página); con "buscar" (expresión regular),
 // lleva a la vista el primer botón o link cuyo nombre coincide (p. ej. "next|siguiente"); si no, la pantalla.
 export async function investigar(l, solo) {
@@ -112,6 +114,23 @@ function pistas() {
   }
   const clases = Object.entries(cuenta).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `.${k} (${n})`);
   return { textos, clases };
+}
+
+// Componentes que se abren con un clic: una referencia con uno de estos nombres y sin "clic" se captura cerrada.
+const SE_ABRE = /modal|dialog|di[aá]logo|popover|dropdown|desplegable|\bmen[uú]\b|tooltip|drawer|toast|alert|sheet/i;
+const ABIERTO = "[role=dialog], [role=alertdialog], dialog[open], [role=menu], [role=listbox], [popover]:popover-open";
+// El primer botón, link o ítem visible cuyo texto, aria-label o título coincide con el texto o la expresión regular.
+async function buscarClic(pg, paso) {
+  const ok = await pg.evaluate(src => {
+    document.querySelectorAll("[data-ds-clic]").forEach(e => e.removeAttribute("data-ds-clic"));
+    let re; try { re = new RegExp(src, "i"); } catch { re = new RegExp(src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); }
+    const vis = el => { const c = el.getBoundingClientRect(); return c.width > 8 && c.height > 8; };
+    const t = el => [el.getAttribute("aria-label"), el.title, el.value, el.textContent].join(" ").replace(/\s+/g, " ").trim();
+    const el = [...document.querySelectorAll("button, a, summary, [role=button], [role=menuitem], [role=tab], input[type=button], input[type=submit]")].find(e => vis(e) && re.test(t(e)));
+    if (el) { el.setAttribute("data-ds-clic", "1"); el.scrollIntoView({ block: "center" }); }
+    return !!el;
+  }, String(paso)).catch(() => false);
+  return ok ? pg.locator("[data-ds-clic]").first() : null;
 }
 
 async function capturar(b, r, dir) {
@@ -148,7 +167,35 @@ async function capturar(b, r, dir) {
       }
       await pg.waitForTimeout(1500);
     }
-    if (r.selector) {
+    if (r.clic) {
+      for (const paso of [].concat(r.clic)) {
+        const bt = await buscarClic(pg, paso);
+        if (!bt) {
+          const p = await pg.evaluate(pistas).catch(() => null);
+          res.aviso = `no encontré el botón «${paso}» para abrirlo` + (p?.textos.length ? `; botones y links a la vista: ${p.textos.map(t => `«${t}»`).join(", ")}` : "");
+          break;
+        }
+        await bt.click({ timeout: 5000 }).catch(e => { res.aviso = `no pude apretar «${paso}»: ${String(e.message).split("\n")[0].slice(0, 100)}`; });
+        if (res.aviso) break;
+        await pg.waitForTimeout(700);
+      }
+      if (!res.aviso) {
+        const sel = r.capturar || ABIERTO;
+        const el = pg.locator(sel).filter({ visible: true }).first();
+        try {
+          await el.waitFor({ state: "visible", timeout: 5000 });
+          await pg.waitForTimeout(600);
+          await el.screenshot({ path: path.join(dir, `${nombre}-1.png`) }); res.capturas.push(`${nombre}-1.png`);
+        } catch {
+          const p = await pg.evaluate(pistas).catch(() => null);
+          res.aviso = `apreté pero no apareció nada con «${sel}»: va la pantalla` + (p?.textos.length ? `; botones y links a la vista: ${p.textos.map(t => `«${t}»`).join(", ")}` : "");
+        }
+      }
+    } else if (SE_ABRE.test(`${r.nombre || ""} ${r.url}`) && !r.buscar && !r.selector) {
+      res.sinAbrir = true;
+      res.aviso = 'parece un componente que se abre con un clic y se capturó sin abrirlo: sumá "clic" (el botón) y "capturar" (lo que aparece) en lamina.json';
+    }
+    if (r.selector && !res.capturas.length) {
       for (const el of await pg.locator(r.selector).all()) {
         if (res.capturas.length >= (r.cuantas || 1)) break;
         const c = await el.boundingBox().catch(() => null);
