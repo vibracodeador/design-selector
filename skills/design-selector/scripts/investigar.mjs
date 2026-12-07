@@ -65,11 +65,15 @@ export function sacarCarteles() {
   const vw = innerWidth, vh = innerHeight, sacados = [];
   const cartel = /cookie|consent|onetrust|didomi|klaviyo|popup|pop-up|modal|newsletter|overlay|backdrop|geo-?(modal|popup|redirect)|country-?(selector|modal|popup)|intercom|chat-?widget/i;
   const sacar = el => { sacados.push((el.id || el.tagName).slice(0, 30)); el.remove(); };
-  for (const el of document.querySelectorAll("dialog[open], [aria-modal='true'], [role='dialog'], [role='alertdialog']")) { const c = el.getBoundingClientRect(); if (c.width > 0 && c.height > 0) sacar(el); } // un diálogo escondido es parte de la página: se abre con un clic
+  // Lo escondido (sin tamaño, visibility: hidden u opacity 0, también por un padre) es parte de la página: un diálogo
+  // que se abre con un clic. Los sistemas de diseño dejan la ventana cerrada en la página, fija e invisible
+  // (Carbon: .cds--modal); si se saca, el clic de "clic" después no abre nada.
+  const seVe = el => { const c = el.getBoundingClientRect(); return c.width > 0 && c.height > 0 && (el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true); };
+  for (const el of document.querySelectorAll("dialog[open], [aria-modal='true'], [role='dialog'], [role='alertdialog']")) if (seVe(el)) sacar(el);
   for (const el of [...document.querySelectorAll("body *")]) {
     if (!el.isConnected) continue;
     const cs = getComputedStyle(el);
-    if (cs.position !== "fixed") continue;
+    if (cs.position !== "fixed" || !seVe(el)) continue;
     const r = el.getBoundingClientRect(), nombre = `${el.id} ${typeof el.className === "string" ? el.className : ""}`;
     const alfa = +(cs.backgroundColor.match(/rgba\([^)]*,\s*([\d.]+)\)/)?.[1] ?? 1);
     if (cartel.test(nombre) || (r.top > vh * 0.55 && r.height < vh * 0.45)
@@ -80,7 +84,8 @@ export function sacarCarteles() {
 }
 
 // Captura cada referencia de lamina.json ("referencias": [{ nombre, url, selector?, cuantas?, buscar?, clic?, capturar?, ancho?, alto? }]):
-// con "clic" (texto o expresión regular del botón, o una lista de pasos) aprieta y captura lo que aparece ("capturar",
+// con "clic" (texto o expresión regular del botón, { boton, despues } para el de una sección, o una lista de pasos)
+// aprieta y captura lo que aparece ("capturar",
 // un selector; por defecto diálogos, menús y popovers): para componentes que están detrás de un botón.
 // con "selector", los primeros elementos que se ven (el componente, no la página); con "buscar" (expresión regular),
 // lleva a la vista el primer botón o link cuyo nombre coincide (p. ej. "next|siguiente"); si no, la pantalla.
@@ -119,17 +124,30 @@ function pistas() {
 // Componentes que se abren con un clic: una referencia con uno de estos nombres y sin "clic" se captura cerrada.
 const SE_ABRE = /modal|dialog|di[aá]logo|popover|dropdown|desplegable|\bmen[uú]\b|tooltip|drawer|toast|alert|sheet/i;
 const ABIERTO = "[role=dialog], [role=alertdialog], dialog[open], [role=menu], [role=listbox], [popover]:popover-open";
+// Un paso de "clic" es el texto del botón o { "boton": …, "despues": … }: el primer botón que coincide DESPUÉS del
+// primer título (h1–h6) que coincide con "despues". Sirve en las páginas de ejemplos, donde cada sección repite el
+// mismo botón («Open modal» en Default, Warning, Danger…) y el primero abre otra cosa.
+const pasoClic = p => (p && typeof p === "object" ? { boton: String(p.boton), despues: p.despues && String(p.despues) } : { boton: String(p) });
+const nombrePaso = p => { const { boton, despues } = pasoClic(p); return despues ? `${boton}» después de «${despues}` : boton; };
 // El primer botón, link o ítem visible cuyo texto, aria-label o título coincide con el texto o la expresión regular.
 async function buscarClic(pg, paso) {
-  const ok = await pg.evaluate(src => {
+  const ok = await pg.evaluate(({ boton, despues }) => {
     document.querySelectorAll("[data-ds-clic]").forEach(e => e.removeAttribute("data-ds-clic"));
-    let re; try { re = new RegExp(src, "i"); } catch { re = new RegExp(src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); }
+    const regex = s => { try { return new RegExp(s, "i"); } catch { return new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"); } };
+    const re = regex(boton);
     const vis = el => { const c = el.getBoundingClientRect(); return c.width > 8 && c.height > 8; };
     const t = el => [el.getAttribute("aria-label"), el.title, el.value, el.textContent].join(" ").replace(/\s+/g, " ").trim();
-    const el = [...document.querySelectorAll("button, a, summary, [role=button], [role=menuitem], [role=tab], input[type=button], input[type=submit]")].find(e => vis(e) && re.test(t(e)));
+    let desde = null;
+    if (despues) {
+      const rt = regex(despues);
+      desde = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6, [role=heading]")].find(h => rt.test(h.textContent.replace(/\s+/g, " ").trim()));
+      if (!desde) return false;
+    }
+    const el = [...document.querySelectorAll("button, a, summary, [role=button], [role=menuitem], [role=tab], input[type=button], input[type=submit]")]
+      .find(e => vis(e) && re.test(t(e)) && (!desde || desde.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING));
     if (el) { el.setAttribute("data-ds-clic", "1"); el.scrollIntoView({ block: "center" }); }
     return !!el;
-  }, String(paso)).catch(() => false);
+  }, pasoClic(paso)).catch(() => false);
   return ok ? pg.locator("[data-ds-clic]").first() : null;
 }
 
@@ -172,10 +190,10 @@ async function capturar(b, r, dir) {
         const bt = await buscarClic(pg, paso);
         if (!bt) {
           const p = await pg.evaluate(pistas).catch(() => null);
-          res.aviso = `no encontré el botón «${paso}» para abrirlo` + (p?.textos.length ? `; botones y links a la vista: ${p.textos.map(t => `«${t}»`).join(", ")}` : "");
+          res.aviso = `no encontré el botón «${nombrePaso(paso)}» para abrirlo` + (p?.textos.length ? `; botones y links a la vista: ${p.textos.map(t => `«${t}»`).join(", ")}` : "");
           break;
         }
-        await bt.click({ timeout: 5000 }).catch(e => { res.aviso = `no pude apretar «${paso}»: ${String(e.message).split("\n")[0].slice(0, 100)}`; });
+        await bt.click({ timeout: 5000 }).catch(e => { res.aviso = `no pude apretar «${nombrePaso(paso)}»: ${String(e.message).split("\n")[0].slice(0, 100)}`; });
         if (res.aviso) break;
         await pg.waitForTimeout(700);
       }

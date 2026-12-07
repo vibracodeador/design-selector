@@ -69,7 +69,7 @@
     { "nombre": "swiper-flechas", "url": "https://swiperjs.com/demos/020-navigation/core.html", "ancho": 1100, "alto": 560 },
     { "nombre": "splide", "url": "https://splidejs.com/", "selector": ".splide", "cuantas": 2 },
     { "nombre": "apple-store", "url": "https://www.apple.com/store", "buscar": "next|siguiente" },
-    { "nombre": "atlassian-peligro", "url": "https://atlassian.design/components/modal-dialog/examples", "clic": "Open modal", "capturar": "[role=dialog], [role=alertdialog]" }
+    { "nombre": "atlassian-peligro", "url": "https://atlassian.design/components/modal-dialog/examples", "clic": { "boton": "Open modal", "despues": "^Danger$" }, "capturar": "[role=dialog], [role=alertdialog]" }
   ],
   "opciones": [
     { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://…",
