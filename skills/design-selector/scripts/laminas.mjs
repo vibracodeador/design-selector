@@ -56,6 +56,10 @@ function leerCuerpo(req) {
   });
 }
 
+// La versión de la skill: un servidor que sigue andando después de actualizarla sirve la página de la versión vieja
+// (sin los botones nuevos), así que `abrir` lo compara con la suya y lo reemplaza si es más viejo.
+const VERSION = (() => { try { return JSON.parse(fs.readFileSync(fileURLToPath(new URL("../../../.claude-plugin/plugin.json", import.meta.url)), "utf8")).version || "0"; } catch { return "0"; } })();
+const masViejo = (a, b) => { const x = String(a || "0").split(".").map(Number), y = String(b || "0").split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
 function servir() {
   const permitidos = new Set([`127.0.0.1:${PUERTO}`, `localhost:${PUERTO}`]);
   const srv = http.createServer(async (req, res) => {
@@ -68,7 +72,7 @@ function servir() {
       }
       const u = new URL(req.url, BASE), p = decodeURIComponent(u.pathname);
       let m;
-      if (p === "/api/hola") { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ app: "design-selector", carpeta: CARPETA })); }
+      if (p === "/api/hola") { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ app: "design-selector", carpeta: CARPETA, version: VERSION })); }
       if (p === "/") return html(res, docIndice());
       if (p === "/sistema.css") { res.writeHead(200, { "content-type": "text/css", "cache-control": "no-store" }); return res.end(sistemaCss()); }
       if ((m = p.match(/^\/letras\/([^/]+)$/)) && LETRAS) return mandarArchivo(res, path.join(LETRAS, path.basename(m[1])));
@@ -150,9 +154,17 @@ async function buscarServidor() {
   throw new Error(`Los puertos ${PUERTO} a ${PUERTO + 19} están ocupados`);
 }
 async function asegurarServidor() {
-  const p = await buscarServidor();
+  let p = await buscarServidor();
   BASE = `http://127.0.0.1:${Math.abs(p)}`;
-  if (p > 0) return;
+  if (p > 0) {
+    if (!masViejo((await quienAtiende(p))?.version, VERSION)) return;
+    // Servidor de una versión anterior (con la página vieja): se apaga y se levanta este, en el mismo puerto.
+    await fetch(`${BASE}/api/parar`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {});
+    const apagado = Date.now() + 5000;
+    while (Date.now() < apagado && (await quienAtiende(p)) !== null) await esperarMs(100);
+    if ((await quienAtiende(p)) !== null) throw new Error(`El servidor del puerto ${p} es de una versión vieja y no se apagó: cerralo a mano (node laminas.mjs parar).`);
+    p = -p;
+  }
   fs.mkdirSync(CARPETA, { recursive: true });
   const log = fs.openSync(path.join(CARPETA, ".servidor.log"), "a");
   spawn(process.execPath, [fileURLToPath(import.meta.url), "servir"], { cwd: RAIZ, env: { ...process.env, LAMINAS_PUERTO: String(-p), LAMINAS_RAIZ: RAIZ }, detached: true, stdio: ["ignore", log, log], windowsHide: true }).unref();

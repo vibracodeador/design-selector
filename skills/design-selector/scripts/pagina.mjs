@@ -143,6 +143,9 @@ body.pc .barra,body.pc .panel,body.pc .bpc,body.foto .barra,body.foto .panel,bod
   :root{--panel:0px}
   .panel{position:static;width:auto;box-shadow:none;border-top:1px solid var(--l);margin-bottom:96px}
   .panel .cuerpo{overflow:visible}
+  /* Sin panel fijo, los botones quedarían al final de la página: con algo marcado, el pie queda fijo sobre la barra (botones arriba) */
+  .panel .pie:has(.general){position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:25;max-height:45vh;overflow:auto;background:var(--s);box-shadow:0 -1px 0 var(--l),0 -8px 24px rgb(0 0 0/.08)}
+  .panel .pie:has(.general) .botones{order:-1}
 }
 @media (max-width:700px){
   .barra{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:none}
