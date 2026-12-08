@@ -35,7 +35,7 @@ test("«Iterar sobre lo marcado» queda a la vista, adentro de la ventana y sin 
   const puerto = 5200 + Math.floor(Math.random() * 90);
   const { raiz, srv } = await servidor(puerto);
   try {
-    for (const [ancho, alto] of [[1920, 1080], [1440, 900], [800, 600], [390, 800]]) {
+    for (const [ancho, alto] of [[1920, 1080], [1440, 900], [800, 600], [800, 480], [390, 800]]) {
       for (const comparar of [false, true]) for (const variasOpciones of [false, true]) {
         const pg = await b.newPage({ viewport: { width: ancho, height: alto } });
         const donde = `${ancho}x${alto}${comparar ? " comparar" : ""}${variasOpciones ? " varias opciones" : ""}`;

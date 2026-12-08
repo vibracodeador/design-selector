@@ -161,6 +161,9 @@ body.pc .barra,body.pc .panel,body.pc .bpc,body.foto .barra,body.foto .panel,bod
   /* Sin panel fijo, los botones quedarían al final de la página: con algo marcado, el pie queda fijo sobre la barra (botones arriba) */
   .panel .pie:has(.general){position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));z-index:25;max-height:45vh;overflow:auto;background:var(--s);box-shadow:0 -1px 0 var(--l),0 -8px 24px rgb(0 0 0/.08)}
   .panel .pie:has(.general) .botones{order:-1}
+  /* Lo que se trae a la vista (foco, tab, scrollIntoView) queda entre el zoom fijo de arriba y la barra y el pie fijos de abajo, no debajo de ellos */
+  html{scroll-padding:60px 0 calc(80px + env(safe-area-inset-bottom))}
+  html:has(.panel .pie .general){scroll-padding-bottom:calc(45vh + 80px + env(safe-area-inset-bottom))}
 }
 @media (max-width:700px){
   .barra{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom));transform:none}
