@@ -25,10 +25,11 @@ node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   # carpeta
 node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png
 node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera]   # captura de la parte visible + revisión automática
-node S abrir <nombre>                                    # revisa, levanta el servidor y la abre en el navegador; imprime el link
+node S abrir <nombre>                                    # exige revision.md del revisor, revisa, levanta el servidor y la abre; imprime el link
 node S preparar                                          # instala Playwright y Chromium, una sola vez por máquina
 node S esperar <nombre> --tope 900                       # termina cuando elige, o al toque si ya eligió y no se leyó (2: tope)
-node S leer <nombre>                                     # la elección guardada
+node S leer <nombre>                                     # la elección guardada, con lo que descartó
+node S descartes                                         # lo que descartó en todas las láminas (no se reusa)
 node S estetica <nombre> [opcion]                        # la estética elegida pasa a todas las láminas
 node S parar                                             # apaga el servidor (después de cambiar laminas.config.json)
 ```
@@ -63,9 +64,14 @@ node S parar                                             # apaga el servidor (de
   proponer otra fuente; nunca seguir como si nada. Los links que `abrir` no pudo comprobar también se le avisan.
 - **Mirar las capturas poco:** una `foto` (la parte visible, ~1440 × 900; la página entera solo con `--entera`, a
   pedido) y una mirada con la lista de revisión; cada captura mirada suma un paso entero al gasto.
-- **Revisar antes de mostrar:** cada problema que marca la revisión automática se arregla; un «aviso» también, salvo
-  razón (y se le dice al usuario por qué). `abrir` se niega con código 4 (lámina no investigada) o 5 (problema sin
-  arreglar); `--igual` solo si es a propósito, y se le dice al usuario.
+- **Revisar antes de mostrar, con un agente revisor:** toda lámina pasa por una revisión de diseño hecha por un
+  agente aparte (no por el chat que la armó), que deja `revision.md`; se aplica lo que marca. Cada problema de la
+  revisión automática también se arregla; un «aviso», salvo razón (y se le dice al usuario por qué). `abrir` se niega
+  con código 4 (lámina no investigada), 6 (falta la revisión del agente: sin salida, ni con `--igual`) o 5 (problema
+  sin arreglar; `--igual` solo si es a propósito, y se le dice al usuario).
+- **Lo descartado no vuelve:** lo que el usuario descartó (opción entera o característica) no se reusa en ninguna
+  lámina siguiente, ni junto ni por separado. `leer` y `esperar` lo listan («DESCARTÓ»), `nueva` recuerda lo de las
+  láminas anteriores y `descartes` lo lista todo.
 - **Solo lo elegido sigue** a Figma o al código; con «ITERAR» no se pasa nada: se arma otra lámina.
 - Con la lámina abierta, `esperar` en segundo plano (Bash `run_in_background`); el chat lleva el link y una línea de
   qué se decide.
@@ -81,7 +87,7 @@ node S parar                                             # apaga el servidor (de
 3. **Estándar:** `pasos/investigar.md`, al final.
 4. **Armar las opciones y `lamina.json`:** `nueva`, y leé `pasos/armar.md` (la base de lámina, reglas de cada campo, fotos, íconos, formato del
    JSON, `marca`, `ancho`, `columnas`, `confirmacion`). El repo trae un ejemplo en `ejemplo/`.
-5. **Revisar antes de mostrar:** leé `pasos/revisar.md` (`foto`, cómo se lee la revisión agrupada, lista de 10
-   puntos, revisión del usuario si la tiene).
+5. **Revisar antes de mostrar:** leé `pasos/revisar.md` (`foto`, cómo se lee la revisión agrupada, el agente revisor
+   obligatorio con su `revision.md`, lista de 10 puntos, revisión del usuario si la tiene).
 6. **Mostrar y esperar:** leé `pasos/elegir-y-esperar.md` (`abrir`, `esperar`, la página, `eleccion.json`).
 7. **Aplicar lo elegido** (mezcla de cambios sueltos, «cambios generales», ITERAR): el mismo archivo.

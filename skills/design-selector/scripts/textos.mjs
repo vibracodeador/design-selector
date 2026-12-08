@@ -23,6 +23,9 @@ export const TEXTOS = {
     ningunaSirve: "Ninguna me sirve", cambiosPara: "Cambios para", opcional: "(opcional)",
     listo: "Listo", claudeLoVe: "Claude ya lo ve. Podés cerrar esta pestaña.",
     elegiste: "Elegiste", ningunaSirvio: "Marcaste que ninguna sirve", noGuardo: "No se pudo guardar", sinServidor: "el servidor no responde.",
+    descartar: "Descartar", descartarOpcion: "Descartar la opción", recuperar: "Recuperar", descartada: "Descartada",
+    descartarTitulo: "No me gusta: Claude no lo vuelve a usar en las láminas siguientes", recuperarTitulo: "Volver a tenerlo en cuenta",
+    descartadoAviso: "Descartado: Claude no lo vuelve a usar", recuperadoAviso: "Vuelve a contar",
   },
   en: {
     laminas: "Option boards", sinLaminas: "No boards yet.", opcionesN: "options", elegidaN: "chosen", ninguna: "none", sinElegir: "Not chosen",
@@ -46,6 +49,9 @@ export const TEXTOS = {
     ningunaSirve: "None of these work", cambiosPara: "Changes for", opcional: "(optional)",
     listo: "Done", claudeLoVe: "Claude can see it now. You can close this tab.",
     elegiste: "You chose", ningunaSirvio: "You marked that none of them work", noGuardo: "Couldn't save", sinServidor: "the server isn't responding.",
+    descartar: "Discard", descartarOpcion: "Discard the option", recuperar: "Bring back", descartada: "Discarded",
+    descartarTitulo: "I don't like it: Claude won't use it again in the next boards", recuperarTitulo: "Take it into account again",
+    descartadoAviso: "Discarded: Claude won't use it again", recuperadoAviso: "It counts again",
   },
 };
 

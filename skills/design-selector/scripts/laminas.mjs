@@ -10,9 +10,10 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
   node laminas.mjs foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera] [--salida x.png]   captura de la parte visible (ancho x alto); --entera, la página entera
-  node laminas.mjs abrir [nombre] [--igual]     revisa cada opción y, si no hay problemas, abre la lámina en el navegador
+  node laminas.mjs abrir [nombre] [--igual]     con revision.md del revisor, revisa cada opción y, si no hay problemas, abre la lámina en el navegador
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (código 2 si vence el tope)
-  node laminas.mjs leer <nombre>                muestra la elección guardada
+  node laminas.mjs leer <nombre>                muestra la elección guardada (con lo descartado)
+  node laminas.mjs descartes                    lo que el usuario descartó en todas las láminas (no reusar)
   node laminas.mjs estetica <nombre> [opcion]  la opción elegida (o la indicada) pasa a ser la estética de todas las láminas
   node laminas.mjs parar                        apaga el servidor de este proyecto (después de cambiar la configuración)
   node laminas.mjs servir                       el servidor en primer plano
@@ -22,8 +23,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { controlarFuentes, comprobarEnlaces, enlacesDe } from "./control.mjs";
-import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe } from "./config.mjs";
+import { controlarFuentes, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
+import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe, listar } from "./config.mjs";
 import { guardarEstetica } from "./estetica.mjs";
 import { nuevaLamina } from "./nueva.mjs";
 import { revisar, textoRevision } from "./revisar.mjs";
@@ -96,7 +97,7 @@ function servir() {
         res.write(": hola\n\n");
         let t;
         const w = fs.watch(dirDe(m[1]), (_, archivo) => {
-          if (!archivo || /^(eleccion|historial|referencias|foto)/.test(archivo)) return;
+          if (!archivo || /^(eleccion|historial|referencias|foto|revision)/.test(archivo)) return;
           clearTimeout(t); t = setTimeout(() => res.write("data: cambio\n\n"), 150);
         });
         const latido = setInterval(() => res.write(": .\n\n"), 25000);
@@ -120,7 +121,15 @@ function servir() {
         const iterar = b.iterar === true;
         const desde = !iterar ? [] : cambios.length ? [...new Set(cambios.map(c => c.opcion))] : l.opciones.filter(x => x.id === b.desde).map(x => x.id);
         if (iterar && !desde.length) { res.writeHead(400); return res.end("iterar necesita una opción de partida o cambios marcados"); }
-        const e = { ...(iterar ? { iterar: true, desde } : {}), opcion: iterar ? null : o?.id || null, rotulo: iterar ? null : o?.rotulo || null, cambios, notas, nota: iterar ? "" : String(b.nota || "").slice(0, 2000), ...(String(b.general || "").trim() ? { general: String(b.general).trim().slice(0, 2000) } : {}), hora: new Date().toISOString() };
+        // Lo que descartó (opciones enteras o cambios sueltos): no se reusa en las vueltas siguientes
+        const bd = b.descartes && typeof b.descartes === "object" ? b.descartes : {};
+        const dOpciones = [...new Set(Array.isArray(bd.opciones) ? bd.opciones : [])].map(id => l.opciones.find(x => x.id === id)).filter(Boolean).map(x => ({ opcion: x.id, rotulo: x.rotulo || "" }));
+        const dCambios = (Array.isArray(bd.cambios) ? bd.cambios : []).slice(0, 120).map(c => {
+          const x = l.opciones.find(y => y.id === c?.opcion), t = x?.cambios?.[Number(c.i)];
+          return t && !dOpciones.some(d => d.opcion === x.id) ? { opcion: x.id, cambio: t } : null;
+        }).filter(Boolean);
+        const descartadas = dOpciones.length || dCambios.length ? { descartadas: { opciones: dOpciones, cambios: dCambios } } : {};
+        const e = { ...(iterar ? { iterar: true, desde } : {}), opcion: iterar ? null : o?.id || null, rotulo: iterar ? null : o?.rotulo || null, cambios, notas, nota: iterar ? "" : String(b.nota || "").slice(0, 2000), ...(String(b.general || "").trim() ? { general: String(b.general).trim().slice(0, 2000) } : {}), ...descartadas, hora: new Date().toISOString() };
         const d = dirDe(l.nombre);
         fs.writeFileSync(path.join(d, "eleccion.json"), JSON.stringify(e, null, 2));
         fs.appendFileSync(path.join(d, "historial.jsonl"), JSON.stringify(e) + "\n");
@@ -206,8 +215,21 @@ const fLeida = n => path.join(dirDe(n), "eleccion-leida.txt");
 const marcarLeida = (n, e) => { if (e?.hora) fs.writeFileSync(fLeida(n), e.hora); };
 const sinLeer = (n, e) => !!e?.hora && (fs.existsSync(fLeida(n)) ? fs.readFileSync(fLeida(n), "utf8").trim() : "") !== e.hora;
 
+// Lo descartado, en renglones: «G1 entera («rótulo»)» o «G3: <cambio>».
+const lineasDescarte = d => [...(d?.opciones || []).map(x => `${x.opcion} entera${x.rotulo ? ` («${x.rotulo}»)` : ""}`), ...(d?.cambios || []).map(x => `${x.opcion}: ${x.cambio}`)];
+const conDescartes = (e, s) => {
+  const ls = lineasDescarte(e.descartadas);
+  return ls.length ? `${s}\nDESCARTÓ (no reusar en las vueltas siguientes, ni juntas ni por separado):${ls.map(x => `\n- ${x}`).join("")}` : s;
+};
+// Lo descartado en todas las láminas del proyecto (la última elección de cada una), para no volver a ofrecerlo.
+const descartesDelProyecto = () => listar().flatMap(l => lineasDescarte(l.eleccion?.descartadas).map(x => `${l.nombre} · ${x}`));
+
 const resumen = e => {
   if (!e) return "sin elegir";
+  const s = resumenSolo(e);
+  return conDescartes(e, s.replace(/\n\(([^)]*)\)$/, "")) + `\n(${e.hora})`;
+};
+const resumenSolo = e => {
   const c = e.cambios || [];
   if (e.iterar) {
     // No eligió: pide otra vuelta. Las notas de cada opción son lo que quiere que cambie en la próxima.
@@ -248,6 +270,12 @@ try {
       } catch {}
     }
     if (faltan.length) { console.error("No se abre: la lámina no está investigada.\n- " + faltan.join("\n- ")); process.exit(4); }
+    // La revisión de diseño por agente es obligatoria, también en una de confirmación: sin ella no se abre, ni con --igual.
+    if (l) {
+      const fRev = path.join(dirDe(n), ARCHIVO_REVISION);
+      const sinRevision = controlarRevision(l, fs.existsSync(fRev) ? fs.readFileSync(fRev, "utf8") : null);
+      if (sinRevision.length) { console.error("No se abre: falta la revisión de diseño (pasos/revisar.md).\n- " + sinRevision.join("\n- ")); process.exit(6); }
+    }
     await asegurarServidor();
     // La misma revisión automática de `foto`, como última guardia: el usuario no ve una lámina con problemas medibles,
     // y después de arreglar no hace falta otra `foto` para confirmar.
@@ -342,6 +370,11 @@ try {
     try { r = nuevaLamina(n, letra, cant, { ancho: opt("ancho", ANCHO), idioma: opt("idioma") }); } catch (e) { console.error(e.message); process.exit(1); }
     console.log(`${r.dir}\n  lamina.json · ${letra}1.html…${letra}${cant}.html (los escribe armar.mjs) · estilo.css (base de la skill + la del proyecto, y abajo lo propio) · armar.mjs (solo DATOS y OPCIONES)\n  base del proyecto: ${r.base} (estilo.css, iconos.json, fotos y archivos compartidos)`);
     if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (pasos/estetica.md).");
+    const ds = descartesDelProyecto();
+    if (ds.length) console.log(`Descartado por el usuario en láminas anteriores (no lo vuelvas a ofrecer):${ds.slice(0, 30).map(x => `\n- ${x}`).join("")}${ds.length > 30 ? `\n… y ${ds.length - 30} más: comando descartes` : ""}`);
+  } else if (cmd === "descartes") {
+    const ds = descartesDelProyecto();
+    console.log(ds.length ? `Descartado por el usuario (no reusar):${ds.map(x => `\n- ${x}`).join("")}` : "No descartó nada todavía.");
   } else console.log(USO);
 } catch (e) {
   console.error(String(e.message || e));

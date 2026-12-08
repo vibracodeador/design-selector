@@ -3,7 +3,11 @@
 **Leé:** este archivo y la salida de `foto <nombre>` (la revisión agrupada y UNA captura, la parte visible).
 **No cargues:** capturas de página entera (`--entera` solo si el recorte no alcanza), `foto` repetido para confirmar arreglos (`abrir` ya revisa), `armar.md` y los demás pasos.
 
-La skill trae su propia revisión; si el usuario ya tiene una de diseño, se usa también (último punto).
+La skill trae su propia revisión; si el usuario ya tiene una de diseño, se usa también (último punto). **Toda lámina
+pasa además por un agente revisor** (abajo): el chat que la armó no ve sus propios errores (un play grande suelto sobre
+el mapa, mirado solo con la captura, pasó derecho). Sin su `revision.md`, `abrir` no abre (código 6).
+
+Orden: `foto` → arreglar lo que marca → **agente revisor** → aplicar → `abrir`.
 
 - **Una** `foto <nombre>`: saca la captura de todas las opciones juntas y **revisa sola cada una** a su ancho real: lo
   que se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, los botones de solo ícono sin
@@ -38,3 +42,27 @@ La skill trae su propia revisión; si el usuario ya tiene una de diseño, se usa
   lista ya incluye estos 10 puntos, se mira la captura con la suya y no dos veces. `foto` y `abrir` revisan igual.
   Otras skills de diseño sueltas (`impeccable`, `hallmark`, `emil-design-eng`…) suman una segunda mirada, pero no
   reemplazan esta lista. Nunca se le pide que instale nada.
+
+## El agente revisor (obligatorio, en cada lámina)
+
+Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer plano, con un modelo de revisión, p. ej.
+`model: "sonnet"`) revisa cada opción. No la hace el chat que armó la lámina. Brief (completar lo de `<…>`):
+
+> Revisá la lámina `<carpeta de la lámina>` (opciones `<A1…An>`: `<A1>.html`…, `estilo.css`, `armar.mjs`, y en
+> `lamina.json` qué propone cada una). Para verlas: `node <S> foto <nombre> --opcion <id> --salida <carpeta>/revision-<id>.png`,
+> una por opción, y nada más pesado. Leé SOLO esta lista de 10 puntos: `<ruta de pasos/revisar.md>` (y, si el usuario
+> tiene una skill de revisión de diseño, su lista de reglas: `<ruta>`). Lo que pidió el usuario: «<literal>». Ya
+> elegido, fuera de discusión: `<estética, piezas elegidas en láminas anteriores>`. Descartado, que no debe volver:
+> `<salida de descartes, o «nada»>`. La revisión automática dejó sin arreglar: `<renglones o «nada»>`. Juzgá cada
+> opción por separado: jerarquía (qué se mira primero), agrupamiento y alineación de los controles, piezas sueltas o
+> raras, textos cortados, áreas de toque, contraste sobre fotos o mapas, y si entre opciones cambia solo lo que se
+> decide. No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
+> por opción (lo que está mal, con medida y selector o función a cambiar, y el número de punto de la lista) y
+> respondé en ≤ 15 renglones con los arreglos.
+
+- Se aplica lo que marca (en `estilo.css` o en `armar.mjs`, no opción por opción) y al final de `revision.md` se
+  agrega **`## Aplicado`**: lo arreglado y lo que quedó, con su razón (p. ej. un texto que el usuario dictó exacto).
+  Lo que choca con algo que el usuario ya eligió no se cambia solo: se le cuenta al mostrar.
+- `abrir` no abre (código 6, sin `--igual` que valga) si falta `revision.md`, si una opción no tiene su sección o si
+  falta `## Aplicado`. Si después se agrega o rehace una opción, vuelve a pasar por el revisor.
+- Al mostrar, una línea con lo que marcó el revisor y qué se arregló por eso.

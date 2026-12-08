@@ -80,6 +80,21 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 .cambio:has(input[type=checkbox]:checked) .cnota{display:block}
 .cnota::placeholder,.campo input::placeholder{color:var(--t3)}
 @media (hover:hover){.cambio:not(:has(input:checked)):hover{background:var(--l2)}}
+/* Descartar: lo que no le gusta queda tachado y no se puede marcar; Claude no lo vuelve a usar en las láminas siguientes */
+.cambio{position:relative}
+.cambio label{padding-right:40px}
+.desc{all:unset;position:absolute;right:4px;top:4px;display:grid;place-items:center;width:28px;height:28px;border-radius:7px;color:var(--t3);cursor:pointer;transition:background-color .15s,color .15s}
+.desc svg{width:16px;height:16px}
+@media (hover:hover){.desc:hover{background:var(--l2);color:var(--t)}}
+.desc:focus-visible{outline:2px solid var(--a)}
+.etq .ecab .desc{position:static;flex:none;margin-left:auto;align-self:center}
+.cambio.descartado label{cursor:default;color:var(--t3)}
+.cambio.descartado label span{text-decoration:line-through}
+.cambio.descartado input[type=checkbox]{opacity:.4}
+.tit .fila-id{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
+.pastilla.descartada{background:var(--l2);color:var(--t3)}
+.carta.descartada{opacity:.35}
+.btn[disabled]{opacity:.45;cursor:default;pointer-events:none}
 /* Barra de abajo, siempre a la vista: pasar de una a otra, escribir cambios y comparar */
 .barra{position:fixed;left:calc((100% - var(--panel)) / 2);bottom:16px;z-index:20;display:flex;align-items:center;gap:2px;padding:6px;width:min(760px,calc(100% - var(--panel) - 32px));background:var(--s);border-radius:14px;box-shadow:var(--sombra);transform:translateX(-50%)}
 .cual{white-space:nowrap;padding:0 6px;color:var(--t2);font-variant-numeric:tabular-nums}.cual b{color:var(--t)}
@@ -175,11 +190,15 @@ body.pc .barra,body.pc .panel,body.pc .bpc,body.foto .barra,body.foto .panel,bod
   .campo{min-width:56px}
   .barra .btn{padding:0 10px;margin-left:2px}
   .teclas{display:none}
+  .desc{width:40px;height:40px;top:0;right:0}
+  .cambio label{padding-right:48px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;transition-delay:0s!important}}
 `;
 
 const ICONOS = {
+  x: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>',
+  volver: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 5L4 8.5 7.5 12"/><path d="M4 8.5h7.5a4.5 4.5 0 010 9H9"/></svg>',
   izq: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l-5 5 5 5"/></svg>',
   der: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
   grilla: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
@@ -192,7 +211,7 @@ const ICONOS = {
 
 export function docLamina(l) {
   const t = textosDe(l.idioma, CONF.idioma);
-  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t }).replace(/</g, "\\u003c");
+  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t, IC: { x: ICONOS.x, volver: ICONOS.volver } }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · ${esc(t.laminas)}</title><style>${SHELL_CSS}</style></head><body>
 <button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="${esc(t.completa)}" title="${esc(t.completaTitulo)}">${ICONOS.completa}</button>
@@ -247,7 +266,13 @@ const validas = new Set(D.opciones.flatMap(o => o.cambios.map(c => clave(o, c)))
 for (const k of Object.keys(marcas)) if (!validas.has(k)) delete marcas[k];
 for (const k of Object.keys(notas)) if (!D.opciones.some(o => o.id === k)) delete notas[k];
 const cambioDe = k => { const [id, h] = k.split(":"), o = D.opciones.find(x => x.id === id), i = o ? o.cambios.findIndex(c => huella(c) === h) : -1; return { o, i, c: i >= 0 ? o.cambios[i] : "" }; };
-const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); mem.set("general", general); };
+// Lo descartado: "op:C1" (la opción entera) o la clave de un cambio. Va con la elección y Claude no lo reusa.
+const descartes = memJ("descartes", {});
+for (const k of Object.keys(descartes)) if (!validas.has(k) && !D.opciones.some(o => "op:" + o.id === k)) delete descartes[k];
+const opFuera = o => ("op:" + o.id) in descartes;
+const cFuera = (o, c) => opFuera(o) || clave(o, c) in descartes;
+for (const k of Object.keys(marcas)) { const { o, c } = cambioDe(k); if (o && cFuera(o, c)) delete marcas[k]; }
+const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); mem.set("general", general); mem.set("descartes", JSON.stringify(descartes)); };
 const VISTAS = T.vistas;
 let vista = VISTAS[mem.get("vista")] ? mem.get("vista") : "auto";
 if (FOTO) document.body.classList.add("foto");
@@ -264,12 +289,12 @@ const htmlPas = (o, extra = "") => '<span class="pastillas">' + pastillas(o).map
 // "entera" si eligió la opción, "partes" si eligió cambios sueltos de ella
 const elegida = o => { const e = D.eleccion; return !e ? "" : e.opcion === o.id ? "entera" : (e.cambios || []).some(c => c.opcion === o.id) ? "partes" : ""; };
 const marcaElegida = o => ({ entera: '<span class="pastilla elegida">' + T.elegida + '</span>', partes: '<span class="pastilla elegida">' + T.partesElegidas + '</span>' })[elegida(o)] || "";
-const estadoDe = o => { const nM = o.cambios.filter(c => clave(o, c) in marcas).length; return { entera: T.elegida, partes: T.elegisteParte }[elegida(o)] || (nM ? nM + " " + (nM === 1 ? T.cambioMarcado : T.cambiosMarcados) : T.sinElegir); };
+const estadoDe = o => { if (opFuera(o)) return T.descartada; const nM = o.cambios.filter(c => clave(o, c) in marcas).length; return { entera: T.elegida, partes: T.elegisteParte }[elegida(o)] || (nM ? nM + " " + (nM === 1 ? T.cambioMarcado : T.cambiosMarcados) : T.sinElegir); };
 const marcadas = () => Object.keys(marcas);
 // Repintar con innerHTML no tiene que sacarle el foco a quien usa el teclado: vuelve al botón equivalente
 function conFoco(fn) {
   const a = document.activeElement, d = a?.dataset || {};
-  const sel = d.elegir !== undefined ? '[data-elegir="' + d.elegir + '"]' : d.iterar !== undefined ? "[data-iterar]" : d.accion ? '[data-accion="' + d.accion + '"]' : a?.classList?.contains("op") ? '.op[data-i="' + d.i + '"]' : null;
+  const sel = d.elegir !== undefined ? '[data-elegir="' + d.elegir + '"]' : d.iterar !== undefined ? "[data-iterar]" : d.desc ? '[data-desc="' + d.desc + '"]' : d.descOp ? '[data-desc-op="' + d.descOp + '"]' : d.accion ? '[data-accion="' + d.accion + '"]' : a?.classList?.contains("op") ? '.op[data-i="' + d.i + '"]' : null;
   const enPie = !!a?.closest?.("#pie");
   fn();
   if (sel && !a.isConnected) (document.querySelector(sel) || (enPie && $("pie").querySelector(".btn")))?.focus({ preventScroll: true });
@@ -280,8 +305,10 @@ function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("v
 // Los cambios de una opción, cada uno con su casilla y el campo para pedirle algo (aparece al marcar)
 function htmlCambios(o) {
   if (!o.cambios.length) return '<p class="texto">' + escH(o.rotulo) + "</p>";
-  return '<ul class="cambios">' + o.cambios.map((c, i) => { const k = clave(o, c), si = k in marcas;
-    return '<li class="cambio"' + (o.marcas?.[i] ? ' data-cm="' + escH(o.id) + "|" + i + '"' : "") + '><label><input type="checkbox" data-k="' + k + '"' + (si ? " checked" : "") + "><span>" + escH(c) + '</span></label><input class="cnota" type="text" data-kn="' + k + '" value="' + escH(marcas[k] || "") + '" placeholder="' + escH(T.queCambiarias) + '" aria-label="' + escH(T.cambioPara) + ' ' + escH(o.id) + ": " + escH(c) + '"></li>'; }).join("") + "</ul>";
+  return '<ul class="cambios">' + o.cambios.map((c, i) => { const k = clave(o, c), fuera = cFuera(o, c), si = !fuera && k in marcas;
+    // Con la opción entera descartada, sus cambios van tachados sin botón propio (se recupera la opción)
+    const bDesc = opFuera(o) ? "" : '<button class="desc" data-desc="' + k + '" aria-label="' + escH((fuera ? T.recuperar : T.descartar) + ": " + c) + '" title="' + escH(fuera ? T.recuperarTitulo : T.descartarTitulo) + '">' + (fuera ? D.IC.volver : D.IC.x) + "</button>";
+    return '<li class="cambio' + (fuera ? " descartado" : "") + '"' + (o.marcas?.[i] ? ' data-cm="' + escH(o.id) + "|" + i + '"' : "") + '><label><input type="checkbox" data-k="' + k + '"' + (si ? " checked" : "") + (fuera ? " disabled" : "") + "><span>" + escH(c) + "</span></label>" + bDesc + '<input class="cnota" type="text" data-kn="' + k + '" value="' + escH(marcas[k] || "") + '" placeholder="' + escH(T.queCambiarias) + '" aria-label="' + escH(T.cambioPara) + ' ' + escH(o.id) + ": " + escH(c) + '"></li>'; }).join("") + "</ul>";
 }
 
 // Cartas: una por opción, todas cargadas desde el principio para pasar sin esperas
@@ -295,7 +322,11 @@ const cartas = D.opciones.map((o, i) => {
   f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); entradas(f.contentDocument, f); });
   return { c, e, o };
 });
-function pintarEtq() { cartas.forEach(({ e, o }) => { e.innerHTML = '<div class="ecab"><b>' + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span></div>" + htmlPas(o, marcaElegida(o)) + htmlCambios(o); }); }
+// Descartar o recuperar la opción entera: en el panel un botón de texto, en comparar el ícono al lado del rótulo
+const bDescOp = (o, chico) => { const fuera = opFuera(o), t = fuera ? T.recuperar : T.descartarOpcion;
+  return '<button class="' + (chico ? "desc" : "btn texto-btn") + '" data-desc-op="' + escH(o.id) + '" title="' + escH(fuera ? T.recuperarTitulo : T.descartarTitulo) + '"' + (chico ? ' aria-label="' + escH(t + " " + o.id) + '">' + (fuera ? D.IC.volver : D.IC.x) : ">" + escH(t)) + "</button>"; };
+const pasDesc = o => opFuera(o) ? '<span class="pastilla descartada">' + T.descartada + "</span>" : "";
+function pintarEtq() { cartas.forEach(({ e, o }) => { e.innerHTML = '<div class="ecab"><b>' + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span>" + bDescOp(o, true) + "</div>" + htmlPas(o, marcaElegida(o) + pasDesc(o)) + htmlCambios(o); }); }
 
 function acomodar() {
   const B = document.body.classList, completa = B.contains("pc");
@@ -390,7 +421,7 @@ function tamanoReal() { zoomar(1 / kAct); }
 // Panel: con una opción, todo lo de esa opción; comparando, lo que marcaste y la lista
 function pintarPanel() {
   const o = D.opciones[actual], cuerpo = $("cuerpo");
-  const lista = '<section><h3>' + T.opciones + '</h3><div>' + D.opciones.map((x, i) => '<button class="op" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (x.recomendada ? '<span class="pastilla recomendada">' + T.recomendada + '</span>' : "<span></span>") + "</button>").join("") + "</div></section>";
+  const lista = '<section><h3>' + T.opciones + '</h3><div>' + D.opciones.map((x, i) => '<button class="op" data-i="' + i + '" aria-current="' + (i === actual) + '"><b>' + escH(x.id) + "</b><span>" + escH(x.rotulo || "") + "</span>" + (opFuera(x) ? pasDesc(x) : x.recomendada ? '<span class="pastilla recomendada">' + T.recomendada + '</span>' : "<span></span>") + "</button>").join("") + "</div></section>";
   const teclas = '<p class="teclas meta">' + T.teclas + '</p>';
   const preg = D.pregunta ? '<p class="preg">' + escH(D.pregunta) + "</p>" : "";
   if (comparar) {
@@ -407,7 +438,7 @@ function pintarPanel() {
     const fila = (n, u, cap) => '<div class="fila">' + (cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verCaptura) + ' ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini"></span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span></span></div>";
     const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0])).concat(sueltas.map(u => fila(sitio(u), u)));
     cuerpo.innerHTML = preg +
-      '<div class="tit"><span class="id">' + escH(o.id) + "</span><h2>" + escH(o.rotulo || "") + "</h2></div>" +
+      '<div class="tit"><div class="fila-id"><span class="id">' + escH(o.id) + "</span>" + bDescOp(o) + "</div><h2>" + escH(o.rotulo || "") + "</h2></div>" +
       '<dl class="props"><dt>' + T.tipo + '</dt><dd>' + htmlPas(o) + '</dd><dt>' + T.estado + '</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" +
       "<section><h3>" + T.queTrae + "</h3>" + htmlCambios(o) + "</section>" +
       (o.fundamentos.length ? "<section><h3>" + T.porQue + "</h3>" + o.fundamentos.map(f => '<div class="fund">' + (f.url ? '<a href="' + escH(f.url) + '" target="_blank" rel="noopener">' + escH(f.nombre) + "</a>" : "<b>" + escH(f.nombre) + "</b>") + '<p class="meta">' + escH(f.texto || "") + "</p></div>").join("") + "</section>" : "") +
@@ -418,21 +449,24 @@ function pintarPanel() {
 }
 function pintarPie() {
   const o = D.opciones[actual], ks = marcadas(), ya = elegida(o) === "entera";
+  // Una opción descartada no se elige ni se itera (se recupera primero)
+  const off = opFuera(o) ? " disabled" : "";
   const de = [...new Set(ks.map(k => k.split(":")[0]))];
   // La barra itera sobre la opción que se ve (con lo escrito en su campo); el panel, solo con algo marcado, sobre todo lo marcado
-  const itBarra = '<button class="btn borde" data-iterar="' + escH(o.id) + '" title="' + escH(T.iterarTitulo) + '" aria-label="' + escH(T.iterar + " " + o.id) + '"><span class="largo">' + T.iterar + " " + escH(o.id) + '</span><span class="corto">' + T.iterarCorto + "</span></button>";
+  const itBarra = '<button class="btn borde" data-iterar="' + escH(o.id) + '"' + off + ' title="' + escH(T.iterarTitulo) + '" aria-label="' + escH(T.iterar + " " + o.id) + '"><span class="largo">' + T.iterar + " " + escH(o.id) + '</span><span class="corto">' + T.iterarCorto + "</span></button>";
   const itPanel = ks.length ? '<button class="btn borde" data-iterar="marcado" title="' + escH(T.iterarMarcadoTitulo) + '">' + T.iterarMarcado + "</button>" : "";
-  const btn = (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") + itBarra;
+  const btn = (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '"' + off + '>' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") + itBarra;
   conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + " " + (ks.length === 1 ? T.unCambio : T.variosCambios) + " " + T.de + " " + de.join(", ").replace(/, ([^,]*)$/, " " + T.y + " $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">' + T.desmarcar + '</button></div>' +
     '<label class="general"><span>' + T.generales + '</span><textarea id="general" rows="2" maxlength="2000" placeholder="' + escH(T.generalesPh) + '">' + escH(general) + "</textarea></label>" : "") +
-    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '">' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") + itPanel +
+    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '"' + off + '>' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") + itPanel +
     '<button class="btn borde" data-elegir="">' + T.ningunaSirve + '</button></div>'; });
 }
 function pintar() {
   const o = D.opciones[actual];
   document.body.classList.toggle("comparar", comparar);
   document.querySelector('[data-accion="comparar"]').setAttribute("aria-pressed", comparar);
-  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> / " + N + (marcaElegida(o) ? " " + marcaElegida(o).replace("pastilla elegida", "pastilla elegida ya-elegida") : "");
+  $("cual").innerHTML = "<b>" + escH(o.id) + "</b> / " + N + (marcaElegida(o) ? " " + marcaElegida(o).replace("pastilla elegida", "pastilla elegida ya-elegida") : "") + (opFuera(o) ? " " + pasDesc(o) : "");
+  cartas.forEach(({ c, o: x }) => c.classList.toggle("descartada", opFuera(x)));
   nota.value = notas[o.id] || ""; nota.placeholder = T.cambiosPara + " " + o.id + " " + T.opcional; $("campo-et").textContent = T.cambiosPara + " " + o.id;
   conFoco(pintarPanel); acomodar();
 }
@@ -467,6 +501,7 @@ function terminar(que) {
   cambiosSrv.close();
   for (const k of Object.keys(marcas)) delete marcas[k];
   for (const k of Object.keys(notas)) delete notas[k];
+  for (const k of Object.keys(descartes)) delete descartes[k];
   general = "";
   guardar();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -479,13 +514,26 @@ async function elegir(cual, iterar = false) {
   const opcion = cual && cual !== "marcado" && !iterar ? cual : null;
   const desde = iterar && cual !== "marcado" ? cual : null;
   const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
+  const ds = Object.keys(descartes), dsOp = ds.filter(k => k.startsWith("op:")).map(k => k.slice(3));
+  const dsCambios = ds.filter(k => !k.startsWith("op:")).map(k => { const { o, i } = cambioDe(k); return o && i >= 0 ? { opcion: o.id, i } : null; }).filter(Boolean);
   try {
-    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
+    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, descartes: { opciones: dsOp, cambios: dsCambios }, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
     if (r.ok) { D.eleccion = await r.json(); terminar(iterar ? T.pediste + " " + (desde || [...new Set(cambios.map(c => c.opcion))].join(", ")) : opcion ? T.elegiste + " " + opcion : cambios.length ? T.elegiste + " " + cambios.length + " " + (cambios.length === 1 ? T.unCambio : T.variosCambios) : T.ningunaSirvio); }
     else avisar(T.noGuardo + ": " + (await r.text()));
   } catch { avisar(T.noGuardo + ": " + T.sinServidor); }
 }
+// Descartar (o recuperar) una opción entera ("op:C1") o un cambio: lo descartado no queda marcado
+function descartar(k) {
+  const fuera = !(k in descartes);
+  if (fuera) descartes[k] = 1; else delete descartes[k];
+  if (fuera) { const id = k.startsWith("op:") ? k.slice(3) : null; for (const m of Object.keys(marcas)) if (m === k || (id && m.split(":")[0] === id)) delete marcas[m]; }
+  guardar();
+  avisar(fuera ? T.descartadoAviso : T.recuperadoAviso);
+  conFoco(() => { pintarEtq(); pintar(); });
+}
 document.addEventListener("click", ev => {
+  const ds = ev.target.closest("[data-desc]"); if (ds) { ev.preventDefault(); return descartar(ds.dataset.desc); }
+  const dOp = ev.target.closest("[data-desc-op]"); if (dOp) { ev.preventDefault(); return descartar("op:" + dOp.dataset.descOp); }
   if (ev.target.closest(".cambio, .etq input")) return;
   const carta = ev.target.closest(".carta"); if (carta && comparar) { actual = +carta.dataset.i; mem.set("actual", actual); return verComparar(false); }
   const op = ev.target.closest(".op"); if (op) { actual = +op.dataset.i; mem.set("actual", actual); return comparar ? verComparar(false) : ir(actual); }

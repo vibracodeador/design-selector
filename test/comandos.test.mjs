@@ -15,7 +15,9 @@ const correr = (...a) => spawnSync(process.execPath, [S, ...a], { cwd: raiz, enc
 const dir = n => path.join(raiz, "laminas", n);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
 
-function completar(n, idioma) {
+// La revisión de diseño por agente que `abrir` exige: una sección por opción y lo aplicado.
+const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Aplicado\nNada que arreglar.\n";
+function completar(n, idioma, { revision = REVISION } = {}) {
   const f = path.join(dir(n), "lamina.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
   const fund = [{ nombre: "Ley de Fitts", texto: "Un blanco grande se toca más rápido.", url: "https://lawsofux.com/fittss-law/" }];
   Object.assign(l, {
@@ -33,6 +35,7 @@ function completar(n, idioma) {
   fs.writeFileSync(path.join(dir(n), "referencias", "sitio-dos-1.png"), PNG);
   fs.writeFileSync(path.join(dir(n), "A1.html"), "<button>Pagar</button>");
   fs.writeFileSync(path.join(dir(n), "A2.html"), "<button>Pagar</button>");
+  if (revision) fs.writeFileSync(path.join(dir(n), "revision.md"), revision);
 }
 
 before(() => {
@@ -88,6 +91,25 @@ test("nueva deja la base del proyecto y un armar.mjs que escribe las opciones co
   fs.rmSync(dir("otra"), { recursive: true, force: true });
 });
 
+test("abrir se niega sin la revisión de diseño por agente (código 6), ni con --igual", () => {
+  correr("nueva", "revi", "R", "2");
+  completar("revi", "es-AR", { revision: null });
+  let r = correr("abrir", "revi", "--sin-navegador", "--igual");
+  assert.equal(r.status, 6, r.stderr);
+  assert.match(r.stderr, /falta revision\.md/);
+  // A medias: una opción sin revisar y sin decir qué se aplicó
+  fs.writeFileSync(path.join(dir("revi"), "revision.md"), "## A1\nEl botón queda chico.\n");
+  r = correr("abrir", "revi", "--sin-navegador");
+  assert.equal(r.status, 6, r.stderr);
+  assert.match(r.stderr, /no revisa A2/);
+  assert.match(r.stderr, /## Aplicado/);
+  assert.doesNotMatch(r.stderr, /no revisa A1/);
+  // «## A10» no cuenta como la sección de A1
+  fs.writeFileSync(path.join(dir("revi"), "revision.md"), "## A10\n## A2\n## Aplicado\nnada\n");
+  assert.match(correr("abrir", "revi", "--sin-navegador").stderr, /no revisa A1\b/);
+  fs.rmSync(dir("revi"), { recursive: true, force: true });
+});
+
 let url;
 test("abrir con todo completo levanta el servidor y da el link", () => {
   completar("pago", "en");
@@ -120,6 +142,27 @@ test("elegir cambios sueltos queda en eleccion.json y leer lo arma", async () =>
   assert.match(leer, /cambios generales: en verde/);
   assert.match(leer, /A1: Ancho completo \(cambio: más alto\)/);
   assert.match(leer, /A2: Más chico/);
+});
+
+test("lo descartado queda en eleccion.json, leer lo lista y nueva y descartes lo recuerdan", async () => {
+  const base = new URL(url).origin;
+  const r = await fetch(base + "/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: "pago", opcion: null, cambios: [], notas: {},
+    // A2 entera y un cambio de A1; el cambio de A2 sobra (ya va con la opción) y Z9 no existe
+    descartes: { opciones: ["A2", "Z9"], cambios: [{ opcion: "A1", i: 1 }, { opcion: "A2", i: 0 }, { opcion: "A1", i: 9 }] } }) });
+  assert.equal(r.status, 200);
+  const e = JSON.parse(fs.readFileSync(path.join(dir("pago"), "eleccion.json"), "utf8"));
+  assert.deepEqual(e.descartadas, { opciones: [{ opcion: "A2", rotulo: "Botón a la derecha" }], cambios: [{ opcion: "A1", cambio: "Fijo abajo" }] });
+  const leer = correr("leer", "pago").stdout;
+  assert.match(leer, /DESCARTÓ \(no reusar[^\n]*\n- A2 entera \(«Botón a la derecha»\)\n- A1: Fijo abajo\n\(/);
+  assert.match(correr("descartes").stdout, /- pago · A2 entera[\s\S]*- pago · A1: Fijo abajo/);
+  const nueva = correr("nueva", "siguiente", "S", "2");
+  assert.equal(nueva.status, 0, nueva.stderr);
+  assert.match(nueva.stdout, /Descartado por el usuario en láminas anteriores[\s\S]*- pago · A1: Fijo abajo/);
+  fs.rmSync(dir("siguiente"), { recursive: true, force: true });
+  // Sin nada descartado, la elección no lleva el campo
+  await fetch(base + "/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: "pago", opcion: "A1", cambios: [], notas: {} }) });
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir("pago"), "eleccion.json"), "utf8")).descartadas, undefined);
+  assert.doesNotMatch(correr("leer", "pago").stdout, /DESCARTÓ/);
 });
 
 test("iterar no elige: queda en eleccion.json con la partida y leer/esperar lo distinguen de una elección", async () => {
@@ -206,6 +249,26 @@ test("la página en un navegador real: sin errores, en castellano y elige", asyn
     assert.equal(i.iterar, true);
     assert.deepEqual(i.desde, ["A1"]);
     assert.equal(i.notas.A1, "más grande");
+    // Descartar: un cambio (queda tachado y no se marca) y la opción entera (no se elige); va con la elección
+    const p3 = await b.newPage({ viewport: { width: 1400, height: 900 } });
+    p3.on("pageerror", e => errores.push(e.message));
+    await p3.goto(r.stdout.trim().split("\n").pop());
+    const panel3 = p3.locator("#panel");
+    await panel3.getByRole("button", { name: "Descartar: Fijo abajo" }).click();
+    const fijo = panel3.locator(".cambio", { hasText: "Fijo abajo" });
+    assert.match(await fijo.getAttribute("class"), /descartado/);
+    assert.ok(await fijo.locator("input[type=checkbox]").isDisabled());
+    assert.ok(await panel3.getByRole("button", { name: "Recuperar: Fijo abajo" }).isVisible());
+    await p3.keyboard.press("ArrowRight");
+    await panel3.getByRole("button", { name: "Descartar la opción" }).click();
+    assert.ok(await panel3.getByRole("button", { name: "Recuperar" }).isVisible());
+    assert.ok(await panel3.getByRole("button", { name: "Elegir A2" }).isDisabled(), "una opción descartada no se elige");
+    assert.equal(await panel3.locator(".cambio.descartado").count(), 2, "sus cambios van tachados");
+    await panel3.getByRole("button", { name: "Ninguna me sirve" }).click();
+    await p3.waitForFunction(() => document.body.textContent.includes("Listo"));
+    const d = JSON.parse(fs.readFileSync(path.join(dir("menu"), "eleccion.json"), "utf8"));
+    assert.deepEqual(d.descartadas, { opciones: [{ opcion: "A2", rotulo: "Botón a la derecha" }], cambios: [{ opcion: "A1", cambio: "Fijo abajo" }] });
+    assert.deepEqual(errores, []);
   } finally { await b.close(); }
 });
 

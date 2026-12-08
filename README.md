@@ -25,7 +25,10 @@ una entera o **marcás partes de varias**, con lo que le cambiarías a cada una.
 - **Revisada antes de que la veas, sin instalar nada más.** Cada opción se revisa sola en su ancho real: que nada se
   salga ni se corte, que el texto se lea (contraste WCAG), que los botones se puedan tocar (24 px, o 44 en celular)
   y tengan nombre, y que las fotos y las letras carguen. Lo que necesita ojo (jerarquía, nada de relleno, textos
-  claros, íconos solo donde ayudan) lo mira Claude con una lista corta de 10 puntos, cada uno con su fuente.
+  claros, íconos solo donde ayudan) lo mira un agente revisor aparte, no el chat que armó la lámina, con una lista
+  corta de 10 puntos, cada uno con su fuente; sin su revisión la lámina no se abre.
+- **Lo que no te gusta no vuelve.** Cada opción y cada característica tiene «Descartar»: queda guardado con tu
+  elección y Claude no lo vuelve a usar en las láminas siguientes.
 - **Con lo que ya tenés.** Si tu proyecto ya tiene sus colores, medidas y letras, las opciones los usan.
 - **Linda desde la primera lámina.** Si tu proyecto todavía no tiene un estilo, Claude te hace una o dos preguntas
   (qué es y cómo se tiene que sentir) y te muestra tu primera pantalla en 4 a 6 estéticas distintas. Salen de un
@@ -62,7 +65,8 @@ el encabezado?» o «armá variantes del botón». La skill le marca el camino:
    (con la skill [antialgorithm](https://github.com/mankidev/antialgorithm) si la tenés) y al menos la mitad salen de
    lo investigado.
 4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo (y `abrir` otra vez: no te la
-   abre si queda un problema), y el resto, con la lista de la skill.
+   abre si queda un problema), y el resto, un agente revisor con la lista de la skill (`abrir` no abre sin su
+   revisión).
 5. Te pasa el link y espera tu elección. Además de elegir (una opción, partes de varias o «Ninguna me sirve»),
    podés tocar **«Iterar»**: no elegís nada, le pedís otra vuelta partiendo de una opción (el botón de la barra de
    abajo, con lo que escribas en su campo) o de todo lo marcado (el del panel, con tus notas y los «Cambios generales»).
@@ -162,8 +166,9 @@ captured references, at most two options of Claude's own, most options backed by
 Every option is reviewed before you see it, with nothing else to install: the `foto` command checks each one at its
 real width for overflow, clipped text, text contrast (WCAG), tap targets (24 px, 44 on phones), icon-only buttons
 without a name, and images or fonts that fail to load, and `abrir` runs the same checks again and won't open the board
-while a problem remains; the rest (hierarchy, no filler, plain copy) Claude checks against a short 10-point list, each point
-with its source.
+while a problem remains; the rest (hierarchy, no filler, plain copy) a separate reviewer agent checks against a short
+10-point list, each point with its source, and the board won't open without that review. Every option and every
+feature has a «Discard» button: it's saved with your choice and Claude won't reuse it in the next boards.
 
 If your project has no visual style yet, Claude first asks one or two questions (what it is and how it should feel)
 and shows your first screen in 4 to 6 aesthetics from a built-in catalog of 11 styles. Each style was measured on 3–4
