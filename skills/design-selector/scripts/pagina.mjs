@@ -34,8 +34,23 @@ button,input{font:inherit;color:inherit}
 h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}
 .meta{font-size:13px;line-height:1.4}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Zona donde se ven los diseños: se agranda y se achica sin tocar el panel, y se desplaza en las dos direcciones.
+   En pantalla ancha es una caja fija a la izquierda del panel (con sus propias barras); en celular, la página baja
+   como siempre y solo de costado se mueve la zona. Con la foto, todo corre libre como antes. */
+:root{--pie:72px}
+body.pc{--pie:0px}
+#zona{position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x pan-y;outline:none}
+@media (min-width:900px){body:not(.foto) #zona{position:fixed;left:0;top:0;right:var(--panel);bottom:var(--pie);overflow:auto;scrollbar-gutter:stable}}
+body.foto #zona{overflow:visible}
+body.mueve{cursor:grab;user-select:none}
+body.mueve.agarrado{cursor:grabbing}
+body.mueve .carta iframe,body.agarrado .carta iframe{pointer-events:none}
+.zoom{position:fixed;top:10px;right:calc(var(--panel) + 28px);z-index:20;display:flex;align-items:center;gap:2px;padding:2px;background:var(--s);border-radius:11px;box-shadow:var(--sombra)}
+.zoom .pct{width:auto;min-width:56px;padding:0 6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--t2)}
+.zoom .ib[disabled]{opacity:.35;cursor:default}
+body.foto .zoom{display:none}
 /* Escena: cada opción es una carta con su iframe a tamaño real; se mueve y se achica con transform */
-#escena{position:relative;width:100%}
+#escena{position:relative;width:100%;min-width:100%}
 .carta{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:10px;overflow:hidden;background:var(--fondo);box-shadow:0 0 0 1px var(--l);transition:transform .42s var(--sale),opacity .24s ease-out,box-shadow .2s}
 .carta iframe{border:0;display:block;background:var(--fondo)}
 /* Pasar con flechas o números es instantáneo; solo comparar se anima. Al cambiar el tamaño de la ventana, tampoco */
@@ -166,6 +181,9 @@ const ICONOS = {
   der: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>',
   grilla: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>',
   vista: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7.5 8l-2 2 2 2M12.5 8l2 2-2 2"/></svg>',
+  menos: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.5 10h11"/></svg>',
+  mas: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.5 10h11M10 4.5v11"/></svg>',
+  ajustar: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="13" height="9" rx="1.5"/><path d="M1.5 3.5v13M18.5 3.5v13"/></svg>',
   completa: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>',
 };
 
@@ -175,7 +193,13 @@ export function docLamina(l) {
   return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · ${esc(t.laminas)}</title><style>${SHELL_CSS}</style></head><body>
 <button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="${esc(t.completa)}" title="${esc(t.completaTitulo)}">${ICONOS.completa}</button>
-<main id="escena"></main>
+<div id="zona"><main id="escena"></main></div>
+<div class="zoom" role="group" aria-label="${esc(t.zoom)}">
+  <button class="ib" data-accion="menos" id="zmenos" aria-label="${esc(t.zoomMenos)}" title="${esc(t.zoomMenos)}">${ICONOS.menos}</button>
+  <button class="ib pct" data-accion="cien" id="zpct" aria-label="${esc(t.zoomReal)}" title="${esc(t.zoomReal)}">100 %</button>
+  <button class="ib" data-accion="mas" id="zmas" aria-label="${esc(t.zoomMas)}" title="${esc(t.zoomMas)}">${ICONOS.mas}</button>
+  <button class="ib" data-accion="ajustar" aria-label="${esc(t.zoomAjustar)}" title="${esc(t.zoomAjustar)}">${ICONOS.ajustar}</button>
+</div>
 <nav class="barra" aria-label="${esc(t.opciones)}">
   <button class="ib" data-accion="anterior" aria-label="${esc(t.anterior)}" title="${esc(t.anterior)} (←)">${ICONOS.izq}</button>
   <span class="cual meta" id="cual"></span>
@@ -196,7 +220,12 @@ export function docLamina(l) {
 <script>
 const D = ${datos}, T = D.T;
 const $ = id => document.getElementById(id);
-const escena = $("escena"), nota = $("nota");
+const escena = $("escena"), zona = $("zona"), nota = $("nota");
+// Zoom propio del diseño: un múltiplo de la vista ajustada (1 = entera). kAct es la escala real de lo que se ve.
+let zm = 1, kAct = 1;
+const ZMIN = 0.25, ZMAX = 8;
+// Pantalla ancha: la zona es una caja fija con sus barras; en celular y en la foto, la página (solo de costado se mueve la zona)
+const fija = () => !FOTO && innerWidth >= 900;
 const mem = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k + ":" + D.nombre, v); } catch {} } };
 const memJ = (k, d) => { try { return JSON.parse(mem.get(k)) || d; } catch { return d; } };
 const q = new URLSearchParams(location.search), FOTO = q.has("foto"), N = D.opciones.length;
@@ -257,30 +286,34 @@ const cartas = D.opciones.map((o, i) => {
   const e = document.createElement("div"); e.className = "etq";
   escena.append(c, e);
   const medir = () => { const d = f.contentDocument; if (!d || !d.body) return; const h = Math.ceil(d.body.getBoundingClientRect().height); if (h && h !== o.alto) { o.alto = h; f.style.height = h + "px"; c.style.height = h + "px"; acomodar(); } };
-  f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); });
+  f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); entradas(f.contentDocument, f); });
   return { c, e, o };
 });
 function pintarEtq() { cartas.forEach(({ e, o }) => { e.innerHTML = '<div class="ecab"><b>' + escH(o.id) + "</b><span>" + escH(o.rotulo || "") + "</span></div>" + htmlPas(o, marcaElegida(o)) + htmlCambios(o); }); }
 
 function acomodar() {
   const B = document.body.classList, completa = B.contains("pc");
-  const vw = document.documentElement.clientWidth - (FOTO || completa || innerWidth < 900 ? 0 : 420), vh = innerHeight;
-  const m = 16, arriba = FOTO || completa ? 16 : 60, abajo = FOTO || completa ? 16 : 96, gap = 24;
+  // La zona de los diseños es una caja con sus barras (pantalla ancha) o la página entera (celular y foto)
+  const vw = fija() ? zona.clientWidth : document.documentElement.clientWidth, vh = fija() ? zona.clientHeight : innerHeight;
+  const m = 16, arriba = FOTO || completa ? 16 : 60, abajo = FOTO || completa ? 16 : fija() ? 16 : 96, gap = 24;
   if (!comparar) {
     // Vista ajustada (la de siempre): entera y centrada si achicarla hasta un 40 % alcanza; si no, llena el ancho y se baja.
     // Una opción angosta (celular, video vertical) o con "ajuste": "alto" se ve siempre entera.
     // Con V se elige ancho completo o entera para todas.
-    const { o } = cartas[actual], H = vh - arriba - abajo, kAncho = (vw - 2 * m) / o.ancho, kAlto = H / (o.alto || 900);
+    // (con el navegador muy agrandado la ventana queda chica: un alto mínimo, para que la escala nunca dé negativa)
+    const { o } = cartas[actual], H = Math.max(vh - arriba - abajo, 160), kAncho = (vw - 2 * m) / o.ancho, kAlto = H / (o.alto || 900);
     const entera = vista === "entera" || (vista === "auto" && (o.ancho <= 600 || (o.ajuste || D.ajuste) === "alto" || kAlto >= 0.6 * kAncho));
-    const k = vista === "ancho" || !entera ? kAncho : Math.min(kAncho, kAlto), alto = (o.alto || 900) * k;
-    const y0 = arriba + Math.max(0, (H - alto) / 2);
-    cartas.forEach(({ c, e }, i) => { const x = (vw - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + y0 + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + y0 + "px)"; });
+    const k = (vista === "ancho" || !entera ? kAncho : Math.min(kAncho, kAlto)) * zm, alto = (o.alto || 900) * k;
+    const y0 = arriba + Math.max(0, (H - alto) / 2), Wz = anchoDe(vw, o.ancho * k + 2 * m);
+    kAct = k; escena.style.width = Wz + "px";
+    cartas.forEach(({ c, e }, i) => { const x = (Wz - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + y0 + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + y0 + "px)"; });
     escena.style.height = Math.max(alto + arriba + abajo, y0 + alto + abajo) + "px";
+    pintarZoom();
     return;
   }
   // Todas en una pantalla. Cada carta lleva sus cambios al lado (columna de L px) o, si no entra, debajo.
   // Se prueba cada cantidad de columnas y cada forma, y gana la que deja las cartas más grandes.
-  const W = vw - 2 * m, H = FOTO ? Infinity : vh - arriba - abajo, anchoMax = Math.max(...cartas.map(({ o }) => o.ancho)), L = 280;
+  const W = vw - 2 * m, H = FOTO ? Infinity : Math.max(vh - arriba - abajo, 160), anchoMax = Math.max(...cartas.map(({ o }) => o.ancho)), L = 280;
   const altoDe = o => o.alto || 900;
   const medirEtq = w => { cartas.forEach(({ e }) => { e.style.width = w + "px"; }); return Math.max(...cartas.map(({ e }) => e.offsetHeight)); };
   const etqAlLado = medirEtq(L);
@@ -303,12 +336,13 @@ function acomodar() {
     const cols = Math.max(1, Math.min(N, Math.floor((W + gap) / (MIN_CELDA + gap))));
     mejor = { cols, k: Math.min(1, ((W - gap * (cols - 1)) / cols) / anchoMax), lado: false };
   }
-  const { cols, k, lado } = mejor, celda = anchoMax * k + (lado ? L + 20 : 0), filas = [];
+  const { cols, lado } = mejor, k = mejor.k * zm, celda = anchoMax * k + (lado ? L + 20 : 0), filas = [];
   if (lado) medirEtq(L); else medirEtq(anchoMax * k);
   for (let i = 0; i < N; i += cols) filas.push(cartas.slice(i, i + cols));
   const altosFila = filas.map(f => Math.max(...f.map(({ o, e }) => lado ? Math.max(altoDe(o) * k, e.offsetHeight) : altoDe(o) * k + 12 + e.offsetHeight)));
   const total = altosFila.reduce((a, h) => a + h, 0) + gap * (filas.length - 1);
-  const x0 = m + (W - (cols * celda + gap * (cols - 1))) / 2;
+  const anchoTotal = cols * celda + gap * (cols - 1), Wz = anchoDe(vw, anchoTotal + 2 * m), x0 = (Wz - anchoTotal) / 2;
+  kAct = k; escena.style.width = Wz + "px";
   let y = arriba + (FOTO ? 0 : Math.max(0, (H - total) / 2));
   filas.forEach((f, r) => {
     f.forEach((t, col) => {
@@ -319,7 +353,30 @@ function acomodar() {
     y += altosFila[r] + gap;
   });
   escena.style.height = (FOTO ? y : Math.max(y, vh - abajo)) + abajo + "px";
+  pintarZoom();
 }
+// Ancho de la escena: el de la zona, o más si el diseño ya no entra (un píxel de tolerancia, para que no aparezca una barra por redondeo)
+const anchoDe = (vw, necesario) => necesario > vw + 1 ? Math.ceil(necesario) : vw;
+function pintarZoom() {
+  $("zpct").textContent = Math.round(kAct * 100) + " %";
+  $("zmenos").disabled = zm <= ZMIN + 1e-6; $("zmas").disabled = zm >= ZMAX - 1e-6;
+}
+// El que mueve la página de arriba abajo: la zona (pantalla ancha) o la ventana (celular)
+const vertical = () => fija() ? zona : document.scrollingElement;
+// Cambia el zoom por un factor, manteniendo quieto el punto (cx, cy) de la ventana (por defecto el centro de la zona)
+function zoomar(factor, cx, cy) {
+  const nuevo = Math.min(ZMAX, Math.max(ZMIN, zm * factor));
+  if (Math.abs(nuevo - zm) < 1e-9) return;
+  const r = zona.getBoundingClientRect(), V = vertical();
+  if (cx == null) cx = r.left + Math.min(r.width, document.documentElement.clientWidth - r.left) / 2;
+  if (cy == null) cy = fija() ? r.top + r.height / 2 : innerHeight / 2;
+  const px = cx - r.left, fx = (zona.scrollLeft + px) / (escena.offsetWidth || 1);
+  const py = fija() ? cy - r.top : cy, fy = (V.scrollTop + py) / (escena.offsetHeight || 1);
+  zm = nuevo; sinAnimar(); acomodar();
+  zona.scrollLeft = fx * escena.offsetWidth - px; V.scrollTop = fy * escena.offsetHeight - py;
+}
+function ajustar() { zm = 1; sinAnimar(); acomodar(); zona.scrollLeft = 0; vertical().scrollTop = 0; }
+function tamanoReal() { zoomar(1 / kAct); }
 
 // Panel: con una opción, todo lo de esa opción; comparando, lo que marcaste y la lista
 function pintarPanel() {
@@ -373,11 +430,11 @@ function pintar() {
 function cambiarVista() {
   const ks = Object.keys(VISTAS); vista = ks[(ks.indexOf(vista) + 1) % ks.length]; mem.set("vista", vista);
   const t = T.vista + ": " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t);
-  if (comparar) verComparar(false); else acomodar();
+  zm = 1; if (comparar) verComparar(false); else acomodar();
   avisar(T.vista + ": " + VISTAS[vista]);
 }
 function ir(i) { actual = (i + N) % N; mem.set("actual", actual); sinAnimar(); pintar(); }
-function verComparar(si) { comparar = si; mem.set("modo", si ? "comparar" : "una"); if (si) scrollTo({ top: 0 }); pintar(); }
+function verComparar(si) { comparar = si; zm = 1; zona.scrollLeft = 0; mem.set("modo", si ? "comparar" : "una"); if (si) { scrollTo({ top: 0 }); zona.scrollTop = 0; } pintar(); }
 // Pantalla completa: esconde todo; Escape (o salir de la pantalla completa del navegador) lo vuelve
 function completa(si) {
   document.body.classList.toggle("pc", si);
@@ -431,6 +488,10 @@ document.addEventListener("click", ev => {
   else if (a === "comparar") verComparar(!comparar);
   else if (a === "vista") cambiarVista();
   else if (a === "completa") completa(true);
+  else if (a === "mas") zoomar(1.25);
+  else if (a === "menos") zoomar(1 / 1.25);
+  else if (a === "cien") tamanoReal();
+  else if (a === "ajustar") ajustar();
   else if (a === "desmarcar") { for (const k of marcadas()) delete marcas[k]; guardar(); pintarEtq(); pintar(); }
 });
 document.addEventListener("change", ev => { const k = ev.target.dataset?.k; if (k) marcar(k, ev.target.checked); });
@@ -443,24 +504,76 @@ document.addEventListener("input", ev => {
   document.querySelectorAll('[data-kn="' + k + '"]').forEach(x => { if (x !== t) x.value = t.value; });
   if (comparar) { const su = [...document.querySelectorAll(".marcados li")].find(li => li.dataset.km === k)?.querySelector(".su"); if (su) su.textContent = t.value ? T.cambio + ": " + t.value : ""; }
 });
-document.addEventListener("keydown", e => {
+const tecla = e => {
   // Escribir en un campo no dispara atajos; una casilla marcada con el teclado, sí deja usarlos
   const escribiendo = e.target.matches?.("input:not([type=checkbox]),textarea,select,[contenteditable]");
   // Enter en el campo de la barra (una sola línea) elige, igual que el botón de al lado, con lo escrito como nota
   if (e.target === nota && e.key === "Enter" && !e.isComposing) { e.preventDefault(); document.querySelector("#elegir-barra [data-elegir]")?.click(); return; }
   if (e.key === "Escape") { if (document.body.classList.contains("pc")) completa(false); else if (escribiendo) e.target.blur(); else if (comparar) verComparar(false); return; }
   if (escribiendo || e.ctrlKey || e.metaKey || e.altKey) return;
+  // Barra espaciada apretada: arrastrar mueve el diseño (no sobre un botón o un enlace, donde la barra es un clic)
+  if (e.key === " " && !e.target.matches?.("button,a,input,summary,[role=button]")) { document.body.classList.add("mueve"); e.preventDefault(); return; }
   const k = e.key.toLowerCase();
-  if (e.repeat && !/^arrow/.test(k)) return;
+  if (e.repeat && !/^(arrow|[-+=_])/.test(k)) return;
   if (e.key === "ArrowRight") ir(actual + 1);
   else if (e.key === "ArrowLeft") ir(actual - 1);
   else if (/^[1-9]$/.test(e.key) && +e.key <= N) ir(+e.key - 1);
   else if (k === "g") verComparar(!comparar);
   else if (k === "v") cambiarVista();
   else if (k === "f") completa(!document.body.classList.contains("pc"));
+  else if (e.key === "+" || e.key === "=") zoomar(1.25);
+  else if (e.key === "-" || e.key === "_") zoomar(1 / 1.25);
+  else if (e.key === "0") ajustar();
   else return;
   e.preventDefault();
-});
+};
+document.addEventListener("keydown", tecla);
+document.addEventListener("keyup", e => { if (e.key === " ") document.body.classList.remove("mueve"); });
+addEventListener("blur", () => document.body.classList.remove("mueve", "agarrado"));
+
+// Moverse y agrandar: Ctrl o ⌘ con la rueda (o pellizcar en el trackpad), pellizco con dos dedos, y arrastrar con la
+// barra espaciadora apretada o con el botón del medio. La rueda común y las barras mueven la zona solas. Los mismos
+// oyentes van en cada opción (un iframe se come los eventos que no se le reenvían), con las coordenadas pasadas a la ventana.
+const toqueDist = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+let arr = null, noClic = false, pellizco = null;
+function entradas(d, f, parte) {
+  const pt = e => { if (!f) return { x: e.clientX, y: e.clientY }; const r = f.getBoundingClientRect(), z = r.width / (f.offsetWidth || 1); return { x: r.left + e.clientX * z, y: r.top + e.clientY * z }; };
+  const mover = e => {
+    if (!arr) return;
+    const p = pt(e), dx = p.x - arr.x, dy = p.y - arr.y;
+    if (!arr.movido && Math.hypot(dx, dy) > 3) arr.movido = true;
+    zona.scrollLeft -= dx; vertical().scrollTop -= dy; arr.x = p.x; arr.y = p.y;
+  };
+  const suelta = () => {
+    if (!arr) return;
+    if (arr.movido || document.body.classList.contains("mueve")) { noClic = true; setTimeout(() => { noClic = false; }, 80); }
+    arr = null; document.body.classList.remove("agarrado");
+  };
+  if (parte !== "todo") { d.addEventListener("pointermove", mover); d.addEventListener("pointerup", suelta); d.addEventListener("pointercancel", suelta); }
+  if (parte === "mover") return;
+  d.addEventListener("wheel", e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault(); const p = pt(e);
+    zoomar(Math.exp(-e.deltaY * (Math.abs(e.deltaY) < 50 ? 0.01 : 0.0015)), p.x, p.y);
+  }, { passive: false });
+  d.addEventListener("mousedown", e => { if (e.button === 1) e.preventDefault(); });
+  d.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch") return;
+    if (e.button === 1 || (e.button === 0 && document.body.classList.contains("mueve"))) { e.preventDefault(); arr = { ...pt(e), movido: false }; document.body.classList.add("agarrado"); }
+  });
+  d.addEventListener("touchstart", e => { if (e.touches.length === 2) pellizco = { d: toqueDist(e.touches) || 1, z0: zm }; }, { passive: true });
+  d.addEventListener("touchmove", e => {
+    if (!pellizco || e.touches.length !== 2) return;
+    e.preventDefault();
+    const a = pt(e.touches[0]), b = pt(e.touches[1]), ds = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    zoomar(pellizco.z0 * ds / pellizco.d / zm, (a.x + b.x) / 2, (a.y + b.y) / 2);
+  }, { passive: false });
+  d.addEventListener("touchend", e => { if (e.touches.length < 2) pellizco = null; }, { passive: true });
+  if (f) { d.addEventListener("keydown", tecla); d.addEventListener("keyup", e => { if (e.key === " ") document.body.classList.remove("mueve"); }); }
+}
+entradas(zona, null, "todo"); entradas(document, null, "mover");
+// Después de arrastrar (o con la barra apretada) no cuenta como clic: en comparar, un clic elige la carta
+zona.addEventListener("click", ev => { if (noClic) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 addEventListener("resize", () => { sinAnimar(); acomodar(); });
 // Si Claude cambia un archivo de la lámina, se recarga sola (lo escrito y marcado ya está guardado).
 const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
@@ -499,8 +612,14 @@ function ponerMarca(k) {
   resalte.mostrado = { k, d };
   // Si lo marcado no está a la vista, la página se mueve hasta el primero
   const fr = f.getBoundingClientRect(), z = fr.width / (f.offsetWidth || 1), r0 = els[0].getBoundingClientRect();
-  const arriba = fr.top + r0.top * z, abajo = fr.top + r0.bottom * z, libre0 = document.body.classList.contains("pc") ? 0 : 60, libre1 = innerHeight - (document.body.classList.contains("pc") ? 0 : 96);
-  if (arriba < libre0 || abajo > libre1) scrollBy({ top: (arriba + abajo) / 2 - (libre0 + libre1) / 2, behavior: REDUCIDO.matches ? "auto" : "smooth" });
+  const pc = document.body.classList.contains("pc"), zr = zona.getBoundingClientRect(), comp = fija();
+  const arriba = fr.top + r0.top * z, abajo = fr.top + r0.bottom * z, izq = fr.left + r0.left * z, der = fr.left + r0.right * z;
+  const libre0 = pc ? 0 : 60, libre1 = comp ? zr.bottom - 8 : innerHeight - (pc ? 0 : 96), libreI = comp ? zr.left : 0, libreD = comp ? zr.right : document.documentElement.clientWidth;
+  const behavior = REDUCIDO.matches ? "auto" : "smooth";
+  const dy = arriba < libre0 || abajo > libre1 ? (arriba + abajo) / 2 - (libre0 + libre1) / 2 : 0;
+  const dx = izq < libreI || der > libreD ? (izq + der) / 2 - (libreI + libreD) / 2 : 0;
+  if (dx || (dy && comp)) zona.scrollBy({ left: dx, top: comp ? dy : 0, behavior });
+  if (dy && !comp) scrollBy({ top: dy, behavior });
 }
 // Apretado gana; después el mouse encima, el foco y, al final, los ~2 s que quedan después de un clic
 function evaluar() {

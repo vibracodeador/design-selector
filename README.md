@@ -68,6 +68,8 @@ el encabezado?» o «armá variantes del botón». La skill le marca el camino:
    abajo, con lo que escribas en su campo) o de todo lo marcado (el del panel, con tus notas y los «Cambios generales»).
 6. Sigue solo con la elegida, o arma la lámina siguiente si pediste iterar.
 
+La zona donde se ve el diseño se agranda y se achica (botones + y −, **Ctrl o ⌘ con la rueda**, pellizco en la pantalla táctil, teclas + y −; el porcentaje lleva a tamaño real y «ajustar», o la tecla 0, a la vista entera) y se mueve libre en las dos direcciones: rueda o trackpad, barras de desplazamiento, o arrastrando con la **barra espaciadora** apretada o el botón del medio. El panel de la derecha no se mueve.
+
 Los comandos, por si querés usarlos vos (desde la raíz de tu proyecto):
 
 ```

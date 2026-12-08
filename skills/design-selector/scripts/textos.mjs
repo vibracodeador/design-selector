@@ -3,6 +3,7 @@
 export const TEXTOS = {
   es: {
     laminas: "Láminas", sinLaminas: "Todavía no hay láminas.", opcionesN: "opciones", elegidaN: "elegida", ninguna: "ninguna", sinElegir: "Sin elegir",
+    zoomMas: "Agrandar (+)", zoomMenos: "Achicar (−)", zoomReal: "Tamaño real, 100 %", zoomAjustar: "Ajustar: ver entera (0)", zoom: "Zoom del diseño",
     completa: "Pantalla completa (F)", completaTitulo: "Pantalla completa (F). Escape vuelve",
     opciones: "Opciones", anterior: "Anterior", siguiente: "Siguiente", cambiosEsta: "Cambios para esta opción",
     verJuntas: "Ver todas juntas (G)", paraDecidir: "Para decidir",
@@ -12,7 +13,7 @@ export const TEXTOS = {
     elegida: "Elegida", partesElegidas: "Partes elegidas", elegisteParte: "Elegiste partes",
     cambioMarcado: "cambio marcado", cambiosMarcados: "cambios marcados",
     queCambiarias: "Qué le cambiarías (opcional)", cambioPara: "Cambio para", opcion: "Opción",
-    teclas: "Flechas o 1 a 9 cambian de opción, V cambia la vista, G las muestra juntas y F pone pantalla completa (Escape la saca).",
+    teclas: "Flechas o 1 a 9 cambian de opción, V cambia la vista, G las muestra juntas y F pone pantalla completa (Escape la saca). + y − agrandan o achican el diseño (también Ctrl o ⌘ con la rueda, o pellizcando), 0 lo ajusta; para moverte, la rueda, o arrastrá con la barra espaciadora o el botón del medio.",
     cambio: "Cambio", vacio: "Marcá al lado de cada opción los cambios que querés. Podés juntar partes de varias. Tocá una opción para verla entera.",
     tusNotas: "Tus notas", loQueMarcaste: "Lo que marcaste", verCaptura: "Ver la captura de",
     tipo: "Tipo", estado: "Estado", queTrae: "Características", porQue: "Por qué funciona", deDonde: "De dónde sale",
@@ -25,6 +26,7 @@ export const TEXTOS = {
   },
   en: {
     laminas: "Option boards", sinLaminas: "No boards yet.", opcionesN: "options", elegidaN: "chosen", ninguna: "none", sinElegir: "Not chosen",
+    zoomMas: "Zoom in (+)", zoomMenos: "Zoom out (−)", zoomReal: "Actual size, 100 %", zoomAjustar: "Fit: see it whole (0)", zoom: "Design zoom",
     completa: "Full screen (F)", completaTitulo: "Full screen (F). Escape goes back",
     opciones: "Options", anterior: "Previous", siguiente: "Next", cambiosEsta: "Changes for this option",
     verJuntas: "See them all (G)", paraDecidir: "To decide",
@@ -34,7 +36,7 @@ export const TEXTOS = {
     elegida: "Chosen", partesElegidas: "Parts chosen", elegisteParte: "You chose parts",
     cambioMarcado: "change marked", cambiosMarcados: "changes marked",
     queCambiarias: "What would you change (optional)", cambioPara: "Change for", opcion: "Option",
-    teclas: "Arrows or 1 to 9 switch options, V changes the view, G shows them all and F goes full screen (Escape exits).",
+    teclas: "Arrows or 1 to 9 switch options, V changes the view, G shows them all and F goes full screen (Escape exits). + and − zoom the design (also Ctrl or ⌘ with the wheel, or pinching), 0 fits it; to move around use the wheel, or drag with the space bar or the middle button.",
     cambio: "Change", vacio: "Next to each option, tick the changes you want. You can mix parts of several. Click an option to see it whole.",
     tusNotas: "Your notes", loQueMarcaste: "What you ticked", verCaptura: "See the screenshot of",
     tipo: "Type", estado: "Status", queTrae: "Features", porQue: "Why it works", deDonde: "Where it comes from",
