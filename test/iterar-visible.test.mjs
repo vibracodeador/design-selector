@@ -42,6 +42,12 @@ test("«Iterar sobre lo marcado» queda a la vista, adentro de la ventana y sin 
         await pg.goto(`http://127.0.0.1:${puerto}/l/precios`);
         await pg.locator("#panel .cambio").first().waitFor({ state: "attached" });
         if (comparar) await pg.click('[data-accion="comparar"]');
+        // DIAGNÓSTICO (temporal): qué se mueve mientras se marca
+        await pg.evaluate(() => { const t0 = performance.now(), log = window.__mov = [], ms = () => Math.round(performance.now() - t0);
+          new MutationObserver(m => m.forEach(x => { const e = x.target; if (e.classList?.contains("carta") || e.classList?.contains("etq") || e.id === "escena") log.push([ms(), (e.className || e.id) + (e.dataset?.i ?? ""), x.attributeName, (e.getAttribute(x.attributeName) || "").slice(0, 90)]); }))
+            .observe(document.getElementById("escena"), { subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+          addEventListener("resize", () => log.push([ms(), "resize", innerWidth + "x" + innerHeight]));
+          addEventListener("scroll", () => log.push([ms(), "scroll", scrollY]), { passive: true }); });
         const marcar = async n => {
           const cs = pg.locator(".cambio label >> visible=true");
           for (let i = 0; i < n; i++) {
@@ -51,7 +57,9 @@ test("«Iterar sobre lo marcado» queda a la vista, adentro de la ventana y sin 
               const caja = el => { const r = el.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; };
               const info = await cs.nth(i).evaluate((l, f) => { const caja = eval(f), r = l.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
                 return { casilla: caja(l), encima: t && (t.className || t.tagName), scrollY, cartas: [...document.querySelectorAll(".carta")].map(c => [c.className, caja(c)]), etqs: [...document.querySelectorAll(".etq")].map(caja), zona: caja(document.getElementById("zona")) }; }, caja.toString());
-              throw new Error(`${donde}: no se pudo marcar la casilla ${i}: ${JSON.stringify(info)}\n${e.message.split("\n")[0]}`);
+              const mov = await pg.evaluate(() => window.__mov);
+              const tapa = [...new Set(e.message.match(/<[^>]*> (from <[^>]*> )?(subtree )?intercepts/g) || [])].slice(0, 4);
+              throw new Error(`${donde}: no se pudo marcar la casilla ${i}: ${JSON.stringify(info)}\nTAPA ${JSON.stringify(tapa)}\nMOV ${mov.length} ${JSON.stringify(mov.slice(0, 25))} ... ${JSON.stringify(mov.slice(-25))}\n${e.message.split("\n")[0]}`);
             }
           }
         };
