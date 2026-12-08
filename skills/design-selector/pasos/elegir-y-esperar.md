@@ -31,8 +31,9 @@ cambios que no pueden ir juntos), se pregunta antes. La lámina queda como regis
 **Si `leer`/`esperar` dicen «ITERAR (no eligió)»** (`iterar: true`), el usuario no eligió: pidió otra vuelta. No se
 pasa nada a Figma ni al código: se arma la **lámina siguiente** (pasos 1 a 6, con otro nombre) partiendo de las
 opciones de `desde`, con sus cambios marcados y notas (`notas`, la `nota` de cada cambio y los `general`) como lo que
-hay que cambiar. Las nuevas opciones salen de esas, con variaciones sobre lo que pidió, y se investiga solo lo que
-falta.
+hay que cambiar. Las nuevas opciones **no son la suma de lo marcado en una sola**: se buscan diseños nuevos
+(con referencias) que usen esas piezas, juntas o por separado, en layouts distintos entre sí; juntarlas todas en una
+va como una opción más solo si queda bien. Se investiga lo que falta para eso.
 
 ## La página que ve el usuario
 
