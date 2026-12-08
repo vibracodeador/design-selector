@@ -46,6 +46,24 @@ export function leerLamina(n) {
 }
 export const listar = () => (fs.existsSync(CARPETA) ? fs.readdirSync(CARPETA) : []).map(n => { try { return leerLamina(n); } catch { return null; } }).filter(Boolean);
 
+// ---------- sesiones ----------
+// Una sesión junta varias láminas de UNA decisión cada una: el usuario elige en cada una (pestañas) y al final decide
+// la sesión entera (confirmo lo elegido / iterar todo / nada me gustó). Es una carpeta con sesion.json:
+// { titulo, laminas: [nombres], desde }. Solo cuentan las elecciones de cada lámina hechas desde "desde": las de
+// una vuelta anterior no se confunden con las de esta.
+export const esSesion = n => { try { return !!n && fs.existsSync(path.join(dirDe(n), "sesion.json")); } catch { return false; } };
+export const eleccionEnSesion = (s, l) => (l?.eleccion && (!s.desde || String(l.eleccion.hora) >= s.desde) ? l.eleccion : null);
+export function leerSesion(n) {
+  if (!esSesion(n)) return null;
+  const d = dirDe(n), s = JSON.parse(fs.readFileSync(path.join(d, "sesion.json"), "utf8"));
+  s.nombre = n;
+  s.laminas = (Array.isArray(s.laminas) ? s.laminas : []).map(String);
+  s.items = s.laminas.map(x => { try { return leerLamina(x); } catch { return null; } });
+  const e = path.join(d, "eleccion.json");
+  s.eleccion = fs.existsSync(e) ? JSON.parse(fs.readFileSync(e, "utf8")) : null;
+  return s;
+}
+export const listarSesiones = () => (fs.existsSync(CARPETA) ? fs.readdirSync(CARPETA) : []).map(n => { try { return leerSesion(n); } catch { return null; } }).filter(Boolean);
 
 // Las capturas de cada referencia que ya bajó `investigar` (referencias/<nombre>.png o <nombre>-1.png…)
 export function capturasDe(l) {

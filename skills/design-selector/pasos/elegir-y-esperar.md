@@ -22,6 +22,23 @@ arranque `esperar`, sale al toque con esa elección; «sin elección nueva» al 
 ya se leyó, no que nunca eligió. Si Claude cambia un archivo de la lámina, la página se recarga sola, sin perder lo
 que el usuario escribió o marcó.
 
+### Sesión: varias láminas de un mismo pedido
+
+Si el pedido tiene varias decisiones (cómo se ve algo, cómo se pliega, de dónde sale), cada una es su lámina y se
+muestran juntas: `sesion <nombre> <lámina1> <lámina2>… --titulo "<qué se decide>"` y después `abrir <nombre>` y
+`esperar <nombre>`, con el nombre de la sesión. `abrir` pasa cada lámina por las mismas guardias (dice cuál falla).
+La página tiene una pestaña por lámina (con lo elegido en cada una) y una última, «Decidir»: lo elegido en cada
+lámina, un comentario general y tres botones. Al elegir en una lámina, pasa sola a la siguiente sin elegir; puede
+volver y cambiar hasta decidir. `esperar` sale solo con la decisión de la sesión, y `leer` la imprime con lo elegido
+en cada lámina abajo (el mismo resumen de una lámina suelta):
+- **«CONFIRMÓ lo elegido»** (solo se puede con todas elegidas): seguir con lo de cada lámina, como en el paso 7.
+- **«ITERAR TODO»**: otra vuelta de todas las láminas, partiendo de lo que eligió o marcó en cada una y del
+  comentario general. Se rearman las láminas y se corre `sesion` de nuevo con el mismo nombre.
+- **«NADA LE GUSTÓ»**: ninguna opción de esa vuelta se reusa (`descartes` las lista); volver a investigar.
+
+Correr `sesion` de nuevo (otra vuelta) arranca de cero: solo cuentan las elecciones hechas desde ese momento; la
+decisión anterior queda en `historial.jsonl`. Si hay una decisión sin leer, se niega hasta `leer`.
+
 ## 7. Solo lo elegido sigue
 
 A Figma (si el usuario trabaja ahí) o al código, con los componentes y estilos reales del proyecto. Si marcó cambios

@@ -2,7 +2,7 @@
 // cada opción suelta y el índice de láminas.
 import fs from "node:fs";
 import path from "node:path";
-import { CONF, FONDO, esc, dirDe, listar, capturasDe } from "./config.mjs";
+import { CONF, FONDO, esc, dirDe, listar, capturasDe, listarSesiones, eleccionEnSesion } from "./config.mjs";
 import { textosDe } from "./textos.mjs";
 
 export function docOpcion(l, o) {
@@ -253,7 +253,7 @@ const memJ = (k, d) => { try { return JSON.parse(mem.get(k)) || d; } catch { ret
 // La escala real que eligió el usuario con una opción a la vista, por ancho de diseño y para todas las láminas: al pasar
 // a otra opción (con otro alto) o a otra lámina del mismo ancho se ve igual de grande. Sin guardar = ajustada.
 const escalaFija = { get(ancho) { try { return +localStorage.getItem("escala:" + ancho) || 0; } catch { return 0; } }, set(ancho, k) { try { k ? localStorage.setItem("escala:" + ancho, k) : localStorage.removeItem("escala:" + ancho); } catch {} } };
-const q = new URLSearchParams(location.search), FOTO = q.has("foto"), N = D.opciones.length;
+const q = new URLSearchParams(location.search), FOTO = q.has("foto"), N = D.opciones.length, SESION = q.get("sesion");
 let comparar = (q.get("modo") || mem.get("modo")) === "comparar", actual = Math.min(+(mem.get("actual") || 0), N - 1);
 // Lo que escribió y marcó el usuario: notas por opción y cambios marcados ("C1:<huella del texto>" → su nota).
 // La huella es del texto: si Claude cambia ese renglón, la marca vieja se cae sola en vez de apuntar a otro.
@@ -498,12 +498,15 @@ function marcar(k, si) {
 // Elegido: la página se cierra para que una versión nueva de la lámina no se confunda con esta. Si el navegador no
 // deja cerrar la pestaña, queda «Listo» en su lugar. Lo marcado y escrito ya está en la elección: se olvida acá.
 function terminar(que) {
-  cambiosSrv.close();
   for (const k of Object.keys(marcas)) delete marcas[k];
   for (const k of Object.keys(notas)) delete notas[k];
   for (const k of Object.keys(descartes)) delete descartes[k];
   general = "";
   guardar();
+  // Dentro de una sesión la lámina no se cierra: avisa a la sesión, que pasa a la lámina siguiente. Se puede volver
+  // y elegir de nuevo hasta decidir la sesión.
+  if (SESION && parent !== window) { parent.postMessage({ ds: "eleccion", lamina: D.nombre, eleccion: D.eleccion }, location.origin); avisar(T.listo + ": " + que); pintar(); return; }
+  cambiosSrv.close();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   window.close();
   setTimeout(() => { document.body.className = ""; document.body.innerHTML = '<main class="fin"><h1>' + T.listo + ': ' + escH(que.charAt(0).toLowerCase() + que.slice(1)) + '</h1><p>' + T.claudeLoVe + '</p></main>'; document.title = T.listo + " · " + D.titulo; }, 200);
@@ -723,8 +726,139 @@ export function docIndice() {
   const t = textosDe(CONF.idioma);
   const ls = listar().sort((a, b) => (a.eleccion ? 1 : 0) - (b.eleccion ? 1 : 0) || a.nombre.localeCompare(b.nombre));
   const filas = ls.map(l => `<li><a class="fuerte" href="/l/${encodeURIComponent(l.nombre)}">${esc(l.titulo)}</a> <span class="meta" style="color:var(--t3)">${l.opciones.length} ${t.opcionesN}${l.eleccion ? ` · ${t.elegidaN} ${esc(l.eleccion.iterar ? t.iterando : l.eleccion.opcion || t.ninguna)}` : ` · ${t.sinElegir.toLowerCase()}`}</span></li>`).join("");
+  const ses = listarSesiones().map(s => `<li><a class="fuerte" href="/s/${encodeURIComponent(s.nombre)}">${esc(s.titulo || s.nombre)}</a> <span class="meta" style="color:var(--t3)">${s.laminas.length} ${t.laminasN}${s.eleccion ? ` · ${esc({ confirmo: t.confirmaste, iterar: t.pedisteIterarTodo, nada: t.nadaTeGusto }[s.eleccion.que] || "")}` : ""}</span></li>`).join("");
   return `<!doctype html><html lang="${esc(CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.laminas)}</title>
-<style>${SHELL_CSS}body{padding:32px}h1{margin:0 0 16px;font-size:22px}ul{list-style:none;padding:0;display:grid;gap:12px}a{color:var(--at)}</style></head>
-<body><h1>${esc(t.laminas)}</h1><ul>${filas || `<li>${esc(t.sinLaminas)}</li>`}</ul></body></html>`;
+<style>${SHELL_CSS}body{padding:32px}h1{margin:0 0 16px;font-size:22px}ul{list-style:none;padding:0;display:grid;gap:12px;margin-bottom:32px}a{color:var(--at)}</style></head>
+<body>${ses ? `<h1>${esc(t.sesiones)}</h1><ul>${ses}</ul>` : ""}<h1>${esc(t.laminas)}</h1><ul>${filas || `<li>${esc(t.sinLaminas)}</li>`}</ul></body></html>`;
+}
+
+// La sesión: una pestaña por lámina (cada una con su página de elegir adentro, en su iframe) y una última, «Decidir»,
+// con lo elegido en cada una, un comentario general y la decisión de toda la sesión. Claude espera esa decisión.
+export function docSesion(s) {
+  const t = textosDe(s.idioma, CONF.idioma);
+  const items = s.laminas.map((n, i) => { const l = s.items[i]; return { nombre: n, titulo: l?.titulo || n, opciones: l ? l.opciones.map(o => ({ id: o.id, rotulo: o.rotulo || "" })) : [], eleccion: l ? eleccionEnSesion(s, l) : null }; });
+  const datos = JSON.stringify({ nombre: s.nombre, titulo: s.titulo || s.nombre, items, T: t }).replace(/</g, "\\u003c");
+  return `<!doctype html><html lang="${esc(s.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(s.titulo || s.nombre)} · ${esc(t.sesiones)}</title><style>${SHELL_CSS}
+:root{--ses:52px}
+body{overflow:hidden}
+.ses{position:fixed;top:0;left:0;right:0;height:var(--ses);z-index:5;display:flex;align-items:center;gap:12px;padding:0 12px;background:var(--s);box-shadow:0 1px 0 var(--l)}
+.ses h1{font-size:14px;font-weight:600;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;flex-shrink:0}
+.tabs{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tab{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:9px;white-space:nowrap;color:var(--t2);flex-shrink:0;transition:background-color .2s,color .2s}
+.tab:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+.tab[aria-selected=true]{background:var(--l2);color:var(--t)}
+@media (hover:hover){.tab:hover{color:var(--t)}}
+.tab .n{font-weight:600;font-variant-numeric:tabular-nums}
+.tab .e{font-size:12px;font-weight:600;line-height:18px;padding:1px 7px;border-radius:6px;background:var(--l2);color:var(--t3)}
+.tab[aria-selected=true] .e{background:var(--s)}
+.tab .e.ok{background:var(--okc);color:var(--ok)}.tab .e.it{background:var(--ac);color:var(--at)}
+.tab.decidir{margin-left:auto;font-weight:600;color:var(--t)}
+.lam{position:fixed;top:var(--ses);left:0;width:100%;height:calc(100% - var(--ses));border:0;background:var(--f)}
+.lam[hidden],#dec[hidden]{display:none}
+#dec{position:fixed;top:var(--ses);left:0;right:0;bottom:0;overflow:auto;padding:48px 24px}
+#dec .caja{max-width:640px;margin:0 auto;display:grid;gap:28px}
+#dec h2{font-size:22px;line-height:1.25}
+#dec h3{font-size:13px;font-weight:600;color:var(--t2);margin-bottom:4px}
+.filas-dec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:baseline;padding:12px 0;box-shadow:0 1px 0 var(--l)}
+.filas-dec button{all:unset;cursor:pointer;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filas-dec button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.filas-dec .det{color:var(--t2);text-align:right}
+.filas-dec .det.no{color:var(--mi)}
+#dec .botones{display:flex;flex-wrap:wrap;gap:8px}
+#dec .falta{color:var(--mi)}
+/* El aviso va abajo, sobre la barra de la lámina: arriba taparía su zoom */
+.aviso{top:auto;bottom:96px;transform:translate(-50%,8px)}
+body.en-dec .aviso{left:50%}
+@media (max-width:900px){.aviso{left:50%}}
+@media (max-width:700px){.ses h1{display:none}}
+.fin{max-width:560px;margin:20vh auto;padding:0 24px;display:grid;gap:8px}
+</style></head><body>
+<header class="ses"><h1>${esc(s.titulo || s.nombre)}</h1><div class="tabs" id="tabs" role="tablist" aria-label="${esc(t.laminas)}"></div></header>
+<div id="lams"></div>
+<section id="dec" role="tabpanel" aria-label="${esc(t.decisiones)}" hidden></section>
+<div class="aviso" id="aviso" role="status"></div>
+<script>
+const D = ${datos}, T = D.T, N = D.items.length;
+const $ = id => document.getElementById(id);
+const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const mem = { get(k) { try { return localStorage.getItem("sesion:" + D.nombre + ":" + k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem("sesion:" + D.nombre + ":" + k) : localStorage.setItem("sesion:" + D.nombre + ":" + k, v); } catch {} } };
+let actual = Math.min(+(mem.get("actual") || 0), N), comentario = mem.get("comentario") || "";
+function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2400); }
+// Lo que muestra cada pestaña: la opción elegida, cuántos cambios, iterar o ninguna sirve
+const corto = e => !e ? ["", T.sinElegirTab] : e.iterar ? ["it", T.iterarTab] : e.opcion ? ["ok", e.opcion] : (e.cambios || []).length ? ["ok", e.cambios.length + " " + (e.cambios.length === 1 ? T.unCambio : T.variosCambios)] : ["", T.ningunaTab];
+const largo = x => { const e = x.eleccion; if (!e) return T.sinElegirTab; if (e.iterar) return T.iterar + " " + (e.desde || []).join(", "); if (e.opcion) { const o = x.opciones.find(y => y.id === e.opcion); return T.elegiste + " " + e.opcion + (o?.rotulo ? " · " + o.rotulo : ""); } const c = e.cambios || []; return c.length ? T.elegiste + " " + c.length + " " + (c.length === 1 ? T.unCambio : T.variosCambios) + " " + T.de + " " + [...new Set(c.map(y => y.opcion))].join(", ") : T.ningunaSirvio; };
+function pintarTabs() {
+  $("tabs").innerHTML = D.items.map((x, i) => { const [c, txt] = corto(x.eleccion); return '<button class="tab" role="tab" id="tab' + i + '" data-i="' + i + '" aria-selected="' + (i === actual) + '" tabindex="' + (i === actual ? 0 : -1) + '"><span class="n">' + (i + 1) + '</span><span class="t">' + escH(x.titulo) + '</span><span class="e ' + c + '">' + escH(txt) + "</span></button>"; }).join("") +
+    '<button class="tab decidir" role="tab" id="tab' + N + '" data-i="' + N + '" aria-selected="' + (actual === N) + '" tabindex="' + (actual === N ? 0 : -1) + '">' + T.decidir + "</button>";
+}
+function pintarDec() {
+  const faltan = D.items.filter(x => !x.eleccion);
+  $("dec").innerHTML = '<div class="caja"><header><h2>' + escH(D.titulo) + '</h2><p class="meta" style="color:var(--t2);margin-top:4px">' + T.eligeEnCada + "</p></header>" +
+    "<section><h3>" + T.tuEleccion + '</h3><ul class="filas-dec">' + D.items.map((x, i) => '<li><button data-ir="' + i + '">' + (i + 1) + ". " + escH(x.titulo) + '</button><span class="det' + (x.eleccion ? "" : " no") + '">' + escH(largo(x)) + "</span></li>").join("") + "</ul></section>" +
+    '<label class="general"><span>' + T.comentario + '</span><textarea id="comentario" rows="3" maxlength="2000" placeholder="' + escH(T.comentarioPh) + '">' + escH(comentario) + "</textarea></label>" +
+    '<div class="botones"><button class="btn lleno" data-que="confirmo" title="' + escH(T.confirmoTitulo) + '"' + (faltan.length ? " disabled" : "") + ">" + T.confirmo + '</button><button class="btn borde" data-que="iterar" title="' + escH(T.iterarTodoTitulo) + '">' + T.iterarTodo + '</button><button class="btn borde" data-que="nada" title="' + escH(T.nadaGustoTitulo) + '">' + T.nadaGusto + "</button></div>" +
+    (faltan.length ? '<p class="falta meta">' + T.faltaElegir + ": " + faltan.map(x => escH(x.titulo)).join(", ") + "</p>" : "") + "</div>";
+}
+// Cada lámina en su iframe, creado la primera vez que se abre su pestaña: al volver queda como estaba
+function marco(i) {
+  let f = document.querySelector('.lam[data-i="' + i + '"]');
+  if (!f) {
+    f = document.createElement("iframe");
+    f.className = "lam"; f.dataset.i = i; f.title = D.items[i].titulo; f.allow = "fullscreen";
+    f.setAttribute("role", "tabpanel"); f.setAttribute("aria-labelledby", "tab" + i);
+    f.src = "/l/" + encodeURIComponent(D.items[i].nombre) + "?sesion=" + encodeURIComponent(D.nombre);
+    $("lams").appendChild(f);
+  }
+  return f;
+}
+function ir(i, foco) {
+  actual = Math.max(0, Math.min(i, N)); mem.set("actual", actual);
+  pintarTabs();
+  document.querySelectorAll(".lam").forEach(f => { f.hidden = +f.dataset.i !== actual; });
+  $("dec").hidden = actual !== N;
+  document.body.classList.toggle("en-dec", actual === N);
+  if (actual < N) marco(actual).hidden = false; else pintarDec();
+  if (foco) $("tab" + actual).focus();
+  $("tab" + actual).scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.i !== undefined) ir(+b.dataset.i);
+  else if (b.dataset.ir !== undefined) ir(+b.dataset.ir);
+  else if (b.dataset.que) decidir(b.dataset.que);
+});
+$("tabs").addEventListener("keydown", ev => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+  if (d) { ev.preventDefault(); ir((actual + d + N + 1) % (N + 1), true); }
+  else if (ev.key === "Home" || ev.key === "End") { ev.preventDefault(); ir(ev.key === "Home" ? 0 : N, true); }
+});
+document.addEventListener("input", ev => { if (ev.target.id === "comentario") { comentario = ev.target.value; mem.set("comentario", comentario); } });
+// Eligió en una lámina: se anota en su pestaña y se pasa a la siguiente sin elegir (o a «Decidir» si ya están todas)
+addEventListener("message", ev => {
+  if (ev.origin !== location.origin || ev.data?.ds !== "eleccion") return;
+  const i = D.items.findIndex(x => x.nombre === ev.data.lamina);
+  if (i < 0) return;
+  D.items[i].eleccion = ev.data.eleccion;
+  pintarTabs();
+  const sig = Array.from({ length: N }, (_, k) => (i + 1 + k) % N).find(k => !D.items[k].eleccion);
+  setTimeout(() => { ir(sig ?? N); avisar(sig === undefined ? T.todasElegidas : T.siguienteLamina + D.items[sig].titulo); }, 700);
+});
+async function decidir(que) {
+  try {
+    const r = await fetch("/api/sesion", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sesion: D.nombre, que, nota: comentario.trim() }) });
+    if (!r.ok) return avisar(T.noGuardo + ": " + (await r.text()));
+    mem.set("comentario", null); mem.set("actual", null);
+    cambiosSrv.close();
+    window.close();
+    setTimeout(() => { document.body.innerHTML = '<main class="fin"><h1>' + T.listo + ": " + escH({ confirmo: T.confirmaste, iterar: T.pedisteIterarTodo, nada: T.nadaTeGusto }[que].toLowerCase()) + '</h1><p>' + T.claudeLoVe + "</p></main>"; document.body.style.overflow = "auto"; }, 200);
+  } catch { avisar(T.noGuardo + ": " + T.sinServidor); }
+}
+// Si Claude rearma la sesión (otra vuelta), la página se recarga sola
+const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
+cambiosSrv.onmessage = () => location.reload();
+ir(actual);
+</script></body></html>`;
 }
 

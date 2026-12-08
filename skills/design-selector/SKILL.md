@@ -25,10 +25,11 @@ node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   # carpeta
 node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png
 node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera]   # captura de la parte visible + revisión automática
-node S abrir <nombre>                                    # exige revision.md del revisor, revisa, levanta el servidor y la abre; imprime el link
+node S sesion <nombre> <lámina> <lámina>… [--titulo "…"]   # junta láminas de una decisión cada una en pestañas; al final decide la sesión entera
+node S abrir <nombre>                                    # exige revision.md del revisor, revisa, levanta el servidor y la abre (lámina o sesión); imprime el link
 node S preparar                                          # instala Playwright y Chromium, una sola vez por máquina
-node S esperar <nombre> --tope 900                       # termina cuando elige, o al toque si ya eligió y no se leyó (2: tope)
-node S leer <nombre>                                     # la elección guardada, con lo que descartó
+node S esperar <nombre> --tope 900                       # termina cuando elige (en una sesión, cuando decide la sesión), o al toque si ya eligió y no se leyó (2: tope)
+node S leer <nombre>                                     # la elección guardada, con lo que descartó; en una sesión, la decisión y lo elegido en cada lámina
 node S descartes                                         # lo que descartó en todas las láminas (no se reusa)
 node S estetica <nombre> [opcion]                        # la estética elegida pasa a todas las láminas
 node S parar                                             # apaga el servidor (después de cambiar laminas.config.json)
@@ -50,8 +51,10 @@ node S parar                                             # apaga el servidor (de
 
 ## Reglas duras
 
-- **Una lámina = una pregunta.** Tres dudas son tres láminas. Si una regla del proyecto o algo ya decidido resuelve la
-  duda, no se pregunta.
+- **Una lámina = una pregunta.** Tres dudas son tres láminas, nunca una lámina con opciones que mezclan varias (cómo se
+  ve, cómo se pliega y de dónde sale son tres). Si una regla del proyecto o algo ya decidido resuelve la duda, no se
+  pregunta. **Dos o más láminas de un mismo pedido van juntas en una sesión** (`sesion`): el usuario elige en cada
+  pestaña y decide todo de una vez (pasos/elegir-y-esperar.md).
 - **Investigar antes de dibujar:** nunca se inventan opciones sin mirar cómo se resuelve hoy. Lo del proyecto lo
   explora **un agente** (no el chat principal); afuera, 3 o más librerías o guías y 2 o más sitios reales.
 - **«Estándar» solo con guía publicada** que lo fije (APG, Material, HIG, WCAG), con su link y otro sitio que la use. Lo
@@ -89,5 +92,5 @@ node S parar                                             # apaga el servidor (de
    JSON, `marca`, `ancho`, `columnas`, `confirmacion`). El repo trae un ejemplo en `ejemplo/`.
 5. **Revisar antes de mostrar:** leé `pasos/revisar.md` (`foto`, cómo se lee la revisión agrupada, el agente revisor
    obligatorio con su `revision.md`, lista de 10 puntos, revisión del usuario si la tiene).
-6. **Mostrar y esperar:** leé `pasos/elegir-y-esperar.md` (`abrir`, `esperar`, la página, `eleccion.json`).
+6. **Mostrar y esperar:** leé `pasos/elegir-y-esperar.md` (`abrir`, `esperar`, la página, `eleccion.json`, la sesión).
 7. **Aplicar lo elegido** (mezcla de cambios sueltos, «cambios generales», ITERAR): el mismo archivo.

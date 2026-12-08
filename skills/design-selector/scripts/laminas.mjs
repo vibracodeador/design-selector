@@ -10,9 +10,10 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
   node laminas.mjs foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera] [--salida x.png]   captura de la parte visible (ancho x alto); --entera, la página entera
-  node laminas.mjs abrir [nombre] [--igual]     con revision.md del revisor, revisa cada opción y, si no hay problemas, abre la lámina en el navegador
-  node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (código 2 si vence el tope)
-  node laminas.mjs leer <nombre>                muestra la elección guardada (con lo descartado)
+  node laminas.mjs sesion <nombre> <lámina> <lámina>… [--titulo "…"]   junta láminas de una decisión cada una: se eligen en pestañas y al final se decide la sesión entera
+  node laminas.mjs abrir [nombre] [--igual]     con revision.md del revisor, revisa cada opción y, si no hay problemas, abre la lámina (o la sesión) en el navegador
+  node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (en una sesión, cuando decide la sesión; código 2 si vence el tope)
+  node laminas.mjs leer <nombre>                muestra la elección guardada (con lo descartado); en una sesión, la decisión y lo elegido en cada lámina
   node laminas.mjs descartes                    lo que el usuario descartó en todas las láminas (no reusar)
   node laminas.mjs estetica <nombre> [opcion]  la opción elegida (o la indicada) pasa a ser la estética de todas las láminas
   node laminas.mjs parar                        apaga el servidor de este proyecto (después de cambiar la configuración)
@@ -24,12 +25,12 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { controlarFuentes, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
-import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe, listar } from "./config.mjs";
+import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe, listar, esSesion, leerSesion, listarSesiones, eleccionEnSesion } from "./config.mjs";
 import { guardarEstetica } from "./estetica.mjs";
 import { nuevaLamina } from "./nueva.mjs";
 import { revisar, textoRevision } from "./revisar.mjs";
 import { sistemaCss } from "./sistema.mjs";
-import { docOpcion, docLamina, docIndice } from "./pagina.mjs";
+import { docOpcion, docLamina, docIndice, docSesion } from "./pagina.mjs";
 import { investigar, cargarPlaywright, lanzar, preparar, UA } from "./investigar.mjs";
 import { fotos } from "./fotos.mjs";
 
@@ -82,6 +83,7 @@ function servir() {
         if (!f) { res.writeHead(403); return res.end(); }
         return mandarArchivo(res, f);
       }
+      if ((m = p.match(/^\/s\/([^/]+)\/?$/))) { const s = leerSesion(m[1]); return s ? html(res, docSesion(s)) : html(res, "No existe esa sesión", 404); }
       if ((m = p.match(/^\/l\/([^/]+)\/?$/))) { const l = leerLamina(m[1]); return l ? html(res, docLamina(l)) : html(res, "No existe esa lámina", 404); }
       if ((m = p.match(/^\/l\/([^/]+)\/o\/([^/]+)$/))) {
         const l = leerLamina(m[1]), o = l?.opciones.find(x => x.id === m[2]);
@@ -131,6 +133,20 @@ function servir() {
         const descartadas = dOpciones.length || dCambios.length ? { descartadas: { opciones: dOpciones, cambios: dCambios } } : {};
         const e = { ...(iterar ? { iterar: true, desde } : {}), opcion: iterar ? null : o?.id || null, rotulo: iterar ? null : o?.rotulo || null, cambios, notas, nota: iterar ? "" : String(b.nota || "").slice(0, 2000), ...(String(b.general || "").trim() ? { general: String(b.general).trim().slice(0, 2000) } : {}), ...descartadas, hora: new Date().toISOString() };
         const d = dirDe(l.nombre);
+        fs.writeFileSync(path.join(d, "eleccion.json"), JSON.stringify(e, null, 2));
+        fs.appendFileSync(path.join(d, "historial.jsonl"), JSON.stringify(e) + "\n");
+        res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(e));
+      }
+      // La decisión de toda la sesión, con lo elegido en cada lámina en ese momento (lo que Claude lee después)
+      if (p === "/api/sesion" && req.method === "POST") {
+        const b = JSON.parse(await leerCuerpo(req)), s = leerSesion(b.sesion);
+        if (!s) { res.writeHead(404); return res.end("no existe la sesión"); }
+        if (!["confirmo", "iterar", "nada"].includes(b.que)) { res.writeHead(400); return res.end("decisión desconocida"); }
+        const laminas = s.laminas.map((n, i) => ({ nombre: n, titulo: s.items[i]?.titulo || n, eleccion: s.items[i] ? eleccionEnSesion(s, s.items[i]) : null }));
+        const faltan = laminas.filter(x => !x.eleccion);
+        if (b.que === "confirmo" && faltan.length) { res.writeHead(400); return res.end("falta elegir en " + faltan.map(x => x.titulo).join(", ")); }
+        const e = { sesion: s.nombre, que: b.que, ...(String(b.nota || "").trim() ? { nota: String(b.nota).trim().slice(0, 2000) } : {}), laminas, hora: new Date().toISOString() };
+        const d = dirDe(s.nombre);
         fs.writeFileSync(path.join(d, "eleccion.json"), JSON.stringify(e, null, 2));
         fs.appendFileSync(path.join(d, "historial.jsonl"), JSON.stringify(e) + "\n");
         res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify(e));
@@ -222,7 +238,30 @@ const conDescartes = (e, s) => {
   return ls.length ? `${s}\nDESCARTÓ (no reusar en las vueltas siguientes, ni juntas ni por separado):${ls.map(x => `\n- ${x}`).join("")}` : s;
 };
 // Lo descartado en todas las láminas del proyecto (la última elección de cada una), para no volver a ofrecerlo.
-const descartesDelProyecto = () => listar().flatMap(l => lineasDescarte(l.eleccion?.descartadas).map(x => `${l.nombre} · ${x}`));
+// En una sesión con «nada me gustó», todas las opciones de cada lámina de esa vuelta.
+const descartesDelProyecto = () => [
+  ...listar().flatMap(l => lineasDescarte(l.eleccion?.descartadas).map(x => `${l.nombre} · ${x}`)),
+  ...listarSesiones().filter(s => s.eleccion?.que === "nada").flatMap(s => s.eleccion.laminas.map(x => `${x.nombre} · todas sus opciones (en la sesión «${s.nombre}» nada le gustó)`)),
+];
+
+// La decisión de una sesión y, debajo, lo elegido en cada lámina (con el mismo resumen que una lámina suelta).
+const QUE_SESION = {
+  confirmo: "CONFIRMÓ lo elegido en cada lámina: seguí con eso",
+  iterar: "ITERAR TODO (no confirmó): otra vuelta de todas las láminas, partiendo de lo que eligió o marcó en cada una",
+  nada: "NADA LE GUSTÓ: descartá esta vuelta entera (no reusar sus opciones) y volvé a investigar",
+};
+const resumenSesion = s => {
+  const e = s.eleccion, tit = s.titulo || s.nombre;
+  const ls = e ? e.laminas : s.laminas.map((n, i) => ({ nombre: n, titulo: s.items[i]?.titulo || n, eleccion: s.items[i] ? eleccionEnSesion(s, s.items[i]) : null }));
+  const cab = e ? `SESIÓN «${tit}»: ${QUE_SESION[e.que] || e.que}${e.nota ? `\ncomentario general: ${e.nota}` : ""}` : `SESIÓN «${tit}»: todavía no decidió la sesión. Lo elegido hasta ahora:`;
+  return cab + ls.map(x => `\n\n== ${x.nombre} («${x.titulo}») ==\n${x.eleccion ? resumen(x.eleccion) : "sin elegir"}`).join("") + (e ? `\n\n(${e.hora})` : "");
+};
+// Leída la decisión, también quedan leídas las elecciones de sus láminas (esperar sobre una de ellas no las repite)
+const marcarLeidaSesion = s => {
+  if (!s.eleccion) return;
+  marcarLeida(s.nombre, s.eleccion);
+  for (const x of s.eleccion.laminas) if (x.eleccion) try { marcarLeida(x.nombre, x.eleccion); } catch {}
+};
 
 const resumen = e => {
   if (!e) return "sin elegir";
@@ -249,75 +288,105 @@ try {
   if (cmd === "servir") servir();
   else if (cmd === "css") process.stdout.write(sistemaCss());
   else if (cmd === "abrir") {
-    const n = libres[0], l = n ? exigir(n) : null;
-    let faltan = [];
-    if (l && !l.confirmacion) {
-      // Los links citados se comprueban una vez (quedan en referencias/enlaces.json por 7 días).
-      const fEnl = path.join(dirDe(n), "referencias", "enlaces.json");
-      let enlaces = fs.existsSync(fEnl) ? JSON.parse(fs.readFileSync(fEnl, "utf8")) : {};
-      if (!process.env.LAMINAS_SIN_RED) {
-        enlaces = await comprobarEnlaces(enlacesDe(l), { cache: enlaces, ua: UA });
-        fs.mkdirSync(path.dirname(fEnl), { recursive: true });
-        fs.writeFileSync(fEnl, JSON.stringify(enlaces, null, 2));
-      }
-      const dudosos = enlacesDe(l).filter(u => enlaces[u]?.estado === "dudoso");
-      if (dudosos.length) console.log("Links que no se pudieron comprobar (avisale al usuario):\n" + dudosos.map(u => `- ${u}: ${enlaces[u].detalle}`).join("\n"));
-      faltan = controlarFuentes(l, { capturadas: capturasDe(l).filter(r => r.capturas.length).length, enlaces });
-      // Referencias de componentes que se abren (diálogo, menú, popover) capturadas sin abrirlos: no muestran el patrón.
-      try {
-        const sin = JSON.parse(fs.readFileSync(path.join(dirDe(n), "referencias", "resultado.json"), "utf8")).filter(x => x.sinAbrir);
-        if (sin.length) console.log('Referencias capturadas sin abrir el componente (avisale al usuario o corregilas con "clic" y "capturar" en lamina.json):\n' + sin.map(x => `- ${x.nombre}`).join("\n"));
-      } catch {}
+    // Una lámina o una sesión (todas sus láminas pasan por las mismas guardias antes de abrir la sesión)
+    const n = libres[0], ses = esSesion(n) ? leerSesion(n) : null;
+    if (ses) {
+      const no = ses.laminas.filter((x, i) => !ses.items[i]);
+      if (no.length) { console.error(`La sesión «${n}» nombra láminas que no existen: ${no.join(", ")}`); process.exit(1); }
     }
-    if (faltan.length) { console.error("No se abre: la lámina no está investigada.\n- " + faltan.join("\n- ")); process.exit(4); }
-    // La revisión de diseño por agente es obligatoria, también en una de confirmación: sin ella no se abre, ni con --igual.
-    if (l) {
-      const fRev = path.join(dirDe(n), ARCHIVO_REVISION);
+    const ls = ses ? ses.items : n ? [exigir(n)] : [];
+    const cual = l => (ses ? `la lámina «${l.nombre}»` : "la lámina");
+    const pre = l => (ses ? `«${l.nombre}»: ` : "");
+    for (const l of ls) {
+      let faltan = [];
+      if (!l.confirmacion) {
+        // Los links citados se comprueban una vez (quedan en referencias/enlaces.json por 7 días).
+        const fEnl = path.join(dirDe(l.nombre), "referencias", "enlaces.json");
+        let enlaces = fs.existsSync(fEnl) ? JSON.parse(fs.readFileSync(fEnl, "utf8")) : {};
+        if (!process.env.LAMINAS_SIN_RED) {
+          enlaces = await comprobarEnlaces(enlacesDe(l), { cache: enlaces, ua: UA });
+          fs.mkdirSync(path.dirname(fEnl), { recursive: true });
+          fs.writeFileSync(fEnl, JSON.stringify(enlaces, null, 2));
+        }
+        const dudosos = enlacesDe(l).filter(u => enlaces[u]?.estado === "dudoso");
+        if (dudosos.length) console.log(pre(l) + "Links que no se pudieron comprobar (avisale al usuario):\n" + dudosos.map(u => `- ${u}: ${enlaces[u].detalle}`).join("\n"));
+        faltan = controlarFuentes(l, { capturadas: capturasDe(l).filter(r => r.capturas.length).length, enlaces });
+        // Referencias de componentes que se abren (diálogo, menú, popover) capturadas sin abrirlos: no muestran el patrón.
+        try {
+          const sin = JSON.parse(fs.readFileSync(path.join(dirDe(l.nombre), "referencias", "resultado.json"), "utf8")).filter(x => x.sinAbrir);
+          if (sin.length) console.log(pre(l) + 'Referencias capturadas sin abrir el componente (avisale al usuario o corregilas con "clic" y "capturar" en lamina.json):\n' + sin.map(x => `- ${x.nombre}`).join("\n"));
+        } catch {}
+      }
+      if (faltan.length) { console.error(`No se abre: ${cual(l)} no está investigada.\n- ` + faltan.join("\n- ")); process.exit(4); }
+      // La revisión de diseño por agente es obligatoria, también en una de confirmación: sin ella no se abre, ni con --igual.
+      const fRev = path.join(dirDe(l.nombre), ARCHIVO_REVISION);
       const sinRevision = controlarRevision(l, fs.existsSync(fRev) ? fs.readFileSync(fRev, "utf8") : null);
-      if (sinRevision.length) { console.error("No se abre: falta la revisión de diseño (pasos/revisar.md).\n- " + sinRevision.join("\n- ")); process.exit(6); }
+      if (sinRevision.length) { console.error(`No se abre: falta la revisión de diseño de ${cual(l)} (pasos/revisar.md).\n- ` + sinRevision.join("\n- ")); process.exit(6); }
     }
     await asegurarServidor();
     // La misma revisión automática de `foto`, como última guardia: el usuario no ve una lámina con problemas medibles,
     // y después de arreglar no hace falta otra `foto` para confirmar.
-    if (l) {
+    for (const l of ls) {
       // Si la revisión misma se cae (una opción que no termina de cargar), se abre igual y se avisa.
-      const rev = await revisarLamina(l, null, { opcional: true }).catch(e => (console.log("La revisión automática falló: " + String(e.message || e).split("\n")[0]), null));
-      if (!rev) console.log("Sin revisión automática: revisala vos con la lista de pasos/revisar.md.");
+      const rev = await revisarLamina(l, null, { opcional: true }).catch(e => (console.log(pre(l) + "La revisión automática falló: " + String(e.message || e).split("\n")[0]), null));
+      if (!rev) console.log(pre(l) + "Sin revisión automática: revisala vos con la lista de pasos/revisar.md.");
       else if (hayProblemas(rev) && !args.includes("--igual")) {
-        console.error("No se abre: " + textoRevision(rev, 4) + "\nArreglalos y volvé a abrir (--igual solo si es a propósito, y decíselo al usuario).");
+        console.error(`No se abre: ${pre(l)}` + textoRevision(rev, 4) + "\nArreglalos y volvé a abrir (--igual solo si es a propósito, y decíselo al usuario).");
         process.exit(5);
-      } else console.log(textoRevision(rev, 4));
+      } else console.log(pre(l) + textoRevision(rev, 4));
     }
-    if (l && sinLeer(n, l.eleccion)) console.log(`Ya hay una elección sin leer (${l.eleccion.hora}): esperar o leer la devuelve.`);
-    const u = l ? `${BASE}/l/${encodeURIComponent(n)}` : BASE + "/";
+    if (ses && sinLeer(n, ses.eleccion)) console.log(`Ya hay una decisión de la sesión sin leer (${ses.eleccion.hora}): esperar o leer la devuelve.`);
+    else if (!ses && ls[0] && sinLeer(n, ls[0].eleccion)) console.log(`Ya hay una elección sin leer (${ls[0].eleccion.hora}): esperar o leer la devuelve.`);
+    const u = ses ? `${BASE}/s/${encodeURIComponent(n)}` : ls[0] ? `${BASE}/l/${encodeURIComponent(n)}` : BASE + "/";
     // Comprobado acá para que nadie tenga que pedirle la página al servidor después.
     const st = await fetch(u, { signal: AbortSignal.timeout(10000) }).then(r => r.status).catch(() => 0);
-    if (st !== 200) { console.error(`El servidor no devolvió la lámina (${st || "sin respuesta"}): ver ${path.join(CARPETA, ".servidor.log")}`); process.exit(1); }
-    console.log("La lámina responde; no hace falta comprobarla de nuevo.");
+    if (st !== 200) { console.error(`El servidor no devolvió la ${ses ? "sesión" : "lámina"} (${st || "sin respuesta"}): ver ${path.join(CARPETA, ".servidor.log")}`); process.exit(1); }
+    console.log(`La ${ses ? "sesión" : "lámina"} responde; no hace falta comprobarla de nuevo.`);
     if (!args.includes("--sin-navegador")) {
       if (process.platform === "win32") spawn("cmd", ["/c", "start", "", u], { detached: true, stdio: "ignore", windowsHide: true }).unref();
       else spawn(process.platform === "darwin" ? "open" : "xdg-open", [u], { detached: true, stdio: "ignore" }).unref();
     }
     console.log(u);
-  } else if (cmd === "leer") { const n = libres[0], e = exigir(n).eleccion; console.log(resumen(e)); marcarLeida(n, e); }
-  else if (cmd === "esperar") {
-    const n = libres[0]; exigir(n);
+  } else if (cmd === "leer") {
+    const n = libres[0];
+    if (esSesion(n)) { const s = leerSesion(n); console.log(resumenSesion(s)); marcarLeidaSesion(s); }
+    else { const e = exigir(n).eleccion; console.log(resumen(e)); marcarLeida(n, e); }
+  } else if (cmd === "esperar") {
+    // En una sesión espera la decisión de la sesión entera, no la de cada lámina
+    const n = libres[0], S = esSesion(n);
+    if (!S) exigir(n);
+    const eleccion = () => (S ? leerSesion(n).eleccion : leerLamina(n).eleccion);
+    const decir = (antes = "") => {
+      if (S) { const s = leerSesion(n); console.log(antes + resumenSesion(s)); marcarLeidaSesion(s); }
+      else { const e = leerLamina(n).eleccion; console.log(antes + resumen(e)); marcarLeida(n, e); }
+      process.exit(0);
+    };
     // Primero la hora del archivo y después la elección: si elige justo en el medio, la ve una de las dos.
     const f = path.join(dirDe(n), "eleccion.json"), antes = fs.existsSync(f) ? fs.statSync(f).mtimeMs : 0;
-    const previa = leerLamina(n).eleccion;
-    if (sinLeer(n, previa)) { console.log("Eligió antes de este esperar:\n" + resumen(previa)); marcarLeida(n, previa); process.exit(0); }
+    if (sinLeer(n, eleccion())) decir(S ? "Decidió antes de este esperar:\n" : "Eligió antes de este esperar:\n");
     const tope = Date.now() + 1000 * Number(opt("tope", 900));
     while (Date.now() < tope) {
-      if (fs.existsSync(f) && fs.statSync(f).mtimeMs > antes) {
-        await esperarMs(300);
-        const e = leerLamina(n).eleccion; console.log(resumen(e)); marcarLeida(n, e); process.exit(0);
-      }
+      if (fs.existsSync(f) && fs.statSync(f).mtimeMs > antes) { await esperarMs(300); decir(); }
       await esperarMs(1000);
     }
-    const e = leerLamina(n).eleccion;
-    if (sinLeer(n, e)) { console.log(resumen(e)); marcarLeida(n, e); process.exit(0); }
-    console.log(e ? `Venció el tope sin elección nueva (la última ya la leíste: ${e.hora}; leer ${n} la repite).` : "Venció el tope: todavía no eligió nada.");
+    const e = eleccion();
+    if (sinLeer(n, e)) decir();
+    console.log(e ? `Venció el tope sin ${S ? "decisión" : "elección"} nueva (la última ya la leíste: ${e.hora}; leer ${n} la repite).`
+      : S ? "Venció el tope: todavía no decidió la sesión (leer la muestra con lo que eligió hasta ahora en cada lámina)." : "Venció el tope: todavía no eligió nada.");
     process.exit(2);
+  } else if (cmd === "sesion") {
+    const [n, ...ls] = libres;
+    if (!n || ls.length < 2) { console.error('uso: sesion <nombre> <lámina> <lámina>… [--titulo "…"]  (una decisión por lámina, al menos dos)'); process.exit(1); }
+    if (fs.existsSync(path.join(dirDe(n), "lamina.json"))) { console.error(`«${n}» ya es una lámina: la sesión necesita otro nombre`); process.exit(1); }
+    if (new Set(ls).size !== ls.length) { console.error("Hay una lámina repetida en la sesión"); process.exit(1); }
+    for (const x of ls) { if (esSesion(x)) { console.error(`«${x}» es una sesión, no una lámina`); process.exit(1); } exigir(x); }
+    const d = dirDe(n), previa = leerSesion(n);
+    if (previa && sinLeer(n, previa.eleccion)) { console.error(`La sesión «${n}» tiene una decisión sin leer: leer ${n} antes de rearmarla`); process.exit(1); }
+    fs.mkdirSync(d, { recursive: true });
+    // Otra vuelta: la decisión anterior queda en historial.jsonl; desde ahora solo cuenta lo que elija en esta
+    for (const x of ["eleccion.json", "eleccion-leida.txt"]) fs.rmSync(path.join(d, x), { force: true });
+    fs.writeFileSync(path.join(d, "sesion.json"), JSON.stringify({ titulo: opt("titulo", previa?.titulo || n), laminas: ls, desde: new Date().toISOString() }, null, 2));
+    console.log(`Sesión «${n}» con ${ls.length} láminas: ${ls.join(", ")}. Abrila con: abrir ${n}`);
   } else if (cmd === "estetica") {
     const l = exigir(libres[0]), e = l.eleccion;
     const op = libres[1] || e?.opcion;
