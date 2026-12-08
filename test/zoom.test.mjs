@@ -72,5 +72,21 @@ test("zoom propio y desplazamiento libre, con el navegador al 67, 100 y 150 %", 
     await pg.keyboard.press("g"); await esperar(600);
     assert.equal(await pg.evaluate(() => document.body.classList.contains("comparar")), true, "G sigue mostrando todas juntas");
     await pg.close();
+    // La escala elegida no se pierde al pasar de opción, al volver de comparar ni al abrir otra vez la lámina
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }), p2 = await ctx.newPage();
+    await p2.goto(U); await esperar(900);
+    await p2.keyboard.press("1"); await p2.click("#zpct");
+    for (let i = 0; i < 3; i++) await p2.click("#zmas");
+    const z = (await est(p2)).pct;
+    await p2.keyboard.press("2"); await esperar(150);
+    assert.equal((await est(p2)).pct, z, "al pasar de opción la escala queda igual");
+    await p2.keyboard.press("g"); await esperar(300); await p2.locator(".carta").first().click(); await esperar(300);
+    assert.equal((await est(p2)).pct, z, "al volver de comparar la escala queda igual");
+    await p2.reload(); await esperar(900);
+    assert.equal((await est(p2)).pct, z, "al abrir otra vez la lámina la escala queda igual");
+    await p2.click('[data-accion="ajustar"]'); const aj = (await est(p2)).pct;
+    await p2.reload(); await esperar(900);
+    assert.equal((await est(p2)).pct, aj, "ajustar la olvida");
+    await ctx.close();
   } finally { srv.kill(); await b.close(); await limpiar(raiz); }
 });

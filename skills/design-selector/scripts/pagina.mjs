@@ -231,6 +231,9 @@ const ZMIN = 0.25, ZMAX = 8;
 const fija = () => !FOTO && innerWidth >= 900;
 const mem = { get(k) { try { return localStorage.getItem(k + ":" + D.nombre); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k + ":" + D.nombre, v); } catch {} } };
 const memJ = (k, d) => { try { return JSON.parse(mem.get(k)) || d; } catch { return d; } };
+// La escala real que eligió el usuario con una opción a la vista, por ancho de diseño y para todas las láminas: al pasar
+// a otra opción (con otro alto) o a otra lámina del mismo ancho se ve igual de grande. Sin guardar = ajustada.
+const escalaFija = { get(ancho) { try { return +localStorage.getItem("escala:" + ancho) || 0; } catch { return 0; } }, set(ancho, k) { try { k ? localStorage.setItem("escala:" + ancho, k) : localStorage.removeItem("escala:" + ancho); } catch {} } };
 const q = new URLSearchParams(location.search), FOTO = q.has("foto"), N = D.opciones.length;
 let comparar = (q.get("modo") || mem.get("modo")) === "comparar", actual = Math.min(+(mem.get("actual") || 0), N - 1);
 // Lo que escribió y marcó el usuario: notas por opción y cambios marcados ("C1:<huella del texto>" → su nota).
@@ -306,7 +309,9 @@ function acomodar() {
     // (con el navegador muy agrandado la ventana queda chica: un alto mínimo, para que la escala nunca dé negativa)
     const { o } = cartas[actual], H = Math.max(vh - arriba - abajo, 160), kAncho = (vw - 2 * m) / o.ancho, kAlto = H / (o.alto || 900);
     const entera = vista === "entera" || (vista === "auto" && (o.ancho <= 600 || (o.ajuste || D.ajuste) === "alto" || kAlto >= 0.6 * kAncho));
-    const k = (vista === "ancho" || !entera ? kAncho : Math.min(kAncho, kAlto)) * zm, alto = (o.alto || 900) * k;
+    const kBase = vista === "ancho" || !entera ? kAncho : Math.min(kAncho, kAlto), kf = FOTO ? 0 : escalaFija.get(o.ancho);
+    if (kf) zm = Math.min(ZMAX, Math.max(ZMIN, kf / kBase));
+    const k = kBase * zm, alto = (o.alto || 900) * k;
     const y0 = arriba + Math.max(0, (H - alto) / 2), Wz = anchoDe(vw, o.ancho * k + 2 * m);
     kAct = k; escena.style.width = Wz + "px";
     cartas.forEach(({ c, e }, i) => { const x = (Wz - o.ancho * k) / 2; c.style.transform = "translate(" + x + "px," + y0 + "px) scale(" + k + ")"; c.classList.toggle("fuera", i !== actual); c.classList.toggle("actual", i === actual); e.style.transform = "translate(" + x + "px," + y0 + "px)"; });
@@ -375,10 +380,11 @@ function zoomar(factor, cx, cy) {
   if (cy == null) cy = fija() ? r.top + r.height / 2 : innerHeight / 2;
   const px = cx - r.left, fx = (zona.scrollLeft + px) / (escena.offsetWidth || 1);
   const py = fija() ? cy - r.top : cy, fy = (V.scrollTop + py) / (escena.offsetHeight || 1);
+  if (!comparar) escalaFija.set(cartas[actual].o.ancho, Math.abs(nuevo - 1) < 1e-6 ? 0 : kAct / zm * nuevo);
   zm = nuevo; sinAnimar(); acomodar();
   zona.scrollLeft = fx * escena.offsetWidth - px; V.scrollTop = fy * escena.offsetHeight - py;
 }
-function ajustar() { zm = 1; sinAnimar(); acomodar(); zona.scrollLeft = 0; vertical().scrollTop = 0; }
+function ajustar() { zm = 1; if (!comparar) escalaFija.set(cartas[actual].o.ancho, 0); sinAnimar(); acomodar(); zona.scrollLeft = 0; vertical().scrollTop = 0; }
 function tamanoReal() { zoomar(1 / kAct); }
 
 // Panel: con una opción, todo lo de esa opción; comparando, lo que marcaste y la lista
@@ -433,7 +439,7 @@ function pintar() {
 function cambiarVista() {
   const ks = Object.keys(VISTAS); vista = ks[(ks.indexOf(vista) + 1) % ks.length]; mem.set("vista", vista);
   const t = T.vista + ": " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t);
-  zm = 1; if (comparar) verComparar(false); else acomodar();
+  zm = 1; escalaFija.set(cartas[actual].o.ancho, 0); if (comparar) verComparar(false); else acomodar();
   avisar(T.vista + ": " + VISTAS[vista]);
 }
 function ir(i) { actual = (i + N) % N; mem.set("actual", actual); sinAnimar(); pintar(); }
