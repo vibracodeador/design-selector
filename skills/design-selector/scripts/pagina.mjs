@@ -586,7 +586,7 @@ cambiosSrv.onmessage = () => location.reload();
 // después de un clic o un toque. Se dibuja dentro del documento de la opción: un velo que oscurece el resto y un
 // contorno con halo alrededor de cada elemento. Sin "marca" (o sin coincidencias) no pasa nada.
 const REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)");
-const resalte = { hover: null, foco: null, apretado: null, hasta: null, mostrado: null };
+const resalte = { hover: null, foco: null, apretado: null, hasta: null, mostrado: null, fila: null };
 const MARCA_CSS = "#__ds-marca{position:absolute;left:0;top:0;pointer-events:none;z-index:2147483647;animation:__ds-ent .16s ease-out}" +
   "#__ds-marca .velo{position:absolute;left:0;top:0;background:rgba(14,16,40,.42)}" +
   "#__ds-marca .aro{position:absolute;border-radius:8px;outline:3px solid #5b73ff;outline-offset:0;box-shadow:0 0 0 6px rgba(91,115,255,.28),0 0 28px rgba(91,115,255,.6);animation:__ds-pulso 1.1s ease-in-out infinite}" +
@@ -597,7 +597,7 @@ function quitarMarca() {
   const m = resalte.mostrado; resalte.mostrado = null;
   if (m) try { m.d.getElementById("__ds-marca")?.remove(); } catch {}
 }
-function ponerMarca(k) {
+function ponerMarca(k, adrede) {
   quitarMarca();
   const [id, i] = k.split("|"), o = D.opciones.find(x => x.id === id), sel = o?.marcas?.[+i];
   const c = cartas[D.opciones.findIndex(x => x.id === id)], f = c?.c.querySelector("iframe"), d = f?.contentDocument;
@@ -619,8 +619,19 @@ function ponerMarca(k) {
   const arriba = fr.top + r0.top * z, abajo = fr.top + r0.bottom * z, izq = fr.left + r0.left * z, der = fr.left + r0.right * z;
   const libre0 = pc ? 0 : 60, libre1 = comp ? zr.bottom - 8 : innerHeight - (pc ? 0 : 96), libreI = comp ? zr.left : 0, libreD = comp ? zr.right : document.documentElement.clientWidth;
   const behavior = REDUCIDO.matches ? "auto" : "smooth";
-  const dy = arriba < libre0 || abajo > libre1 ? (arriba + abajo) / 2 - (libre0 + libre1) / 2 : 0;
-  const dx = izq < libreI || der > libreD ? (izq + der) / 2 - (libreI + libreD) / 2 : 0;
+  let dy = arriba < libre0 || abajo > libre1 ? (arriba + abajo) / 2 - (libre0 + libre1) / 2 : 0;
+  let dx = izq < libreI || der > libreD ? (izq + der) / 2 - (libreI + libreD) / 2 : 0;
+  // En comparar (y en el celular, donde se mueve la página entera) el renglón que se está usando se mueve junto con el
+  // diseño. Ahí pasar el mouse no mueve nada: debajo del mouse quedaría otro renglón, que movería todo otra vez, y no
+  // se podría marcar el siguiente. Con un clic, un toque o el teclado se mueve, sin sacar ese renglón de la vista.
+  const fila = resalte.fila?.isConnected && resalte.fila.getClientRects().length ? resalte.fila : null;
+  const tope = (d, a, b, lo, hi) => { if (!adrede) return 0; const min = b - hi, max = a - lo; return min > max ? 0 : Math.min(Math.max(d, min), max); };
+  if (fila) {
+    const rf = fila.getBoundingClientRect(), pie = $("pie");
+    const pieArriba = getComputedStyle(pie).position === "fixed" ? pie.getBoundingClientRect().top - 8 : Infinity;
+    if (dy && (!comp || zona.contains(fila))) dy = tope(dy, rf.top, rf.bottom, libre0, Math.min(libre1, pieArriba));
+    if (dx && zona.contains(fila)) dx = tope(dx, rf.left, rf.right, libreI, libreD);
+  }
   if (dx || (dy && comp)) zona.scrollBy({ left: dx, top: comp ? dy : 0, behavior });
   if (dy && !comp) scrollBy({ top: dy, behavior });
 }
@@ -629,9 +640,11 @@ function evaluar() {
   const h = resalte.hasta && resalte.hasta.t > Date.now() ? resalte.hasta.k : null;
   const k = resalte.apretado || resalte.hover || resalte.foco || h;
   if (k === (resalte.mostrado?.k || null)) return;
-  if (k) ponerMarca(k); else quitarMarca();
+  // A propósito: apretado o con foco (no el mouse que pasa ni lo que queda después de un clic)
+  if (k) ponerMarca(k, k === resalte.apretado || (!resalte.hover && k === resalte.foco)); else quitarMarca();
 }
-const cmDe = ev => ev.target.closest?.("li.cambio[data-cm]")?.dataset.cm || null;
+// El renglón que se está usando (no se saca de la vista al mostrar lo marcado)
+const cmDe = ev => { const li = ev.target.closest?.("li.cambio[data-cm]"); if (li) resalte.fila = li; return li?.dataset.cm || null; };
 document.addEventListener("mouseover", ev => { const k = cmDe(ev); if (k !== resalte.hover) { resalte.hover = k; evaluar(); } });
 document.documentElement.addEventListener("mouseleave", () => { resalte.hover = null; evaluar(); });
 document.addEventListener("pointerdown", ev => { const k = cmDe(ev); if (k) { resalte.apretado = k; if (ev.pointerType !== "mouse") resalte.hover = k; evaluar(); } });

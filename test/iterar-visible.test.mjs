@@ -37,7 +37,9 @@ test("«Iterar sobre lo marcado» queda a la vista, adentro de la ventana y sin 
   try {
     for (const [ancho, alto] of [[1920, 1080], [1440, 900], [800, 600], [800, 480], [390, 800]]) {
       for (const comparar of [false, true]) for (const variasOpciones of [false, true]) {
-        const pg = await b.newPage({ viewport: { width: ancho, height: alto } });
+        // Con movimiento reducido (como viene Windows Server en GitHub) la página salta sin animar: si pasar el mouse por un
+        // cambio moviera la página, la casilla se escaparía de abajo del mouse antes del clic.
+        const pg = await b.newPage({ viewport: { width: ancho, height: alto }, reducedMotion: "reduce" });
         const donde = `${ancho}x${alto}${comparar ? " comparar" : ""}${variasOpciones ? " varias opciones" : ""}`;
         await pg.goto(`http://127.0.0.1:${puerto}/l/precios`);
         await pg.locator("#panel .cambio").first().waitFor({ state: "attached" });
