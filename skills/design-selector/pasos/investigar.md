@@ -27,6 +27,14 @@ con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`
 
 ## 2b. Cómo lo resuelven afuera
 
+- **Primero por pieza, después por rubro.** Partí lo que se decide en sus piezas (un reproductor en vertical, un aviso,
+  un gráfico de actividad, una hoja de abajo) y buscá referencias **de cada pieza** en las apps que mejor la resuelven,
+  sean del rubro que sean: un reproductor se mira en apps de video, música o podcasts; un gráfico de actividad, en apps
+  de salud o de tiempo de pantalla. Recién después, cómo lo hacen las apps del mismo rubro (sirven, pero no alcanzan:
+  una app de clima entera no enseña a diagramar su reproductor). Cada pieza tiene que tener al menos una referencia
+  capturada que la muestre.
+- **Si se diseña una app, las referencias son de apps** (o de la versión de celular de un sitio, a 390 de ancho), no
+  de sitios de escritorio.
 - Leer (WebFetch o WebSearch) las **librerías más usadas** del componente (3 o más), las guías que apliquen
   (WAI-ARIA APG, Material, Apple HIG) y **sitios reales conocidos** que lo usen (2 o más). Para saber por dónde
   empezar según lo que se decide (componentes, dashboards, formularios, landing pages, pantallas de app), y qué
