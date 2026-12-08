@@ -44,7 +44,16 @@ test("«Iterar sobre lo marcado» queda a la vista, adentro de la ventana y sin 
         if (comparar) await pg.click('[data-accion="comparar"]');
         const marcar = async n => {
           const cs = pg.locator(".cambio label >> visible=true");
-          for (let i = 0; i < n; i++) { await cs.nth(i).scrollIntoViewIfNeeded(); await cs.nth(i).click(); }
+          for (let i = 0; i < n; i++) {
+            await cs.nth(i).scrollIntoViewIfNeeded();
+            try { await cs.nth(i).click({ timeout: 8000 }); } catch (e) {
+              // Si algo la tapa, decir dónde quedó cada cosa (en otra compu cambian las fuentes y las alturas)
+              const caja = el => { const r = el.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; };
+              const info = await cs.nth(i).evaluate((l, f) => { const caja = eval(f), r = l.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                return { casilla: caja(l), encima: t && (t.className || t.tagName), scrollY, cartas: [...document.querySelectorAll(".carta")].map(c => [c.className, caja(c)]), etqs: [...document.querySelectorAll(".etq")].map(caja), zona: caja(document.getElementById("zona")) }; }, caja.toString());
+              throw new Error(`${donde}: no se pudo marcar la casilla ${i}: ${JSON.stringify(info)}\n${e.message.split("\n")[0]}`);
+            }
+          }
         };
         await marcar(3);
         await pg.locator(".cnota >> visible=true").first().fill("más chico");
