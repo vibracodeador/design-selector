@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const S = fileURLToPath(new URL("../skills/design-selector/scripts/laminas.mjs", import.meta.url));
-const PUERTO = 4950 + Math.floor(Math.random() * 40);
+const PUERTO = 5500 + Math.floor(Math.random() * 60); // un rango que no usa otra prueba (corren en paralelo)
 let raiz, url;
 const correr = (...a) => spawnSync(process.execPath, [S, ...a], { cwd: raiz, encoding: "utf8", timeout: 60000, env: { ...process.env, LAMINAS_SIN_RED: "1", LAMINAS_RAIZ: raiz } });
 const dir = n => path.join(raiz, "laminas", n);

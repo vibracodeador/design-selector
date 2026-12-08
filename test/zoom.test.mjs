@@ -21,7 +21,7 @@ test("zoom propio y desplazamiento libre, con el navegador al 67, 100 y 150 %", 
   try { pw = createRequire(import.meta.url)("playwright"); } catch { return t.skip("falta Playwright"); }
   const b = await pw.chromium.launch().catch(() => null);
   if (!b) return t.skip("no arrancó Chromium");
-  const puerto = 5300 + Math.floor(Math.random() * 90);
+  const puerto = 5400 + Math.floor(Math.random() * 90); // iterar-visible usa 5300-5389: si comparten puerto, uno apaga al otro
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "laminas-zoom-"));
   fs.cpSync(EJ, raiz, { recursive: true });
   const srv = spawn(process.execPath, [S, "servir"], { cwd: raiz, env: { ...process.env, LAMINAS_SIN_RED: "1", LAMINAS_RAIZ: raiz, LAMINAS_PUERTO: String(puerto) }, stdio: "ignore" });
