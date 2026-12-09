@@ -506,7 +506,9 @@ function terminar(que) {
   // Dentro de una sesión la lámina no se cierra: avisa a la sesión, que pasa a la lámina siguiente. Se puede volver
   // y elegir de nuevo hasta decidir la sesión.
   if (SESION && parent !== window) { parent.postMessage({ ds: "eleccion", lamina: D.nombre, eleccion: D.eleccion }, location.origin); avisar(T.listo + ": " + que); pintar(); return; }
-  cambiosSrv.close();
+  // cambiosSrv es de la página de la sesión: acá no existe (llamarlo tiraba error después de guardar, el catch de
+  // elegir decía «el servidor no responde» con las notas ya borradas y el segundo clic guardaba sin ellas)
+  cambiosLamina?.close();
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   window.close();
   setTimeout(() => { document.body.className = ""; document.body.innerHTML = '<main class="fin"><h1>' + T.listo + ': ' + escH(que.charAt(0).toLowerCase() + que.slice(1)) + '</h1><p>' + T.claudeLoVe + '</p></main>'; document.title = T.listo + " · " + D.titulo; }, 200);
@@ -519,11 +521,14 @@ async function elegir(cual, iterar = false) {
   const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
   const ds = Object.keys(descartes), dsOp = ds.filter(k => k.startsWith("op:")).map(k => k.slice(3));
   const dsCambios = ds.filter(k => !k.startsWith("op:")).map(k => { const { o, i } = cambioDe(k); return o && i >= 0 ? { opcion: o.id, i } : null; }).filter(Boolean);
+  let r;
   try {
-    const r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, descartes: { opciones: dsOp, cambios: dsCambios }, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
-    if (r.ok) { D.eleccion = await r.json(); terminar(iterar ? T.pediste + " " + (desde || [...new Set(cambios.map(c => c.opcion))].join(", ")) : opcion ? T.elegiste + " " + opcion : cambios.length ? T.elegiste + " " + cambios.length + " " + (cambios.length === 1 ? T.unCambio : T.variosCambios) : T.ningunaSirvio); }
-    else avisar(T.noGuardo + ": " + (await r.text()));
-  } catch { avisar(T.noGuardo + ": " + T.sinServidor); }
+    r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, descartes: { opciones: dsOp, cambios: dsCambios }, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
+  } catch { return avisar(T.noGuardo + ": " + T.sinServidor); }
+  if (!r.ok) return avisar(T.noGuardo + ": " + (await r.text()));
+  // Guardado: lo que venga después ya no es «el servidor no responde» (un error acá no puede hacer que se vuelva a elegir sin las notas)
+  D.eleccion = await r.json().catch(() => D.eleccion);
+  terminar(iterar ? T.pediste + " " + (desde || [...new Set(cambios.map(c => c.opcion))].join(", ")) : opcion ? T.elegiste + " " + opcion : cambios.length ? T.elegiste + " " + cambios.length + " " + (cambios.length === 1 ? T.unCambio : T.variosCambios) : T.ningunaSirvio);
 }
 // Descartar (o recuperar) una opción entera ("op:C1") o un cambio: lo descartado no queda marcado
 function descartar(k) {
@@ -637,7 +642,8 @@ zona.addEventListener("click", ev => { if (noClic) { ev.stopPropagation(); ev.pr
 addEventListener("resize", () => { sinAnimar(); acomodar(); });
 // Si Claude cambia un archivo de la lámina, se recarga sola (lo escrito y marcado ya está guardado).
 // Dentro de una sesión no abre su conexión: la abre la sesión por todas (el navegador deja 6 por servidor) y la recarga.
-if (!SESION) new EventSource("/api/cambios/" + encodeURIComponent(D.nombre)).onmessage = () => location.reload();
+const cambiosLamina = SESION ? null : new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
+if (cambiosLamina) cambiosLamina.onmessage = () => location.reload();
 // Resaltar en la muestra lo que corresponde a un renglón de «cambios» (los que traen "marca": un selector CSS).
 // Se ve mientras el mouse está encima, el renglón tiene foco por teclado, está apretado o se escribe su nota, y ~2 s
 // después de un clic o un toque. Se dibuja dentro del documento de la opción: un velo que oscurece el resto y un
