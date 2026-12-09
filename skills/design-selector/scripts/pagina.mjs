@@ -636,8 +636,8 @@ entradas(zona, null, "todo"); entradas(document, null, "mover");
 zona.addEventListener("click", ev => { if (noClic) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 addEventListener("resize", () => { sinAnimar(); acomodar(); });
 // Si Claude cambia un archivo de la lámina, se recarga sola (lo escrito y marcado ya está guardado).
-const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
-cambiosSrv.onmessage = () => location.reload();
+// Dentro de una sesión no abre su conexión: la abre la sesión por todas (el navegador deja 6 por servidor) y la recarga.
+if (!SESION) new EventSource("/api/cambios/" + encodeURIComponent(D.nombre)).onmessage = () => location.reload();
 // Resaltar en la muestra lo que corresponde a un renglón de «cambios» (los que traen "marca": un selector CSS).
 // Se ve mientras el mouse está encima, el renglón tiene foco por teclado, está apretado o se escribe su nota, y ~2 s
 // después de un clic o un toque. Se dibuja dentro del documento de la opción: un velo que oscurece el resto y un
@@ -857,7 +857,11 @@ async function decidir(que) {
 }
 // Si Claude rearma la sesión (otra vuelta), la página se recarga sola
 const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
-cambiosSrv.onmessage = () => location.reload();
+// Una lámina que cambió se recarga sola en su pestaña (si ya se abrió); si cambió la sesión, la página entera
+cambiosSrv.onmessage = ev => {
+  if (!ev.data.startsWith("lamina:")) return location.reload();
+  document.querySelector('.lam[src*="/l/' + encodeURIComponent(ev.data.slice(7)) + '?"]')?.contentWindow.location.reload();
+};
 ir(actual);
 </script></body></html>`;
 }

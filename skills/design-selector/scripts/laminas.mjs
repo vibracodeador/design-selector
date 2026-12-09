@@ -97,13 +97,16 @@ function servir() {
       if ((m = p.match(/^\/api\/cambios\/([^/]+)$/))) {
         res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
         res.write(": hola\n\n");
-        let t;
-        const w = fs.watch(dirDe(m[1]), (_, archivo) => {
+        // Una sesión escucha también las carpetas de sus láminas, todo con UNA conexión: las láminas de sus pestañas no abren
+        // la suya (el navegador deja 6 por servidor y con 5 láminas la última no podía cargar su muestra).
+        const vigilar = (dir, aviso) => { let t; return fs.watch(dir, (_, archivo) => {
           if (!archivo || /^(eleccion|historial|referencias|foto|revision)/.test(archivo)) return;
-          clearTimeout(t); t = setTimeout(() => res.write("data: cambio\n\n"), 150);
-        });
+          clearTimeout(t); t = setTimeout(() => res.write(`data: ${aviso}\n\n`), 150);
+        }); };
+        const ws = [vigilar(dirDe(m[1]), "cambio")];
+        try { if (esSesion(m[1])) for (const n of leerSesion(m[1]).laminas) ws.push(vigilar(dirDe(n), "lamina:" + n)); } catch {}
         const latido = setInterval(() => res.write(": .\n\n"), 25000);
-        req.on("close", () => { w.close(); clearInterval(latido); });
+        req.on("close", () => { ws.forEach(w => w.close()); clearInterval(latido); });
         return;
       }
       if (p === "/api/elegir" && req.method === "POST") {
