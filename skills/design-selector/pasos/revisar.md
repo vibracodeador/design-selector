@@ -37,6 +37,25 @@ Orden: `foto` → arreglar lo que marca → **agente revisor** → aplicar → `
   8. Nada de relleno: cada cosa en pantalla tiene un trabajo; si no, se saca (sombras, degradés, íconos o tarjetas de adorno) ([heurística 8](https://www.nngroup.com/articles/aesthetic-minimalist-design/)).
   9. Textos reales en las palabras del usuario, sin lorem ni jerga; cada botón dice lo que hace ([heurística 2](https://www.nngroup.com/articles/match-system-real-world/)).
   10. Entre opciones, solo cambia lo que se decide: el mismo contenido, las mismas fotos y la misma estética.
+- **Lo que se mueve** (lámina con `"animada": true` o con opciones que llaman a `demo()`): una captura quieta no dice
+  nada del movimiento. `foto <nombre> --opcion A1 --cuadros 6 --cada 400` espera a que arranque la demo y saca
+  **una tira de 6 cuadros con su segundo** (`cuadros-A1.png`; sin `--opcion`, una por opción); se mira UNA tira por opción
+  (las demás se parecen en lo que no cambia). Dice si la opción no tiene demo («no tiene demo»), si la demo falló
+  (selector que no existe) y en qué estado terminó. Con la tira, el revisor mira:
+  11. **Dura lo justo:** 100 a 300 ms para lo chico, hasta ~500 para lo grande; más de 1 s de respuesta a un gesto se
+      siente lento ([NN/g](https://www.nngroup.com/articles/animation-duration/)). La demo entera, no más de ~4 s por vuelta.
+  12. **La curva se nota en los cuadros:** salida suave (ease-out) al aparecer, entrada y salida (ease-in-out) al moverse
+      en pantalla, lineal solo en lo continuo (barras, spinners); entre cuadros separados parejo no hay aceleración: ojo.
+  13. **No salta:** un elemento que cambia de lugar se desliza (FLIP), no aparece en el destino; nada parpadea ni se
+      corre de golpe, el lugar donde va a caer se ve antes de soltar, lo de abajo no pega un salto.
+  14. **Se puede cortar:** durante el movimiento, el usuario puede apretar, soltar fuera o escribir Escape y vuelve a
+      quedar bien (sin esperar a que termine); la demo se frena al tocar y deja la opción como al principio.
+  15. **Movimiento reducido:** con `prefers-reduced-motion` no hay desplazamientos grandes ni rebotes (cambio de opacidad
+      o ninguno) y la demo no arranca sola.
+  16. **Muestra lo que se decide:** el cursor es el de la demo; lo que la opción propone (la curva, la forma de marcar el
+      destino, el hueco que se abre) es lo que se ve en cada cuadro. Todas las opciones hacen el mismo recorrido.
+  No se aprueba una opción que se mueve sin demo (`abrir` la frena con código 7 en las animadas). El agente revisor
+  recibe la ruta de cada `cuadros-<id>.png` y los 16 puntos, y escribe en su sección lo que ve **cuadro por cuadro**.
 - **La revisión del usuario, si tiene una:** mirar en la lista de skills si hay una de revisión de diseño (dice
   «revisión de diseño», «design review» o parecido). Si la hay, se corre sobre la lámina después de `foto`; si su
   lista ya incluye estos 10 puntos, se mira la captura con la suya y no dos veces. `foto` y `abrir` revisan igual.
@@ -46,7 +65,7 @@ Orden: `foto` → arreglar lo que marca → **agente revisor** → aplicar → `
 ## El agente revisor (obligatorio, en cada lámina)
 
 Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer plano, con un modelo de revisión, p. ej.
-`model: "sonnet"`) revisa cada opción. No la hace el chat que armó la lámina. Brief (completar lo de `<…>`):
+`model: "sonnet"`) revisa cada opción. No la hace el chat que armó la lámina. Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
 
 > Revisá la lámina `<carpeta de la lámina>` (opciones `<A1…An>`: `<A1>.html`…, `estilo.css`, `armar.mjs`, y en
 > `lamina.json` qué propone cada una). Para verlas: `node <S> foto <nombre> --opcion <id> --salida <carpeta>/revision-<id>.png`,

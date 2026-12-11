@@ -21,10 +21,11 @@ leas los scripts ni más archivos de la skill con `sed`: todo lo que hacen los c
 al cargar la skill). Siempre se corre **desde la raíz del proyecto del usuario**, porque las láminas viven ahí.
 
 ```
-node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   # carpeta laminas/<nombre>/ lista: lamina.json, armar.mjs, estilo.css (con la base); node armar.mjs escribe A1.html…
-node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png
+node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada]   # carpeta laminas/<nombre>/ lista: lamina.json, armar.mjs, estilo.css (con la base); node armar.mjs escribe A1.html…; --animada (al final): lo que se decide se mueve, cada opción con su demo()
+node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png (con "grabar" o "video": un video corto y su tira de cuadros)
 node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera]   # captura de la parte visible + revisión automática
+node S foto <nombre> --opcion A1 --cuadros 6 --cada 400   # una tira de cuadros de lo que se mueve (después de que arranca su demo)
 node S sesion <nombre> <lámina> <lámina>… [--titulo "…"]   # junta láminas de una decisión cada una en pestañas; al final decide la sesión entera
 node S abrir <nombre>                                    # exige revision.md del revisor, revisa, levanta el servidor y la abre (lámina o sesión); imprime el link
 node S preparar                                          # instala Playwright y Chromium, una sola vez por máquina
@@ -63,6 +64,12 @@ node S parar                                             # apaga el servidor (de
   ≤ 70 letras; `cambios` 2 a 6 renglones de ≤ 90, cada uno con sentido suelto; `pregunta` ≤ 220; ≥ 1 `fundamentos` con
   link por opción; al menos la mitad con links leídos en `fuente`; como mucho 2 «propia»; una sola `recomendada`;
   nunca colores inventados ni emojis ni íconos de adorno.
+- **Si lo que se decide se mueve, cada opción lo muestra andando.** Arrastrar, abrir y cerrar, una transición, un hover, el
+  teclado: cada opción trae su `demo()` (un cursor dibujado lo hace solo, en bucle, con eventos de puntero reales) y se puede
+  probar a mano; nunca un cuadro quieto ni el comportamiento nativo del navegador si no es lo que se propone (la «foto»
+  del arrastre HTML5). Se arma con `nueva --animada` (`pasos/armar.md`). Las referencias de un movimiento van con
+  video (`"grabar"` o `"video"`, `pasos/investigar.md`) y se miran en su tira de cuadros, no en una captura quieta; y la
+  revisión mira la tira de cuadros de cada opción (`foto --cuadros`, `pasos/revisar.md`).
 - **Si una página no se puede leer** (bloqueo, login, 403, captura vacía), decírselo al usuario con el motivo y
   proponer otra fuente; nunca seguir como si nada. Los links que `abrir` no pudo comprobar también se le avisan.
 - **Mirar las capturas poco:** una `foto` (la parte visible, ~1440 × 900; la página entera solo con `--entera`, a
@@ -70,8 +77,8 @@ node S parar                                             # apaga el servidor (de
 - **Revisar antes de mostrar, con un agente revisor:** toda lámina pasa por una revisión de diseño hecha por un
   agente aparte (no por el chat que la armó), que deja `revision.md`; se aplica lo que marca. Cada problema de la
   revisión automática también se arregla; un «aviso», salvo razón (y se le dice al usuario por qué). `abrir` se niega
-  con código 4 (lámina no investigada), 6 (falta la revisión del agente: sin salida, ni con `--igual`) o 5 (problema
-  sin arreglar; `--igual` solo si es a propósito, y se le dice al usuario).
+  con código 4 (lámina no investigada), 6 (falta la revisión del agente: sin salida, ni con `--igual`), 5 (problema
+  sin arreglar; `--igual` solo si es a propósito, y se le dice al usuario) o 7 (lámina animada con una opción sin `demo()`).
 - **Lo descartado no vuelve:** lo que el usuario descartó (opción entera o característica) no se reusa en ninguna
   lámina siguiente, ni junto ni por separado. `leer` y `esperar` lo listan («DESCARTÓ»), `nueva` recuerda lo de las
   láminas anteriores y `descartes` lo lista todo.

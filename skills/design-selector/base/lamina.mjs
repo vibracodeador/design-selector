@@ -7,7 +7,7 @@
 //
 // Lo que hace por vos (y no hay que volver a escribir): escapar texto, íconos SVG desde <base>/iconos.json, copiar
 // fotos y archivos compartidos de <base>/, escribir cada <id>.html con su encabezado y sus <script>, y fallar si una
-// opción de lamina.json no tiene su cuerpo (o al revés).
+// opción de lamina.json no tiene su cuerpo (o al revés). Para lo que se mueve: L.demo(fn) (demo en bucle con cursor).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,6 +49,8 @@ export function lamina(metaUrl) {
   // Escribe <id>.html: solo el cuerpo (sistema.css y estilo.css ya vienen cargados). `scripts`: archivos .js que
   // van al final, con ruta relativa a la carpeta de la lámina.
   const escribir = (id, cuerpo, { scripts = [] } = {}) => {
+    // Una opción que llama a demo(...) trae sola el reproductor (demo.js, de la base) antes de sus otros scripts.
+    if (cuerpo.includes("data-demo-opcion") && !scripts.includes("demo.js")) { copiar("demo.js"); scripts = ["demo.js", ...scripts]; }
     const js = scripts.map((s) => `<script src="${s}"></script>`).join("\n");
     fs.writeFileSync(path.join(dir, `${id}.html`), `<!-- ${id}: generado por armar.mjs (no se edita a mano) -->\n${cuerpo}\n${js}${js ? "\n" : ""}`);
   };
@@ -64,5 +66,15 @@ export function lamina(metaUrl) {
     console.log(`${ids.length} opciones escritas en ${dir}`);
   };
 
-  return { dir, base: BASE, esc, ico, copiar, datos, escribir, armar, plata, pct };
+  // La demo de una opción que se mueve: `demo(async ({ cursor, ir, pausa, apretar, soltar, clic, tecla, escribir }) => {…},
+  // { espera, entre, reiniciar })` (pasos/armar.md). Devuelve el <script> que va dentro del cuerpo de la opción. La función
+  // se copia a la página como texto: no puede usar variables de armar.mjs (los datos van escritos adentro).
+  const fnTexto = (f) => String(f).replace(/<\/script/gi, "<\\/script");
+  const demo = (fn, { reiniciar, ...resto } = {}) => {
+    if (typeof fn !== "function") throw new Error("demo(fn, opciones): fn tiene que ser la función de la demo");
+    const o = `{ ${Object.entries(resto).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).concat(reiniciar ? [`reiniciar: ${fnTexto(reiniciar)}`] : []).join(", ")} }`;
+    return `<script data-demo-opcion>(window.__demos ||= []).push([${fnTexto(fn)}, ${o}]);</script>`;
+  };
+
+  return { dir, base: BASE, esc, ico, copiar, datos, escribir, armar, plata, pct, demo };
 }

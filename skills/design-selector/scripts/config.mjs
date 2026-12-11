@@ -70,6 +70,12 @@ export function capturasDe(l) {
   const dir = path.join(dirDe(l.nombre), "referencias");
   const hay = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
   // investigar guarda con el nombre pasado a slug: se busca igual
-  return (l.referencias || []).map(r => { const s = slug(r.nombre || sitio(r.url)); return { nombre: r.nombre, url: r.url, capturas: hay.filter(f => f === s + ".png" || (f.startsWith(s + "-") && /^-\d+\.png$/.test(f.slice(s.length)))) }; });
+  // Una referencia en movimiento ("grabar" o "video") deja su video (<nombre>.webm, .mp4…) y una tira de cuadros (<nombre>-tira.png).
+  return (l.referencias || []).map(r => {
+    const s = slug(r.nombre || sitio(r.url));
+    const capturas = hay.filter(f => f === s + ".png" || (f.startsWith(s + "-") && /^-\d+\.png$/.test(f.slice(s.length))) || f === `${s}-tira.png`);
+    const video = hay.find(f => f.startsWith(s + ".") && /\.(webm|mp4|mov|gif)$/i.test(f));
+    return { nombre: r.nombre, url: r.url, capturas, ...(video ? { video } : {}) };
+  });
 }
 

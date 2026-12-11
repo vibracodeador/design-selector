@@ -57,6 +57,44 @@
 - Escribí `lamina.json` entero de una vez (lo que arma `nueva` es solo un molde). No busques fotos, letras ni
   Playwright a mano: los comandos ya lo hacen.
 
+## Si lo que se decide se mueve (arrastrar, abrir y cerrar, transición, hover, teclado)
+
+Una opción que se mueve **no se muestra quieta**: cada una anda sola, en bucle, y se puede probar a mano. Y no con el
+comportamiento nativo del navegador si no es lo que se propone (el arrastre HTML5 muestra «una foto pegada al mouse»:
+usá pointer events y dibujá vos lo que sigue al mouse).
+
+1. `nueva <nombre> <letra> <cantidad> --animada` (el flag va al final) deja `armar.mjs` con el esqueleto de la demo,
+   `demo.js` (el reproductor) en la base del proyecto y `"animada": true` en `lamina.json`; `abrir` no abre (código 7) si
+   una opción de una lámina animada no llama a `demo()`.
+2. En `OPCIONES`, cada opción trae su `demo: async ({ … }) => { … }`, y `cuerpo()` la pone con `${L.demo(o.demo, { reiniciar: o.reiniciar })}`.
+   La función **se copia a la página como texto**: no puede usar variables de `armar.mjs`; los selectores y los
+   números van escritos adentro. Una demo por opción.
+3. Lo que recibe la demo: `cursor(destino)` (lo pone ahí), `ir(destino, ms = 700)` (lo lleva con curva suave mandando
+   `pointermove` en cada cuadro), `apretar()` / `soltar()` (pointerdown, mousedown, pointerup, mouseup y el clic),
+   `clic(destino, ms)`, `tecla("Enter" | "Escape" | "Tab" | "ArrowDown" | " ", { shift })` (Tab mueve el foco, Enter activa
+   el botón con foco), `escribir("texto")` (en el campo con foco), `pausa(ms)`, `posicion()`. `destino` es un selector, un
+   elemento, `{ x, y }` de pantalla o `{ en: ".tarjeta", x: .5, y: .2, dx: 0, dy: 10 }` (fracción del elemento más píxeles de la
+   opción; se recalcula en cada cuadro, así sigue a lo que se corre). Ejemplo, arrastrar a otra columna:
+   `async ({ cursor, ir, apretar, soltar, pausa }) => { cursor(".tarjeta"); await ir(".tarjeta", 500); await apretar(); await ir({ en: ".columna-2", y: .8 }, 900); await pausa(250); await soltar(); await pausa(900); }`.
+4. **Los eventos son de verdad** (PointerEvent y MouseEvent con `clientX` y `clientY`, al elemento que está bajo el
+   punto, con burbujeo): el código de la opción es el mismo que recibe la mano del usuario, así que lo que la demo
+   muestra es lo que anda. Las coordenadas son de pantalla, y por eso valen aunque la opción se muestre achicada
+   (`transform` o `zoom`): para medir, `getBoundingClientRect`, nunca `offsetLeft`. `setPointerCapture` anda. No andan el
+   arrastre HTML5 (`draggable`, `dragstart`: no se puede disparar, y es justo lo que no se propone) ni `:hover` de CSS:
+   el elemento bajo el cursor lleva `data-demo-hover`, y el CSS suma `.boton:hover, .boton[data-demo-hover]`.
+5. Cómo se porta: arranca ~1,5 s después de cargar (`{ espera: 1500 }`; antes queda el cuadro quieto, que es lo que
+   captura `foto`), repite con `{ entre: 900 }` de pausa y se frena **para siempre** en el primer pointerdown, toque o
+   tecla del usuario, cortando lo que estaba pasando (si tenía algo apretado, manda `pointercancel`). Si la demo cambia
+   el estado de la opción (mueve una tarjeta, abre un panel), pasá `reiniciar: () => { … }`: se llama al terminar cada
+   vuelta y al frenarse, y deja la opción como al principio. Con `prefers-reduced-motion` no arranca sola: aparece un
+   botón «Ver» (o «Play») que la corre una vez. En `<html data-demo>` queda cómo está: `quieta`, `esperando`,
+   `corriendo`, `parada`, `manual` o `error` (con el motivo en `data-demo-error`; un selector que no existe corta la demo
+   en vez de repetir el error). Con `?quieto=1` no arranca (lo usa `foto` al comparar).
+6. **Mostrar el movimiento que se decide, no el cursor**: la curva, la duración, cómo se corren los demás elementos
+   (FLIP), a dónde cae. Si dos opciones se diferencian solo en cómo se mueve (resorte o lineal, 150 ms o 400 ms), la demo
+   de cada una hace **lo mismo** y cambia solo eso. Duraciones de interfaz: 100 a 300 ms para algo chico, hasta 500 para
+   algo grande ([NN/g](https://www.nngroup.com/articles/animation-duration/)); `transform` y `opacity`, no `left` ni `height`.
+
 ## `lamina.json`
 
 ```json
@@ -69,6 +107,8 @@
     { "nombre": "swiper-flechas", "url": "https://swiperjs.com/demos/020-navigation/core.html", "ancho": 1100, "alto": 560 },
     { "nombre": "splide", "url": "https://splidejs.com/", "selector": ".splide", "cuantas": 2 },
     { "nombre": "apple-store", "url": "https://www.apple.com/store", "buscar": "next|siguiente" },
+    { "nombre": "linear-arrastre", "url": "https://linear.app/", "selector": ".board", "grabar": [{ "arrastrar": { "de": ".card", "a": ".column:nth-child(2)" } }] },
+    { "nombre": "stripe-hover", "url": "https://example.com/animacion", "video": "https://example.com/animacion.mp4" },
     { "nombre": "atlassian-peligro", "url": "https://atlassian.design/components/modal-dialog/examples", "clic": { "boton": "Open modal", "despues": "^Danger$" }, "capturar": "[role=dialog], [role=alertdialog]" }
   ],
   "opciones": [

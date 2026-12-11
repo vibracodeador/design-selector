@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { CONF, RAIZ, slug, esc, dirDe } from "./config.mjs";
 import { sitio } from "./control.mjs";
+import { pideMovimiento, referenciaEnMovimiento } from "./movimiento.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 // Carpeta propia de la skill para Playwright: se instala una sola vez por máquina (`preparar`) sin tocar el proyecto
@@ -100,7 +101,7 @@ export async function investigar(l, solo) {
   let siguiente = 0;
   const trabajador = async () => { while (siguiente < refs.length) { const i = siguiente++; resultados[i] = await capturar(b, refs[i], dir); } };
   await Promise.all(Array.from({ length: Math.min(3, refs.length) }, trabajador));
-  for (const res of resultados) console.log(`${res.nombre}: ${res.error || res.capturas.join(", ")}${res.aviso ? ` (${res.aviso})` : ""}`);
+  for (const res of resultados) console.log(`${res.nombre}: ${res.error || [res.video, ...res.capturas].filter(Boolean).join(", ")}${res.aviso ? ` (${res.aviso})` : ""}`);
   return hoja(b, dir, resultados);
 }
 
@@ -153,6 +154,8 @@ async function buscarClic(pg, paso) {
 
 async function capturar(b, r, dir) {
   const nombre = slug(r.nombre || sitio(r.url)), res = { nombre, url: r.url, capturas: [] };
+  // "grabar" (pasos sobre la página, en video) o "video" (una URL que la página publica): referencias que se mueven.
+  if (pideMovimiento(r)) return referenciaEnMovimiento(b, r, dir, nombre, { UA, sacarCarteles, idioma: CONF.idioma });
   const ctx = await b.newContext({ viewport: { width: r.ancho || 1440, height: r.alto || 900 }, locale: CONF.idioma || undefined, userAgent: UA });
   const pg = await ctx.newPage();
   try {
@@ -242,7 +245,7 @@ async function hoja(b, dir, resultados) {
   const previos = fs.existsSync(fRes) ? JSON.parse(fs.readFileSync(fRes, "utf8")).filter(x => !resultados.some(y => y.nombre === x.nombre)) : [];
   const todos = [...previos, ...resultados];
   fs.writeFileSync(fRes, JSON.stringify(todos, null, 2));
-  const celdas = todos.flatMap(x => x.capturas.map(c => ({ archivo: path.join(dir, c), titulo: c.replace(/\.png$/, ""), detalle: sitio(x.url) })));
+  const celdas = todos.flatMap(x => x.capturas.map(c => ({ archivo: path.join(dir, c), titulo: c.replace(/\.png$/, ""), detalle: sitio(x.url) + (x.video ? " · video" : ""), ancha: c === x.tira })));
   await armarHoja(b, path.join(dir, "hoja.png"), celdas);
   await b.close();
   console.log(path.join(dir, "hoja.png"));
@@ -257,9 +260,9 @@ export async function armarHoja(b, salida, celdas) {
   const tipo = f => /\.jpe?g$/i.test(f) ? "jpeg" : /\.webp$/i.test(f) ? "webp" : "png";
   const pg = await b.newPage({ viewport: { width: 1520, height: 900 } });
   await pg.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:16px;background:#fff;font:13px/1.3 system-ui,sans-serif;color:#222}
-    .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0;display:grid;gap:6px;align-content:start}
-    img{width:100%;max-height:440px;object-fit:cover;object-position:top;border:1px solid #ddd;border-radius:6px}b{font-weight:600}span{color:#666}</style><div class="g">${hay.map(x =>
-    `<figure><figcaption><b>${esc(x.titulo)}</b> <span>${esc(x.detalle)}</span></figcaption><img src="data:image/${tipo(x.archivo)};base64,${fs.readFileSync(x.archivo).toString("base64")}"></figure>`).join("")}</div>`);
+    .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}figure{margin:0;display:grid;gap:6px;align-content:start}figure.ancha{grid-column:1/-1}
+    .ancha img{max-height:none;object-fit:contain}img{width:100%;max-height:440px;object-fit:cover;object-position:top;border:1px solid #ddd;border-radius:6px}b{font-weight:600}span{color:#666}</style><div class="g">${hay.map(x =>
+    `<figure${x.ancha ? ' class="ancha"' : ""}><figcaption><b>${esc(x.titulo)}</b> <span>${esc(x.detalle)}</span></figcaption><img src="data:image/${tipo(x.archivo)};base64,${fs.readFileSync(x.archivo).toString("base64")}"></figure>`).join("")}</div>`);
   await pg.screenshot({ path: salida, fullPage: true });
   await pg.close();
   return true;

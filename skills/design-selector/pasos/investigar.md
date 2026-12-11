@@ -49,6 +49,18 @@ con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`
   del título «Danger». **Mirá la captura**: que sea el diálogo del tema (borrar), no el del primer ejemplo
   (duplicar). Si no encuentra nada, la salida lista los botones y las clases que
   sí hay: corregí con eso y volvé a correr solo esa (`investigar <nombre> <ref>`).
+- **Si lo que se decide se mueve** (arrastrar, abrir y cerrar, una transición, un hover), la referencia no es una captura
+  quieta: es **un video corto**. Dos formas en `"referencias"`:
+  `"grabar": [ { "pasar": ".tarjeta" }, { "esperar": 600 }, { "clic": "text=Abrir" }, { "arrastrar": { "de": ".a", "a": ".columna-2" } } ]`
+  graba la página con Playwright haciendo esos pasos (selector CSS o de Playwright; `"grabar": true` graba 3 s sin tocar
+  nada, para algo que se mueve solo) y deja `referencias/<nombre>.webm` de **hasta 6 s**, con un cursor dibujado y
+  recortado al `"selector"` si lo hay; `"video": "https://…/animacion.mp4"` baja un video que la página ya publica
+  (hasta 30 MB; si pesa más o es una lista .m3u8, `grabar`). Con ffmpeg instalado también deja
+  `referencias/<nombre>-tira.png`, **6 cuadros en una fila con su segundo**: esa tira es la que mirás (y la que usa
+  `hoja.png`), no el video. Sin ffmpeg el video queda entero y sin tira, y la salida lo dice: avisale al usuario, no
+  lo des por visto. Mirá la tira: que muestre el movimiento del tema y no el del primer ejemplo. Si la página
+  bloquea o un paso no encuentra su selector, la salida lo dice (como con las capturas) y se le avisa al usuario. En la
+  página de la lámina, esa referencia se ve como un video chico que se repite, sin sonido.
 - **La captura tiene que mostrar el patrón que se está decidiendo**: la pantalla o el componente, no el texto de un
   artículo ni un cartel de cookies. `investigar` acepta las cookies y saca los carteles (país, descuentos, chat) antes
   de capturar; si justo se estudia un cartel, `"carteles": false` en esa referencia. En notas de ayuda y artículos,

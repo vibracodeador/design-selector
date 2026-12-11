@@ -29,6 +29,10 @@ una entera o **marcás partes de varias**, con lo que le cambiarías a cada una.
   corta de 10 puntos, cada uno con su fuente; sin su revisión la lámina no se abre.
 - **Lo que no te gusta no vuelve.** Cada opción y cada característica tiene «Descartar»: queda guardado con tu
   elección y Claude no lo vuelve a usar en las láminas siguientes.
+- **Lo que se mueve, se ve andando.** Si lo que decidís es un arrastre, una transición o un hover, cada opción se
+  reproduce sola en bucle con un cursor dibujado (eventos de puntero reales, la misma lógica que tu mano) y la podés
+  probar; las referencias de movimiento son videos cortos (los graba Playwright, o los baja si la página los publica) y
+  Claude los revisa en una tira de cuadros. Sin ffmpeg anda igual, salvo el recorte y la tira de los videos.
 - **Con lo que ya tenés.** Si tu proyecto ya tiene sus colores, medidas y letras, las opciones los usan.
 - **Linda desde la primera lámina.** Si tu proyecto todavía no tiene un estilo, Claude te hace una o dos preguntas
   (qué es y cómo se tiene que sentir) y te muestra tu primera pantalla en 4 a 6 estéticas distintas. Salen de un

@@ -5,11 +5,12 @@
 //
 // Se corre desde la raíz del proyecto. La configuración (opcional) es laminas.config.json en esa raíz.
 const USO = `Uso (desde la raíz del proyecto):
-  node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]   arma la carpeta con lamina.json, armar.mjs y estilo.css (con la base del proyecto)
+  node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada]   arma la carpeta con lamina.json, armar.mjs y estilo.css (con la base del proyecto)
   node laminas.mjs investigar <nombre> [ref…]   captura las "referencias" de lamina.json y arma referencias/hoja.png
   node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
   node laminas.mjs foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera] [--salida x.png]   captura de la parte visible (ancho x alto); --entera, la página entera
+  node laminas.mjs foto <nombre> [--opcion A1] --cuadros 6 --cada 400   una tira de cuadros de la opción en movimiento (después de que arranca su demo)
   node laminas.mjs sesion <nombre> <lámina> <lámina>… [--titulo "…"]   junta láminas de una decisión cada una: se eligen en pestañas y al final se decide la sesión entera
   node laminas.mjs abrir [nombre] [--igual]     con revision.md del revisor, revisa cada opción y, si no hay problemas, abre la lámina (o la sesión) en el navegador
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (en una sesión, cuando decide la sesión; código 2 si vence el tope)
@@ -33,19 +34,31 @@ import { sistemaCss } from "./sistema.mjs";
 import { docOpcion, docLamina, docIndice, docSesion } from "./pagina.mjs";
 import { investigar, cargarPlaywright, lanzar, preparar, UA } from "./investigar.mjs";
 import { fotos } from "./fotos.mjs";
+import { cuadrosDeOpcion } from "./movimiento.mjs";
 
 let BASE = `http://127.0.0.1:${PUERTO}`;
 
 const [, , cmd, ...args] = process.argv;
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
-const libres = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--")));
+// Los flags sin valor (--animada, --entera, --igual) no se comen el argumento que sigue.
+const SIN_VALOR = new Set(["--animada", "--entera", "--igual"]);
+const libres = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && !SIN_VALOR.has(args[i - 1])));
 const esperarMs = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- servidor ----------
 const TIPOS = { ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".woff": "font/woff", ".otf": "font/otf", ".ttf": "font/ttf", ".html": "text/html; charset=utf-8", ".json": "application/json", ".mp4": "video/mp4", ".webm": "video/webm" };
-function mandarArchivo(res, f) {
+function mandarArchivo(res, f, req) {
   if (!fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404); return res.end("no está"); }
-  res.writeHead(200, { "content-type": TIPOS[path.extname(f).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
+  const tipo = TIPOS[path.extname(f).toLowerCase()] || "application/octet-stream", largo = fs.statSync(f).size;
+  // Los videos se piden por pedazos (Range): sin eso el navegador no puede repetirlos en bucle.
+  const m = /\.(mp4|webm)$/i.test(f) && String(req?.headers.range || "").match(/^bytes=(\d*)-(\d*)$/);
+  if (m && (m[1] || m[2])) {
+    const a = m[1] ? +m[1] : Math.max(0, largo - +m[2]), b = m[1] && m[2] ? Math.min(+m[2], largo - 1) : largo - 1;
+    if (a > b || a >= largo) { res.writeHead(416, { "content-range": `bytes */${largo}` }); return res.end(); }
+    res.writeHead(206, { "content-type": tipo, "cache-control": "no-store", "accept-ranges": "bytes", "content-range": `bytes ${a}-${b}/${largo}`, "content-length": b - a + 1 });
+    return fs.createReadStream(f, { start: a, end: b }).pipe(res);
+  }
+  res.writeHead(200, { "content-type": tipo, "cache-control": "no-store", "accept-ranges": "bytes", "content-length": largo });
   fs.createReadStream(f).pipe(res);
 }
 const html = (res, s, cod = 200) => { res.writeHead(cod, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); res.end(s); };
@@ -92,7 +105,7 @@ function servir() {
       if ((m = p.match(/^\/l\/([^/]+)\/a\/(.+)$/))) {
         const f = dentro(dirDe(m[1]), m[2]);
         if (!f) { res.writeHead(403); return res.end(); }
-        return mandarArchivo(res, f);
+        return mandarArchivo(res, f, req);
       }
       if ((m = p.match(/^\/api\/cambios\/([^/]+)$/))) {
         res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store", connection: "keep-alive" });
@@ -207,13 +220,13 @@ async function revisarLamina(l, o, { ancho = 1440, alto = 900, entera = false, s
   if (!b) return null;
   try {
     const pg = await b.newPage({ viewport: { width: o ? o.ancho : ancho, height: alto } });
-    await pg.goto(o ? `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(o.id)}` : `${BASE}/l/${encodeURIComponent(l.nombre)}?modo=comparar&foto=1`);
+    await pg.goto(o ? `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(o.id)}?quieto=1` : `${BASE}/l/${encodeURIComponent(l.nombre)}?modo=comparar&foto=1`);
     await pg.evaluate(() => document.fonts.ready);
     if (!o) await pg.waitForFunction(() => [...document.querySelectorAll("iframe")].every(f => f.contentDocument?.readyState === "complete" && f.style.height), null, { timeout: 20000 });
     await pg.waitForTimeout(200);
     if (salida) await pg.screenshot({ path: salida, fullPage: entera }); // por defecto, solo lo visible: la página entera pesa 3 veces más
     const docs = o ? [{ id: o.id, frame: pg.mainFrame() }]
-      : pg.frames().map(fr => ({ id: decodeURIComponent(fr.url().match(/\/o\/([^/?#]+)$/)?.[1] || ""), frame: fr })).filter(d => d.id);
+      : pg.frames().map(fr => ({ id: decodeURIComponent(fr.url().match(/\/o\/([^/?#]+)(?:\?[^#]*)?$/)?.[1] || ""), frame: fr })).filter(d => d.id);
     return await revisar(docs);
   } finally { await b.close(); }
 }
@@ -313,7 +326,7 @@ try {
         }
         const dudosos = enlacesDe(l).filter(u => enlaces[u]?.estado === "dudoso");
         if (dudosos.length) console.log(pre(l) + "Links que no se pudieron comprobar (avisale al usuario):\n" + dudosos.map(u => `- ${u}: ${enlaces[u].detalle}`).join("\n"));
-        faltan = controlarFuentes(l, { capturadas: capturasDe(l).filter(r => r.capturas.length).length, enlaces });
+        faltan = controlarFuentes(l, { capturadas: capturasDe(l).filter(r => r.capturas.length || r.video).length, enlaces });
         // Referencias de componentes que se abren (diálogo, menú, popover) capturadas sin abrirlos: no muestran el patrón.
         try {
           const sin = JSON.parse(fs.readFileSync(path.join(dirDe(l.nombre), "referencias", "resultado.json"), "utf8")).filter(x => x.sinAbrir);
@@ -321,6 +334,16 @@ try {
         } catch {}
       }
       if (faltan.length) { console.error(`No se abre: ${cual(l)} no está investigada.\n- ` + faltan.join("\n- ")); process.exit(4); }
+      // Una lámina de algo que se mueve (animada: true): cada opción lo muestra andando (demo), nunca un cuadro quieto.
+      if (l.animada && !args.includes("--igual")) {
+        const sinDemo = l.opciones.filter(o => { try { return !fs.readFileSync(path.join(dirDe(l.nombre), o.archivo), "utf8").includes("data-demo-opcion"); } catch { return true; } });
+        if (sinDemo.length) { console.error(`No se abre: ${cual(l)} es de algo que se mueve y estas opciones no tienen demo (cada una se muestra andando, pasos/armar.md): ${sinDemo.map(o => o.id).join(", ")}\n(--igual solo si una opción es quieta a propósito, y decíselo al usuario).`); process.exit(7); }
+      }
+      // Referencias en movimiento que no se pudieron grabar o bajar bien (el usuario las ve igual: se le avisa).
+      try {
+        const mal = JSON.parse(fs.readFileSync(path.join(dirDe(l.nombre), "referencias", "resultado.json"), "utf8")).filter(x => (x.video || x.error || x.aviso) && (x.video || (l.referencias || []).some(r => r.nombre === x.nombre && (r.grabar || r.video))) && (x.error || x.aviso));
+        if (mal.length) console.log(pre(l) + "Referencias en movimiento con problemas (avisale al usuario):\n" + mal.map(x => `- ${x.nombre}: ${x.error || x.aviso}`).join("\n"));
+      } catch {}
       // La revisión de diseño por agente es obligatoria, también en una de confirmación: sin ella no se abre, ni con --igual.
       const fRev = path.join(dirDe(l.nombre), ARCHIVO_REVISION);
       const sinRevision = controlarRevision(l, fs.existsSync(fRev) ? fs.readFileSync(fRev, "utf8") : null);
@@ -432,14 +455,31 @@ try {
     await asegurarServidor();
     const salida = path.resolve(opt("salida", path.join(dirDe(l.nombre), `foto${o ? "-" + o.id : ""}.png`)));
     const entera = args.includes("--entera");
+    // --cuadros N --cada MS: lo que se mueve se mira en una tira de cuadros (después de que arranca la demo de la opción).
+    if (args.includes("--cuadros")) {
+      const pw = cargarPlaywright(), b = await lanzar(pw);
+      const n = Math.min(12, Math.max(2, Number(opt("cuadros", 6)) || 6)), cada = Math.max(100, Number(opt("cada", 400)) || 400);
+      const cuales = o ? [o] : l.opciones;
+      try {
+        for (const x of cuales) {
+          const sal = o ? path.resolve(opt("salida", path.join(dirDe(l.nombre), `cuadros-${x.id}.png`))) : path.join(dirDe(l.nombre), `cuadros-${x.id}.png`);
+          const r = await cuadrosDeOpcion(b, `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(x.id)}`, sal, { ancho: x.ancho, alto: Number(opt("alto", 900)), n, cada });
+          const dim = pngMedidas(sal);
+          if (!r.tiene) console.log(`${x.id}: no tiene demo (no llama a demo()): una opción que se mueve se muestra andando (pasos/armar.md). Tira del cuadro quieto: ${sal}`);
+          else if (r.error) console.log(`${x.id}: la demo falló: ${r.error}. ${sal}`);
+          else console.log(`${sal}${dim ? ` (${dim})` : ""}: ${x.id}, ${n} cuadros cada ${cada} ms (${r.segundos.toFixed(1)} s desde que arrancó la demo; estado ${r.estado}). Miralos con la lista de movimiento de pasos/revisar.md.`);
+        }
+      } finally { await b.close(); }
+      process.exit(0);
+    }
     const rev = await revisarLamina(l, o, { ancho: Number(opt("ancho", 1440)), alto: Number(opt("alto", 900)), entera, salida });
     const dim = pngMedidas(salida);
     console.log(`${salida}${dim ? ` (${dim})` : ""}${entera ? "" : ": parte visible; --entera para la página entera"}\n` + textoRevision(rev, 12));
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;
-    if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en]"); process.exit(1); }
+    if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada]"); process.exit(1); }
     let r;
-    try { r = nuevaLamina(n, letra, cant, { ancho: opt("ancho", ANCHO), idioma: opt("idioma") }); } catch (e) { console.error(e.message); process.exit(1); }
+    try { r = nuevaLamina(n, letra, cant, { ancho: opt("ancho", ANCHO), idioma: opt("idioma"), animada: args.includes("--animada") }); } catch (e) { console.error(e.message); process.exit(1); }
     console.log(`${r.dir}\n  lamina.json · ${letra}1.html…${letra}${cant}.html (los escribe armar.mjs) · estilo.css (base de la skill + la del proyecto, y abajo lo propio) · armar.mjs (solo DATOS y OPCIONES)\n  base del proyecto: ${r.base} (estilo.css, iconos.json, fotos y archivos compartidos)`);
     if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (pasos/estetica.md).");
     const ds = descartesDelProyecto();

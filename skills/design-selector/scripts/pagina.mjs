@@ -135,7 +135,7 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 .filas{display:grid;gap:4px;margin:0 -8px}
 .fila{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:6px 8px;border-radius:9px}
 .fila .mini{display:block;width:88px;height:56px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--l);background:var(--l2)}
-.fila img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.fila img,.fila video{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
 .fila a.nom{display:block;min-height:24px;padding-top:2px;font-weight:600;color:var(--t);text-decoration:none;overflow-wrap:anywhere}
 .fila .sitio{color:var(--t3)}
 .op{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;min-height:38px;padding:9px 8px;margin:0 -8px;border-radius:9px;color:var(--t2);transition:background-color .15s;text-wrap:pretty}
@@ -276,7 +276,8 @@ const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas
 const VISTAS = T.vistas;
 let vista = VISTAS[mem.get("vista")] ? mem.get("vista") : "auto";
 if (FOTO) document.body.classList.add("foto");
-const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id);
+// Con la foto (comparar para capturar) las demos de las opciones quedan en el cuadro quieto (?quieto=1).
+const url = id => "/l/" + encodeURIComponent(D.nombre) + "/o/" + encodeURIComponent(id) + (FOTO ? "?quieto=1" : "");
 const activo = "/l/" + encodeURIComponent(D.nombre) + "/a/";
 const escH = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const URLS = /(https?:\\/\\/[^\\s,;)]+)/g;
@@ -435,8 +436,8 @@ function pintarPanel() {
     const urls = (o.fuente || "").match(URLS) || [];
     const refs = D.refs.filter(r => urls.some(u => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
     const sueltas = urls.filter(u => !refs.some(r => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
-    const fila = (n, u, cap) => '<div class="fila">' + (cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verCaptura) + ' ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini"></span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span></span></div>";
-    const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0])).concat(sueltas.map(u => fila(sitio(u), u)));
+    const fila = (n, u, cap, vid) => '<div class="fila">' + (vid ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(vid) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verVideo) + ' ' + escH(n) + '"><video data-src="' + activo + "referencias/" + encodeURIComponent(vid) + '" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></a>' : cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verCaptura) + ' ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini"></span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span></span></div>";
+    const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0], r.video)).concat(sueltas.map(u => fila(sitio(u), u)));
     cuerpo.innerHTML = preg +
       '<div class="tit"><div class="fila-id"><span class="id">' + escH(o.id) + "</span>" + bDescOp(o) + "</div><h2>" + escH(o.rotulo || "") + "</h2></div>" +
       '<dl class="props"><dt>' + T.tipo + '</dt><dd>' + htmlPas(o) + '</dd><dt>' + T.estado + '</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" +
@@ -444,8 +445,22 @@ function pintarPanel() {
       (o.fundamentos.length ? "<section><h3>" + T.porQue + "</h3>" + o.fundamentos.map(f => '<div class="fund">' + (f.url ? '<a href="' + escH(f.url) + '" target="_blank" rel="noopener">' + escH(f.nombre) + "</a>" : "<b>" + escH(f.nombre) + "</b>") + '<p class="meta">' + escH(f.texto || "") + "</p></div>").join("") + "</section>" : "") +
       (o.fuente ? '<section><h3>' + T.deDonde + (fuentes.length ? '<span class="cuenta">' + fuentes.length + "</span>" : "") + "</h3>" + (fuentes.length ? '<div class="filas">' + fuentes.join("") + "</div>" : "") + '<p class="texto">' + escH(prosa(o.fuente)) + "</p></section>" : "") +
       lista + teclas;
+    videosDeLasReferencias(cuerpo);
   }
   pintarPie();
+}
+// Las referencias en video se ven como un loop chico, sin sonido: cada una se carga y arranca cuando entra en pantalla
+// (no antes) y se frena al salir. Con movimiento reducido quedan en el primer cuadro.
+function videosDeLasReferencias(raiz) {
+  const vs = [...raiz.querySelectorAll("video[data-src]")];
+  if (!vs.length) return;
+  const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = new IntersectionObserver(es => { for (const e of es) {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.src) { v.src = v.dataset.src; v.preload = reducido ? "metadata" : "auto"; } if (!reducido) v.play().catch(() => {}); }
+    else v.pause();
+  } });
+  vs.forEach(v => io.observe(v));
 }
 function pintarPie() {
   const o = D.opciones[actual], ks = marcadas(), ya = elegida(o) === "entera";
