@@ -104,7 +104,7 @@ usá pointer events y dibujá vos lo que sigue al mouse).
   "ancho": 840,
   "columnas": 2,
   "referencias": [
-    { "nombre": "swiper-flechas", "url": "https://swiperjs.com/demos/020-navigation/core.html", "ancho": 1100, "alto": 560 },
+    { "nombre": "swiper-flechas", "url": "https://swiperjs.com/demos/020-navigation/core.html", "ancho": 1100, "alto": 560, "muestra": "Una flecha a cada lado, encima de la foto" },
     { "nombre": "splide", "url": "https://splidejs.com/", "selector": ".splide", "cuantas": 2 },
     { "nombre": "apple-store", "url": "https://www.apple.com/store", "buscar": "next|siguiente" },
     { "nombre": "linear-arrastre", "url": "https://linear.app/", "selector": ".board", "grabar": [{ "arrastrar": { "de": ".card", "a": ".column:nth-child(2)" } }] },
@@ -122,6 +122,8 @@ usá pointer events y dibujá vos lo que sigue al mouse).
 }
 ```
 
+- `referencias`: cada una con `"muestra"` (qué se ve en su captura, ≤ 140 letras; en el ejemplo está en la primera, va en
+  todas) o `"sinCaptura"` (el motivo). Detalle en `investigar.md`.
 - `cambios`: cada renglón es un texto (`"Sin puntos abajo"`) o un objeto `{ "texto": "Sin puntos abajo", "marca": ".dots" }`.
   `marca` es un selector CSS que se busca dentro del HTML de la opción: al pasar el mouse por el renglón (o tener el foco
   por teclado, apretarlo o escribir su nota) la página oscurece el resto de la muestra y rodea con un contorno con halo

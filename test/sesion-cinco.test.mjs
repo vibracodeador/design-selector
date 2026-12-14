@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const S = fileURLToPath(new URL("../skills/design-selector/scripts/laminas.mjs", import.meta.url));
 const esperar = ms => new Promise(r => setTimeout(r, ms));
-const REVISION = "# Revisión\n\n## C1\nNada.\n\n## C2\nNada.\n\n## Aplicado\nNada que arreglar.\n";
+const REVISION = "# Revisión\n\n## C1\nNada.\n\n## C2\nNada.\n\n## Referencias\nSe ven.\n\n## Aplicado\nNada que arreglar.\n";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
 
 test("sesión de 5 láminas: recorrer las pestañas en orden y la última se ve, hace zoom y cambia con las flechas", async t => {
@@ -29,8 +29,8 @@ test("sesión de 5 láminas: recorrer las pestañas en orden y la última se ve,
   for (const n of nombres) {
     assert.equal(correr("nueva", n, "C", "2").status, 0);
     const d = path.join(raiz, "laminas", n), f = path.join(d, "lamina.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
-    Object.assign(l, { titulo: "Lámina " + n, pregunta: "¿Cuál?", referencias: [{ nombre: "sitio-uno", url: "https://uno.example" }, { nombre: "Sitio Dos", url: "https://dos.example" }],
-      opciones: [{ id: "C1", rotulo: "Primera", fuente: "como https://uno.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
+    Object.assign(l, { titulo: "Lámina " + n, pregunta: "¿Cuál?", referencias: [{ nombre: "sitio-uno", url: "https://uno.example", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", muestra: "La segunda forma, entera" }],
+      opciones: [{ id: "C1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
         { id: "C2", rotulo: "Segunda", fuente: "propia: el resto de la app", cambios: ["Más chico", "A la derecha"], fundamentos: fund }] });
     fs.writeFileSync(f, JSON.stringify(l));
     fs.mkdirSync(path.join(d, "referencias"), { recursive: true });

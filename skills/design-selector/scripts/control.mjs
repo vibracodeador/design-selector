@@ -9,7 +9,7 @@
 export const MAX_ROTULO = 70, MAX_CAMBIO = 90, MAX_PREGUNTA = 220;
 // Lo mínimo de investigación: referencias capturadas que muestran el patrón, pocas opciones propias y la mayoría con
 // links leídos. Si para llegar a eso hay que inventar, van menos opciones.
-export const MIN_CAPTURADAS = 2, MAX_PROPIAS = 2;
+export const MIN_CAPTURADAS = 2, MAX_PROPIAS = 2, MAX_MUESTRA = 140;
 
 export const links = s => String(s || "").match(/https?:\/\/[^\s,;)]+/g) || [];
 export const sitio = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
@@ -37,8 +37,32 @@ export function controlarRevision(l, texto) {
   const faltan = (l.opciones || []).map(o => o.id).filter(id => !seccion(id));
   const r = [];
   if (faltan.length) r.push(`${ARCHIVO_REVISION} no revisa ${faltan.join(", ")} (una sección «## ${faltan[0]}» por opción)`);
+  if ((l.referencias || []).length && !l.confirmacion && !/^#{2,3}\s*Referencias\b/im.test(texto)) r.push(`${ARCHIVO_REVISION} no dice si cada captura muestra lo que su referencia dice (sección «## Referencias»)`);
   if (!/^#{2,3}\s*Aplicado\b/im.test(texto)) r.push(`${ARCHIVO_REVISION} no dice qué se aplicó (sección «## Aplicado»: lo arreglado y lo que quedó, con su razón)`);
   return r;
+}
+
+// Dos links de la misma página: sin www, sin # ni barra final, y uno puede ser el principio del otro.
+const pelado = u => String(u || "").replace(/^https?:\/\/(www\.)?/, "").replace(/#.*$/, "").replace(/[/.]+$/, "");
+export const mismaPagina = (a, b) => { const x = pelado(a), y = pelado(b); return !!x && !!y && (x === y || x.startsWith(y) || y.startsWith(x)); };
+
+// De dónde sale cada opción, a la vista: cada link de una "fuente" tiene su referencia, cada referencia tiene su captura y
+// dice en "muestra" qué se ve en ella, y alguna opción la usa. Lo que la página no deja capturar lleva "sinCaptura": "<motivo>"
+// y así se muestra. refs: lo de capturasDe (cada referencia con sus `capturas` y `video`).
+export function controlarReferencias(l, refs = []) {
+  if (l.confirmacion) return [];
+  const faltan = [], declaradas = l.referencias || [], ops = l.opciones || [];
+  declaradas.forEach((r, i) => {
+    const n = r.nombre || r.url, c = refs[i] || {}, hay = !!(c.capturas?.length || c.video), motivo = String(r.sinCaptura || "").trim();
+    const muestra = String(r.muestra || "").trim();
+    if (!hay && motivo.length < 8) faltan.push(`la referencia «${n}» no tiene captura: corré investigar, cambiala por otra o poné "sinCaptura": "<por qué no se pudo>"`);
+    if (hay && muestra.length < 12) faltan.push(`la referencia «${n}» no dice qué muestra: mirá su captura y poné "muestra": "<lo que se ve ahí del patrón>"; si no se ve, no es referencia`);
+    if (muestra.length > MAX_MUESTRA) faltan.push(`la "muestra" de «${n}» tiene ${muestra.length} letras; hasta ${MAX_MUESTRA}`);
+    if (!ops.some(o => links(o.fuente).some(u => mismaPagina(u, r.url)))) faltan.push(`la referencia «${n}» no la usa ninguna opción: nombrá su link en la "fuente" de la que sale de ahí, o sacala`);
+  });
+  for (const o of ops) for (const u of links(o.fuente))
+    if (!declaradas.some(r => mismaPagina(u, r.url))) faltan.push(`${o.id}: su "fuente" cita ${u} y no hay captura: agregalo a "referencias" y corré investigar, o sacalo de la "fuente"`);
+  return [...new Set(faltan)];
 }
 
 export function controlarFuentes(l, { capturadas = 0, enlaces = {} } = {}) {

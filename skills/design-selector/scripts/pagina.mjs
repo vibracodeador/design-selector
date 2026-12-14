@@ -133,9 +133,11 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 @media (hover:hover){.fund a:hover,.fila a:hover{text-decoration:underline}}
 .fund p{color:var(--t2);text-wrap:pretty}
 .filas{display:grid;gap:4px;margin:0 -8px}
-.fila{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:6px 8px;border-radius:9px}
-.fila .mini{display:block;width:88px;height:56px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--l);background:var(--l2)}
-.fila img,.fila video{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+.fila{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:start;padding:6px 8px;border-radius:9px}
+.fila .mini{display:block;width:132px;height:96px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--l);background:var(--l2)}
+.fila img,.fila video{width:100%;height:100%;object-fit:contain;display:block}
+.fila .mini.no{display:grid;place-items:center;padding:8px;color:var(--t2);text-align:center;font-size:13px;line-height:1.3}
+.fila .muestra{display:block;color:var(--t2)}
 .fila a.nom{display:block;min-height:24px;padding-top:2px;font-weight:600;color:var(--t);text-decoration:none;overflow-wrap:anywhere}
 .fila .sitio{color:var(--t3)}
 .op{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;min-height:38px;padding:9px 8px;margin:0 -8px;border-radius:9px;color:var(--t2);transition:background-color .15s;text-wrap:pretty}
@@ -436,8 +438,8 @@ function pintarPanel() {
     const urls = (o.fuente || "").match(URLS) || [];
     const refs = D.refs.filter(r => urls.some(u => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
     const sueltas = urls.filter(u => !refs.some(r => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
-    const fila = (n, u, cap, vid) => '<div class="fila">' + (vid ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(vid) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verVideo) + ' ' + escH(n) + '"><video data-src="' + activo + "referencias/" + encodeURIComponent(vid) + '" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></a>' : cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verCaptura) + ' ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini"></span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span></span></div>";
-    const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0], r.video)).concat(sueltas.map(u => fila(sitio(u), u)));
+    const fila = (n, u, cap, vid, r) => '<div class="fila">' + (vid ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(vid) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verVideo) + ' ' + escH(n) + '"><video data-src="' + activo + "referencias/" + encodeURIComponent(vid) + '" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></a>' : cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verCaptura) + ' ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini no">' + T.sinCaptura + '</span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + "</span>" + (r?.muestra || r?.sinCaptura ? '<span class="muestra">' + escH(r.muestra || r.sinCaptura) + "</span>" : "") + "</span></div>";
+    const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0], r.video, r)).concat(sueltas.map(u => fila(sitio(u), u)));
     cuerpo.innerHTML = preg +
       '<div class="tit"><div class="fila-id"><span class="id">' + escH(o.id) + "</span>" + bDescOp(o) + "</div><h2>" + escH(o.rotulo || "") + "</h2></div>" +
       '<dl class="props"><dt>' + T.tipo + '</dt><dd>' + htmlPas(o) + '</dd><dt>' + T.estado + '</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" +

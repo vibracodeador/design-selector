@@ -76,9 +76,9 @@ test("abrir se niega (código 7) si una lámina animada tiene una opción sin de
   const l = JSON.parse(fs.readFileSync(path.join(d, "lamina.json"), "utf8"));
   Object.assign(l, {
     titulo: "T · Mover", pregunta: "¿Cómo se mueve?",
-    referencias: [{ nombre: "sitio-uno", url: "https://uno.example" }, { nombre: "sitio-dos", url: "https://dos.example" }],
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", muestra: "La primera forma, entera" }, { nombre: "sitio-dos", url: "https://dos.example", muestra: "La segunda forma, entera" }],
     opciones: [
-      { id: "T1", rotulo: "Se desliza", fuente: "como https://uno.example", recomendada: true, cambios: ["Desliza", "Con curva"], fundamentos: fund },
+      { id: "T1", rotulo: "Se desliza", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Desliza", "Con curva"], fundamentos: fund },
       { id: "T2", rotulo: "Salta", fuente: "propia: el resto de la app salta y esto la sigue", cambios: ["Salta", "Sin curva"], fundamentos: fund },
     ],
   });
@@ -89,7 +89,7 @@ test("abrir se niega (código 7) si una lámina animada tiene una opción sin de
   fs.writeFileSync(path.join(d, "referencias", "sitio-dos.png"), PNG);
   fs.writeFileSync(path.join(d, "T1.html"), `<button>x</button><script data-demo-opcion></script>`);
   fs.writeFileSync(path.join(d, "T2.html"), `<button>x</button>`);
-  fs.writeFileSync(path.join(d, "revision.md"), "# Revisión\n\n## T1\nNada.\n\n## T2\nNada.\n\n## Aplicado\nNada.\n");
+  fs.writeFileSync(path.join(d, "revision.md"), "# Revisión\n\n## T1\nNada.\n\n## T2\nNada.\n\n## Referencias\nSe ven.\n\n## Aplicado\nNada.\n");
   const r = correr("abrir", "anim", "--sin-navegador");
   assert.equal(r.status, 7, r.stderr);
   assert.match(r.stderr, /no tienen demo[\s\S]*T2/);

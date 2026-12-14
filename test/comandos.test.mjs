@@ -16,15 +16,15 @@ const dir = n => path.join(raiz, "laminas", n);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
 
 // La revisión de diseño por agente que `abrir` exige: una sección por opción y lo aplicado.
-const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Aplicado\nNada que arreglar.\n";
+const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Referencias\nSe ven.\n\n## Aplicado\nNada que arreglar.\n";
 function completar(n, idioma, { revision = REVISION } = {}) {
   const f = path.join(dir(n), "lamina.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
   const fund = [{ nombre: "Ley de Fitts", texto: "Un blanco grande se toca más rápido.", url: "https://lawsofux.com/fittss-law/" }];
   Object.assign(l, {
     titulo: "A · Botón de pagar", pregunta: "¿Dónde va el botón?", idioma,
-    referencias: [{ nombre: "sitio-uno", url: "https://uno.example" }, { nombre: "Sitio Dos", url: "https://dos.example" }],
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", muestra: "La segunda forma, entera" }],
     opciones: [
-      { id: "A1", rotulo: "Botón abajo, ancho completo", fuente: "como https://uno.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
+      { id: "A1", rotulo: "Botón abajo, ancho completo", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
       { id: "A2", rotulo: "Botón a la derecha", fuente: "propia: el resto de la app pone las acciones a la derecha", cambios: ["A la derecha", "Más chico"], fundamentos: fund },
     ],
   });

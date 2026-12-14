@@ -14,7 +14,7 @@ let raiz, url;
 const correr = (...a) => spawnSync(process.execPath, [S, ...a], { cwd: raiz, encoding: "utf8", timeout: 60000, env: { ...process.env, LAMINAS_SIN_RED: "1", LAMINAS_RAIZ: raiz } });
 const dir = n => path.join(raiz, "laminas", n);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
-const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Aplicado\nNada que arreglar.\n";
+const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Referencias\nSe ven.\n\n## Aplicado\nNada que arreglar.\n";
 
 // Una lámina lista para abrir (investigada y revisada), con su título
 function lamina(n, titulo) {
@@ -23,9 +23,9 @@ function lamina(n, titulo) {
   const fund = [{ nombre: "Ley de Fitts", texto: "Un blanco grande se toca más rápido.", url: "https://lawsofux.com/fittss-law/" }];
   Object.assign(l, {
     titulo, pregunta: "¿Cuál?",
-    referencias: [{ nombre: "sitio-uno", url: "https://uno.example" }, { nombre: "Sitio Dos", url: "https://dos.example" }],
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", muestra: "La segunda forma, entera" }],
     opciones: [
-      { id: "A1", rotulo: "Primera", fuente: "como https://uno.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
+      { id: "A1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
       { id: "A2", rotulo: "Segunda", fuente: "propia: el resto de la app lo hace así", cambios: ["Más chico", "A la derecha"], fundamentos: fund },
     ],
   });

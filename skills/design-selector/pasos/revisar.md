@@ -75,7 +75,9 @@ Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer p
 > `<salida de descartes, o «nada»>`. La revisión automática dejó sin arreglar: `<renglones o «nada»>`. Juzgá cada
 > opción por separado: jerarquía (qué se mira primero), agrupamiento y alineación de los controles, piezas sueltas o
 > raras, textos cortados, áreas de toque, contraste sobre fotos o mapas, y si entre opciones cambia solo lo que se
-> decide. No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
+> decide. Abrí también cada captura de `<carpeta>/referencias/` (no `hoja.png`) y comprobá que se vea lo que dice su `"muestra"`
+> en `lamina.json` y que la opción que la cita use de verdad ese patrón: va en una sección `## Referencias`, un renglón por
+> referencia («sí» o qué falta). No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
 > por opción (lo que está mal, con medida y selector o función a cambiar, y el número de punto de la lista) y
 > respondé en ≤ 15 renglones con los arreglos.
 
@@ -83,5 +85,5 @@ Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer p
   agrega **`## Aplicado`**: lo arreglado y lo que quedó, con su razón (p. ej. un texto que el usuario dictó exacto).
   Lo que choca con algo que el usuario ya eligió no se cambia solo: se le cuenta al mostrar.
 - `abrir` no abre (código 6, sin `--igual` que valga) si falta `revision.md`, si una opción no tiene su sección o si
-  falta `## Aplicado`. Si después se agrega o rehace una opción, vuelve a pasar por el revisor.
+  falta `## Referencias` o `## Aplicado`. Si después se agrega o rehace una opción, vuelve a pasar por el revisor.
 - Al mostrar, una línea con lo que marcó el revisor y qué se arregló por eso.

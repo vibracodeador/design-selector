@@ -1,7 +1,7 @@
 // Pruebas del control de `abrir`: qué lámina se deja mostrar y cuál no.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { controlarFuentes, juzgar, comprobarEnlaces, enlacesDe } from "../skills/design-selector/scripts/control.mjs";
+import { controlarFuentes, controlarReferencias, controlarRevision, mismaPagina, juzgar, comprobarEnlaces, enlacesDe } from "../skills/design-selector/scripts/control.mjs";
 
 const fund = [{ nombre: "Ley de Jakob", texto: "La gente espera que funcione como los sitios que ya usa.", url: "https://lawsofux.com/jakobs-law/" }];
 const op = (id, fuente, extra = {}) => ({ id, rotulo: `Opción ${id}`, fuente, cambios: ["Una cosa que trae", "Otra cosa que trae"], fundamentos: fund, ...extra });
@@ -14,6 +14,47 @@ const buena = () => lamina([
 
 test("una lámina investigada pasa", () => {
   assert.deepEqual(controlarFuentes(buena(), { capturadas: 2 }), []);
+});
+
+const refs = () => [
+  { nombre: "uno", url: "https://ejemplo.com/a", muestra: "La barra en una tarjeta con aire" },
+  { nombre: "dos", url: "https://www.otro.com/b/", muestra: "La barra pegada al borde de abajo" },
+];
+const capt = (...con) => con.map(c => ({ capturas: c ? ["x.png"] : [] }));
+
+test("cada link con su captura y cada captura dice qué muestra: pasa", () => {
+  assert.deepEqual(controlarReferencias({ ...buena(), referencias: refs() }, capt(true, true)), []);
+});
+
+test("una captura que no salió no abre, salvo que diga por qué", () => {
+  const l = { ...buena(), referencias: refs() };
+  assert.match(controlarReferencias(l, capt(true, false)).join("\n"), /«dos» no tiene captura/);
+  l.referencias[1] = { nombre: "dos", url: "https://otro.com/b", sinCaptura: "pide iniciar sesión" };
+  assert.deepEqual(controlarReferencias(l, capt(true, false)), []);
+});
+
+test("una captura sin decir qué muestra no abre", () => {
+  const l = { ...buena(), referencias: refs() };
+  delete l.referencias[0].muestra;
+  assert.match(controlarReferencias(l, capt(true, true)).join("\n"), /«uno» no dice qué muestra/);
+});
+
+test("un link citado sin captura no abre, ni una referencia que nadie usa", () => {
+  const l = { ...buena(), referencias: [refs()[0], { nombre: "tres", url: "https://tres.com", muestra: "Algo que ninguna opción usa" }] };
+  const f = controlarReferencias(l, capt(true, true)).join("\n");
+  assert.match(f, /A2: su "fuente" cita https:\/\/otro\.com\/b y no hay captura/);
+  assert.match(f, /«tres» no la usa ninguna opción/);
+});
+
+test("la misma página con www, barra final o ancla; otra del mismo sitio, no", () => {
+  assert.ok(mismaPagina("https://www.a.com/x/", "https://a.com/x#y"));
+  assert.ok(!mismaPagina("https://a.com/x", "https://a.com/z"));
+});
+
+test("la revisión dice si cada captura muestra lo que promete", () => {
+  const l = { ...buena(), referencias: refs() }, texto = "## A1\n## A2\n## A3\n## Aplicado\n";
+  assert.match(controlarRevision(l, texto).join("\n"), /## Referencias/);
+  assert.deepEqual(controlarRevision(l, "## Referencias\n- uno: sí\n" + texto), []);
 });
 
 test("sin capturas no abre", () => {

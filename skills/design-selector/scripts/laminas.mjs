@@ -25,7 +25,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { controlarFuentes, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
+import { controlarFuentes, controlarReferencias, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
 import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe, listar, esSesion, leerSesion, listarSesiones, eleccionEnSesion } from "./config.mjs";
 import { guardarEstetica } from "./estetica.mjs";
 import { nuevaLamina } from "./nueva.mjs";
@@ -326,7 +326,8 @@ try {
         }
         const dudosos = enlacesDe(l).filter(u => enlaces[u]?.estado === "dudoso");
         if (dudosos.length) console.log(pre(l) + "Links que no se pudieron comprobar (avisale al usuario):\n" + dudosos.map(u => `- ${u}: ${enlaces[u].detalle}`).join("\n"));
-        faltan = controlarFuentes(l, { capturadas: capturasDe(l).filter(r => r.capturas.length || r.video).length, enlaces });
+        const refs = capturasDe(l);
+        faltan = [...controlarFuentes(l, { capturadas: refs.filter(r => r.capturas.length || r.video).length, enlaces }), ...controlarReferencias(l, refs)];
         // Referencias de componentes que se abren (diálogo, menú, popover) capturadas sin abrirlos: no muestran el patrón.
         try {
           const sin = JSON.parse(fs.readFileSync(path.join(dirDe(l.nombre), "referencias", "resultado.json"), "utf8")).filter(x => x.sinAbrir);

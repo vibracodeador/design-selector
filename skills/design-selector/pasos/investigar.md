@@ -66,6 +66,14 @@ con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`
   de capturar; si justo se estudia un cartel, `"carteles": false` en esa referencia. En notas de ayuda y artículos,
   capturá la imagen de la interfaz con `"selector": "img[alt^='…']"`. Si ninguna imagen de la página lo muestra, esa
   página no es referencia de nada.
+- **Cada captura se mira y se dice qué muestra.** Abrí la captura (no solo `hoja.png`, que recorta lo de abajo: un
+  reproductor o una barra al pie no se ve ahí) y anotá en la referencia `"muestra"`: lo que se ve **en esa imagen** del
+  patrón, en ≤ 140 letras («El reproductor en una tarjeta oscura, con aire a los costados»). Si no lo podés escribir
+  mirándola, no es referencia: ajustá `"alto"`, `"selector"` o `"clic"` hasta que se vea, o cambiala. La página lo
+  muestra al lado de la captura, así el usuario sabe de dónde sale cada opción.
+- **Cada link de una `fuente` tiene su referencia con captura**, y cada referencia la usa alguna opción: `abrir` no abre
+  si falta (código 4). Si la página no se deja capturar, `"sinCaptura": "<motivo>"`: se muestra «Sin captura» con el
+  motivo, y no cuenta para el mínimo.
 - Si una página no se puede leer (bloqueo, login, 403, captura vacía), **decírselo al usuario** con el motivo y
   proponer otra fuente. No seguir como si nada.
 

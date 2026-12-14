@@ -60,6 +60,8 @@ node S parar                                             # apaga el servidor (de
   explora **un agente** (no el chat principal); afuera, 3 o más librerías o guías y 2 o más sitios reales.
 - **«Estándar» solo con guía publicada** que lo fije (APG, Material, HIG, WCAG), con su link y otro sitio que la use. Lo
   habitual es «Con referencias».
+- **De dónde sale cada cosa, a la vista:** cada link de una `fuente` tiene su captura y la captura dice qué `muestra`, mirada de
+  verdad; si ahí no se ve el patrón, no es referencia. `abrir` no abre si falta (código 4).
 - **Opciones:** apuntar a 6, mínimo 2, todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
   ≤ 70 letras; `cambios` 2 a 6 renglones de ≤ 90, cada uno con sentido suelto; `pregunta` ≤ 220; ≥ 1 `fundamentos` con
   link por opción; al menos la mitad con links leídos en `fuente`; como mucho 2 «propia»; una sola `recomendada`;
