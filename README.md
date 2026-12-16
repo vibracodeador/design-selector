@@ -1,8 +1,10 @@
 # design-selector
 
 Skill para [Claude Code](https://claude.com/claude-code) que te ayuda a diseñar mejor **ayudándote a elegir**. En vez
-de darte un diseño solo, Claude te muestra varias opciones lado a lado, cada una sacada de sitios reales, y vos elegís
+de darte un diseño solo, Claude te muestra varias opciones lado a lado, cada una sacada de diseños reales, y vos elegís
 una entera o **marcás partes de varias**, con lo que le cambiarías a cada una. Claude sigue solo con lo que elegiste.
+Sirve para una pantalla o un componente y también para **microinteracciones y animaciones** (un hover, un arrastre,
+una transición, cómo se abre algo): cada opción se ve andando, en bucle, y se puede probar a mano.
 
 ![Las seis opciones de una página de precios lado a lado, cada una con su rótulo, si tiene referencias y la lista de lo que trae para marcar](docs/comparar.png)
 
