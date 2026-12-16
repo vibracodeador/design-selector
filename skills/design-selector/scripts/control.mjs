@@ -1,21 +1,27 @@
 // Guardia de `abrir`: no se muestra una lámina sin investigar. Sin dependencias, para poder probarla sola.
 //
-// Cada opción lleva "fuente": los links leídos (https://…), «propia: <razón>» o «usuario: <qué trajo>».
+// Cada opción lleva "fuente": los links de los diseños reales de los que sale (https://…) o «usuario: <qué trajo>».
+// Nada inventado: «propia» ya no va. Cada opción sale de al menos un diseño real capturado, de tipo "producto" (una
+// página o app conocida, en uso) o "diseñador" (la pieza de un diseñador o estudio con nombre, con su "autor"). Los
+// sistemas de diseño, las librerías y las guías ("sistema", "guia") sostienen el comportamiento, pero no son de dónde
+// sale una opción.
 // "estandar": true es opcional: solo cuando un estándar publicado lo fija (WAI-ARIA, Material, Apple HIG…), y entonces
 // su fuente nombra al menos dos sitios distintos. Que varias páginas coincidan no lo vuelve estándar: eso es «Con
 // referencias». Una lámina de confirmación (una sola opción con lo que el usuario ya eligió) lleva
 // "confirmacion": true y no se controla.
 
 export const MAX_ROTULO = 70, MAX_CAMBIO = 90, MAX_PREGUNTA = 220;
-// Lo mínimo de investigación: referencias capturadas que muestran el patrón, pocas opciones propias y la mayoría con
-// links leídos. Si para llegar a eso hay que inventar, van menos opciones.
-export const MIN_CAPTURADAS = 2, MAX_PROPIAS = 2, MAX_MUESTRA = 140;
+// Lo mínimo de investigación: referencias capturadas que muestran el patrón y, de ellas, al menos MIN_REALES diseños
+// reales (producto o diseñador). Si no alcanzan para todas las opciones, van menos opciones: nunca se inventa.
+export const MIN_CAPTURADAS = 2, MIN_REALES = 3, MAX_MUESTRA = 140;
+export const TIPOS = ["producto", "diseñador", "sistema", "guia"], TIPOS_REALES = ["producto", "diseñador"];
+const tipoDe = r => String(r?.tipo || "").trim().toLowerCase().replace("disenador", "diseñador").replace("guía", "guia");
+export const esReal = r => TIPOS_REALES.includes(tipoDe(r));
 
 export const links = s => String(s || "").match(/https?:\/\/[^\s,;)]+/g) || [];
 export const sitio = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 export const esPropia = o => /^propia:/i.test(String(o.fuente || "").trim());
 export const esDelUsuario = o => /^usuario:/i.test(String(o.fuente || "").trim());
-export const conReferencias = o => !esPropia(o) && links(o.fuente).length > 0;
 
 // Todos los links que la lámina cita: los de cada fuente y los de cada fundamento.
 export const enlacesDe = l => [...new Set((l.opciones || []).flatMap(o => [...links(o.fuente), ...(o.fundamentos || []).flatMap(f => links(f?.url))]))];
@@ -59,9 +65,21 @@ export function controlarReferencias(l, refs = []) {
     if (hay && muestra.length < 12) faltan.push(`la referencia «${n}» no dice qué muestra: mirá su captura y poné "muestra": "<lo que se ve ahí del patrón>"; si no se ve, no es referencia`);
     if (muestra.length > MAX_MUESTRA) faltan.push(`la "muestra" de «${n}» tiene ${muestra.length} letras; hasta ${MAX_MUESTRA}`);
     if (!ops.some(o => links(o.fuente).some(u => mismaPagina(u, r.url)))) faltan.push(`la referencia «${n}» no la usa ninguna opción: nombrá su link en la "fuente" de la que sale de ahí, o sacala`);
+    if (!TIPOS.includes(tipoDe(r))) faltan.push(`la referencia «${n}» no dice qué es: "tipo": "producto" (página o app conocida, en uso), "diseñador" (pieza de un diseñador o estudio, con "autor"), "sistema" (sistema de diseño o librería) o "guia" (estándar, guía o estudio)`);
+    if (tipoDe(r) === "diseñador" && String(r.autor || "").trim().length < 2) faltan.push(`la referencia «${n}» es de un diseñador y no dice quién: "autor": "<nombre o estudio>"`);
   });
   for (const o of ops) for (const u of links(o.fuente))
     if (!declaradas.some(r => mismaPagina(u, r.url))) faltan.push(`${o.id}: su "fuente" cita ${u} y no hay captura: agregalo a "referencias" y corré investigar, o sacalo de la "fuente"`);
+  // De dónde sale cada opción: un diseño real capturado (producto o diseñador). Una librería o una guía no alcanza.
+  const capturada = i => !!(refs[i]?.capturas?.length || refs[i]?.video);
+  const reales = declaradas.map((r, i) => ({ r, i })).filter(({ r, i }) => esReal(r) && capturada(i));
+  for (const o of ops) {
+    if (esDelUsuario(o)) continue;
+    if (!links(o.fuente).some(u => reales.some(({ r }) => mismaPagina(u, r.url))))
+      faltan.push(`${o.id}: no sale de ningún diseño real: su "fuente" tiene que citar al menos una referencia capturada de "tipo": "producto" o "diseñador" (sistemas, librerías y guías no cuentan). Si no hay, la opción no va`);
+  }
+  const sitiosReales = new Set(reales.map(({ r }) => sitio(r.url) + "|" + String(r.autor || "")));
+  if (sitiosReales.size < MIN_REALES) faltan.push(`hay ${sitiosReales.size} diseño(s) real(es) capturado(s) distintos; hacen falta al menos ${MIN_REALES} de "tipo": "producto" o "diseñador" (fuentes.md: galerías de diseñadores y productos conocidos)`);
   return [...new Set(faltan)];
 }
 
@@ -70,17 +88,14 @@ export function controlarFuentes(l, { capturadas = 0, enlaces = {} } = {}) {
   const faltan = [], ops = l.opciones || [], n = ops.length;
   if (n < 2) faltan.push("una lámina compara: hacen falta al menos dos opciones (o \"confirmacion\": true)");
   if (capturadas < MIN_CAPTURADAS) faltan.push(`hay ${capturadas} referencia(s) capturada(s); hacen falta al menos ${MIN_CAPTURADAS} que muestren el patrón: anotalas en "referencias" y corré investigar`);
-  const propias = ops.filter(esPropia).length;
-  if (propias > MAX_PROPIAS) faltan.push(`hay ${propias} opciones «propia»; van como mucho ${MAX_PROPIAS}: las demás salen de lo investigado (o van menos opciones)`);
-  const conRef = ops.filter(o => conReferencias(o) || o.estandar).length, minRef = Math.ceil(n / 2);
-  if (n >= 2 && conRef < minRef) faltan.push(`solo ${conRef} de ${n} opciones tienen links leídos en su "fuente"; hacen falta al menos ${minRef}`);
+  for (const o of ops.filter(esPropia)) faltan.push(`${o.id}: «propia» ya no va: cada opción sale de un diseño real (una página o app conocida, o la pieza de un diseñador) y su "fuente" lo cita con el link. Si no hay uno, la opción no va`);
   for (const o of ops.filter(x => x.estandar)) {
     const sitios = new Set(links(o.fuente).map(sitio));
     if (sitios.size < 2) faltan.push(`${o.id}: "estandar" va solo con un estándar publicado (WAI-ARIA, Material, HIG…) y otro sitio que lo use; su "fuente" nombra ${sitios.size} sitio(s). Si no hay estándar de verdad, sacale "estandar"`);
   }
   for (const o of ops) {
     const f = String(o.fuente || "").trim();
-    if (!links(f).length && !/^(propia|usuario):\s*\S.{10,}/i.test(f)) faltan.push(`${o.id}: falta "fuente" con el link leído (o «propia: <razón>», «usuario: <qué trajo>»)`);
+    if (!esPropia(o) && !links(f).length && !/^usuario:\s*\S.{10,}/i.test(f)) faltan.push(`${o.id}: falta "fuente" con el link del diseño real del que sale (o «usuario: <qué trajo>»)`);
     const r = String(o.rotulo || "").trim();
     if (!r || /^(Qué cambia y dónde|Qué la distingue)/.test(r)) faltan.push(`${o.id}: falta el "rotulo" (qué la distingue de las otras, en pocas palabras)`);
     else if (r.length > MAX_ROTULO) faltan.push(`${o.id}: el "rotulo" tiene ${r.length} letras; hasta ${MAX_ROTULO} (el detalle va en "cambios")`);

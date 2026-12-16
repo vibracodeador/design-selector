@@ -22,7 +22,7 @@ se tiene que ver.
     `estilos/base.css`, que las usa.
   - `<id>.html` con la composición de su ficha (dónde va la foto, cómo se arma el título): el mismo contenido puede
     acomodarse distinto, porque la composición es parte de la estética.
-  - `fuente`: la ficha y los sitios que nombra; `referencias` de `lamina.json`, esos mismos sitios (con `investigar`).
+  - `fuente`: la ficha y los sitios que nombra; `referencias` de `lamina.json`, esos mismos sitios (con `investigar`), con `"tipo": "producto"` (o `"diseñador"` y su `"autor"`).
     `fundamentos`: el efecto estética-usabilidad (https://lawsofux.com/aesthetic-usability-effect/) y la fuente de la
     ficha.
   - Rótulo: cómo se siente y qué se ve («De toda la vida: crema, bordó y letra de cartel»).

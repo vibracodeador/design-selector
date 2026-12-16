@@ -23,16 +23,17 @@ function lamina(n, titulo) {
   const fund = [{ nombre: "Ley de Fitts", texto: "Un blanco grande se toca más rápido.", url: "https://lawsofux.com/fittss-law/" }];
   Object.assign(l, {
     titulo, pregunta: "¿Cuál?",
-    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", muestra: "La segunda forma, entera" }],
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", muestra: "La tercera forma, entera" }],
     opciones: [
       { id: "A1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
-      { id: "A2", rotulo: "Segunda", fuente: "propia: el resto de la app lo hace así", cambios: ["Más chico", "A la derecha"], fundamentos: fund },
+      { id: "A2", rotulo: "Segunda", fuente: "como https://tres.example", cambios: ["Más chico", "A la derecha"], fundamentos: fund },
     ],
   });
   fs.writeFileSync(f, JSON.stringify(l));
   fs.mkdirSync(path.join(dir(n), "referencias"), { recursive: true });
   fs.writeFileSync(path.join(dir(n), "referencias", "sitio-uno.png"), PNG);
   fs.writeFileSync(path.join(dir(n), "referencias", "sitio-dos-1.png"), PNG);
+  fs.writeFileSync(path.join(dir(n), "referencias", "sitio-tres.png"), PNG);
   fs.writeFileSync(path.join(dir(n), "A1.html"), "<button>Uno</button>");
   fs.writeFileSync(path.join(dir(n), "A2.html"), "<button>Dos</button>");
   fs.writeFileSync(path.join(dir(n), "revision.md"), REVISION);

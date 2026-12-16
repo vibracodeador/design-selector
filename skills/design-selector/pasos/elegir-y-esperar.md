@@ -5,8 +5,9 @@
 
 ## 6. Mostrar y esperar
 
-`abrir <nombre>`. `abrir` **se niega (código 4)** si la lámina no está investigada: menos de 2 referencias con captura
-en `referencias/` (correr `investigar`), más de 2 opciones «propia», menos de la mitad con links, un link de `fuente`
+`abrir <nombre>`. `abrir` **se niega (código 4)** si la lámina no está investigada: menos de 3 diseños reales con captura
+en `referencias/` (correr `investigar`), una referencia sin `tipo` (o de diseñador sin `autor`), una opción «propia» o
+que no cita ningún diseño real capturado, un link de `fuente`
 o `fundamentos` que no existe (404 o dominio que no resuelve), o si falta la recomendada, una fuente, el rótulo, los
 cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son largos: completar y volver a abrir. Los links
 se comprueban solos (quedan en `referencias/enlaces.json` una semana); los que no se pudieron comprobar (403, bloqueo,

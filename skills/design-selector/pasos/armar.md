@@ -19,11 +19,11 @@
   `{ "nombre": "Ley de proximidad", "texto": "qué dice aplicado a esta opción, en una línea", "url": "https://…" }`.
   Que el link exista lo comprueba `abrir`; que diga lo que citás, leyéndolo (los de [fuentes.md](../fuentes.md) ya
   están leídos).
-- **Como mucho dos** opciones que no salen de copiar, con `fuente: "propia: <la razón del proyecto>"` (la página las
-  muestra como «Sin referencias»; las que tienen links, como «Con referencias»). Solo si tienen una razón del proyecto
-  que las haga útiles; si no, no van. Si está instalada la skill `antialgorithm`, usala para estas: que salgan de una
-  idea y no de la primera respuesta promedio. Si no está, partí de lo que el proyecto tiene de distinto (su público,
-  su contenido, una regla ya decidida), nunca de «algo distinto» a secas.
+- **Ninguna opción inventada.** Cada una sale de un diseño real capturado (`"tipo": "producto"` o `"diseñador"`) y su
+  `fuente` lo cita con el link; «propia» ya no va y `abrir` la frena. Adaptar al proyecto (su contenido, sus
+  tokens, su público) sí; inventar la forma, no. Una opción puede juntar piezas de dos diseños reales y cita los dos.
+  Si no hay diseño real para una opción, van menos opciones. La única que no sale de afuera es la que trajo el
+  usuario (`fuente: "usuario: …"`).
 - **Íconos, solo donde hacen leer o encontrar más rápido.** Casi ningún ícono se entiende solo: van los que todos
   reconocen (buscar, casa, menú, carrito) o un ícono **al lado** de su rótulo visible, nunca en lugar del rótulo; si
   pensar el ícono lleva más de 5 segundos, va texto ([NN/g](https://www.nngroup.com/articles/icon-usability/)). Para
@@ -104,12 +104,12 @@ usá pointer events y dibujá vos lo que sigue al mouse).
   "ancho": 840,
   "columnas": 2,
   "referencias": [
-    { "nombre": "swiper-flechas", "url": "https://swiperjs.com/demos/020-navigation/core.html", "ancho": 1100, "alto": 560, "muestra": "Una flecha a cada lado, encima de la foto" },
-    { "nombre": "splide", "url": "https://splidejs.com/", "selector": ".splide", "cuantas": 2 },
-    { "nombre": "apple-store", "url": "https://www.apple.com/store", "buscar": "next|siguiente" },
-    { "nombre": "linear-arrastre", "url": "https://linear.app/", "selector": ".board", "grabar": [{ "arrastrar": { "de": ".card", "a": ".column:nth-child(2)" } }] },
-    { "nombre": "stripe-hover", "url": "https://example.com/animacion", "video": "https://example.com/animacion.mp4" },
-    { "nombre": "atlassian-peligro", "url": "https://atlassian.design/components/modal-dialog/examples", "clic": { "boton": "Open modal", "despues": "^Danger$" }, "capturar": "[role=dialog], [role=alertdialog]" }
+    { "nombre": "apple-store", "tipo": "producto", "url": "https://www.apple.com/store", "buscar": "next|siguiente", "muestra": "Una flecha a cada lado, encima de la foto" },
+    { "nombre": "dribbble-notas", "tipo": "diseñador", "autor": "Nombre del diseñador o estudio", "url": "https://dribbble.com/shots/…", "selector": "main img", "cuantas": 1 },
+    { "nombre": "linear-arrastre", "tipo": "producto", "url": "https://linear.app/", "selector": ".board", "grabar": [{ "arrastrar": { "de": ".card", "a": ".column:nth-child(2)" } }] },
+    { "nombre": "stripe-hover", "tipo": "producto", "url": "https://example.com/animacion", "video": "https://example.com/animacion.mp4" },
+    { "nombre": "splide", "tipo": "sistema", "url": "https://splidejs.com/", "selector": ".splide", "cuantas": 2 },
+    { "nombre": "atlassian-peligro", "tipo": "sistema", "url": "https://atlassian.design/components/modal-dialog/examples", "clic": { "boton": "Open modal", "despues": "^Danger$" }, "capturar": "[role=dialog], [role=alertdialog]" }
   ],
   "opciones": [
     { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://…",
@@ -117,7 +117,7 @@ usá pointer events y dibujá vos lo que sigue al mouse).
       "fundamentos": [{ "nombre": "Ley de Fitts", "texto": "Un blanco grande y cerca se toca más rápido.", "url": "https://lawsofux.com/fittss-law/" }] },
     { "id": "F2", "rotulo": "…", "fuente": "https://www.w3.org/WAI/ARIA/apg/… y https://… (estándar publicado + un sitio que lo usa)", "estandar": true, "recomendada": true,
       "cambios": ["…", "…"], "fundamentos": [{ "nombre": "Ley de Jakob", "texto": "…", "url": "https://lawsofux.com/jakobs-law/" }] },
-    { "id": "F3", "rotulo": "…", "fuente": "propia: la razón del proyecto", "ancho": 390, "cambios": ["…", "…"], "fundamentos": [{ "nombre": "…", "texto": "…", "url": "https://…" }] }
+    { "id": "F3", "rotulo": "…", "fuente": "la pieza de https://dribbble.com/shots/… llevada al celular, con el arrastre de https://linear.app/", "ancho": 390, "cambios": ["…", "…"], "fundamentos": [{ "nombre": "…", "texto": "…", "url": "https://…" }] }
   ]
 }
 ```

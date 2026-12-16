@@ -76,4 +76,5 @@ Los íconos van en SVG dentro del HTML de la opción (copiados del sitio del jue
 - Adaptar siempre: el mismo estilo en una gomería y en una librería no tiene el mismo acento ni la misma foto.
 - Si el proyecto pide algo que no está acá, se suma un estilo nuevo con el mismo método: 3 sitios reales que lo usen,
   capturados y medidos, una fuente leída si existe, ficha y plantilla con contraste comprobado.
-- Una o dos opciones pueden salir de afuera del catálogo (`fuente: "propia: …"`), como en cualquier lámina.
+- Una o dos opciones pueden salir de afuera del catálogo si salen de un sitio o una pieza real capturada (`"tipo":
+  "producto"` o `"diseñador"`), como en cualquier lámina; nunca inventadas.

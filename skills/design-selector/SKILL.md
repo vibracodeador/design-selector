@@ -1,7 +1,7 @@
 ---
 name: design-selector
 effort: medium
-description: 'Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador; elige una opción entera o marca cambios sueltos de varias, con lo que le cambiaría a cada uno. Claude lee la elección y solo lo elegido pasa a Figma o al código. Obliga a investigar antes de dibujar (cada opción con su fuente leída, sus fundamentos de diseño con link y el estándar sacado de contar referencias capturadas con Playwright). En un proyecto sin sistema de diseño, primero arma la estética: 1 o 2 preguntas y una lámina con 4 a 6 estilos de su catálogo (cada uno medido en sitios reales) aplicados a la primera pantalla; la elegida pasa a todas las láminas. Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, cuando el usuario pide elegir algo visual y cuando pide que algo se vea más lindo o con otro estilo ("¿cómo se tendría que ver?", "cambiale el estilo"). También en inglés: "show me options", "give me alternatives", "what could this look like", "let me pick", "compare designs", "design variants", "pick a style", "make it look better".'
+description: 'Arma las opciones de una decisión de diseño (un componente, un patrón, una pantalla, un texto) como láminas en HTML que el usuario mira en su navegador; elige una opción entera o marca cambios sueltos de varias, con lo que le cambiaría a cada uno. Claude lee la elección y solo lo elegido pasa a Figma o al código. Cada opción sale de un diseño real con nombre, nunca inventado: la página o app de una marca conocida por su diseño, o la pieza de un diseñador o estudio con reputación (Dribbble, Behance, Mobbin, Godly, Siteinspire), capturada con Playwright y a la vista al lado de la opción, con sus fundamentos de diseño con link. En un proyecto sin sistema de diseño, primero arma la estética: 1 o 2 preguntas y una lámina con 4 a 6 estilos de su catálogo (cada uno medido en sitios reales) aplicados a la primera pantalla; la elegida pasa a todas las láminas. Usar cuando hay que decidir entre variantes de diseño y la decisión es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, cuando el usuario pide elegir algo visual y cuando pide que algo se vea más lindo o con otro estilo ("¿cómo se tendría que ver?", "cambiale el estilo"). También en inglés: "show me options", "give me alternatives", "what could this look like", "let me pick", "compare designs", "design variants", "pick a style", "make it look better".'
 ---
 
 # design-selector: láminas de opciones en HTML
@@ -56,15 +56,20 @@ node S parar                                             # apaga el servidor (de
   ve, cómo se pliega y de dónde sale son tres). Si una regla del proyecto o algo ya decidido resuelve la duda, no se
   pregunta. **Dos o más láminas de un mismo pedido van juntas en una sesión** (`sesion`): el usuario elige en cada
   pestaña y decide todo de una vez (pasos/elegir-y-esperar.md).
-- **Investigar antes de dibujar:** nunca se inventan opciones sin mirar cómo se resuelve hoy. Lo del proyecto lo
-  explora **un agente** (no el chat principal); afuera, 3 o más librerías o guías y 2 o más sitios reales.
+- **Cada opción sale de un diseño real con nombre; nada inventado.** Es la razón de ser de la skill. Cada opción cita
+  al menos una referencia capturada de `"tipo": "producto"` (página o app de una marca conocida por su diseño) o
+  `"diseñador"` (pieza de un diseñador o estudio con reputación, con su `"autor"`), y cada lámina junta al menos 3
+  diseños reales distintos. Los sistemas de diseño, las librerías (`"sistema"`) y las guías (`"guia"`) sostienen el
+  comportamiento, pero no son de dónde sale una opción. «propia» no existe: si no hay un diseño real para una opción,
+  van menos opciones. Solo la del usuario (`usuario: …`) no sale de afuera. `abrir` lo controla (código 4). Lo del
+  proyecto lo explora **un agente** (no el chat principal).
 - **«Estándar» solo con guía publicada** que lo fije (APG, Material, HIG, WCAG), con su link y otro sitio que la use. Lo
   habitual es «Con referencias».
 - **De dónde sale cada cosa, a la vista:** cada link de una `fuente` tiene su captura y la captura dice qué `muestra`, mirada de
   verdad; si ahí no se ve el patrón, no es referencia. `abrir` no abre si falta (código 4).
 - **Opciones:** apuntar a 6, mínimo 2, todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
   ≤ 70 letras; `cambios` 2 a 6 renglones de ≤ 90, cada uno con sentido suelto; `pregunta` ≤ 220; ≥ 1 `fundamentos` con
-  link por opción; al menos la mitad con links leídos en `fuente`; como mucho 2 «propia»; una sola `recomendada`;
+  link por opción; todas con el link de su diseño real en `fuente`; una sola `recomendada`;
   nunca colores inventados ni emojis ni íconos de adorno.
 - **Si lo que se decide se mueve, cada opción lo muestra andando.** Arrastrar, abrir y cerrar, una transición, un hover, el
   teclado: cada opción trae su `demo()` (un cursor dibujado lo hace solo, en bucle, con eventos de puntero reales) y se puede
@@ -95,7 +100,8 @@ node S parar                                             # apaga el servidor (de
 2. **Investigar.** Leé `pasos/investigar.md`: lanzar UN agente `Explore` con `model: "sonnet"` y un pedido que
    devuelva un inventario de ≤ 2k tokens del código del proyecto (archivos con línea, qué muestra cada uno, textos y
    estados reales, láminas anteriores); el chat principal solo abre un archivo puntual, por rango, si no alcanza. Después
-   referencias de afuera (`fuentes.md`, `investigar`) y el estándar (paso 3, solo si lo hay de verdad).
+   los diseños reales de afuera, productos conocidos y piezas de diseñadores (`fuentes.md`, `investigar`), y el
+   estándar (paso 3, solo si lo hay de verdad).
 3. **Estándar:** `pasos/investigar.md`, al final.
 4. **Armar las opciones y `lamina.json`:** `nueva`, y leé `pasos/armar.md` (la base de lámina, reglas de cada campo, fotos, íconos, formato del
    JSON, `marca`, `ancho`, `columnas`, `confirmacion`). El repo trae un ejemplo en `ejemplo/`.

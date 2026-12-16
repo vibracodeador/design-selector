@@ -75,7 +75,7 @@ export function capturasDe(l) {
     const s = slug(r.nombre || sitio(r.url));
     const capturas = hay.filter(f => f === s + ".png" || (f.startsWith(s + "-") && /^-\d+\.png$/.test(f.slice(s.length))) || f === `${s}-tira.png`);
     const video = hay.find(f => f.startsWith(s + ".") && /\.(webm|mp4|mov|gif)$/i.test(f));
-    return { nombre: r.nombre, url: r.url, capturas, ...(video ? { video } : {}), ...(r.muestra ? { muestra: String(r.muestra) } : {}), ...(r.sinCaptura ? { sinCaptura: String(r.sinCaptura) } : {}) };
+    return { nombre: r.nombre, url: r.url, capturas, ...(video ? { video } : {}), ...(r.tipo ? { tipo: String(r.tipo) } : {}), ...(r.autor ? { autor: String(r.autor) } : {}), ...(r.muestra ? { muestra: String(r.muestra) } : {}), ...(r.sinCaptura ? { sinCaptura: String(r.sinCaptura) } : {}) };
   });
 }
 

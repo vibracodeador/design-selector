@@ -22,10 +22,10 @@ function completar(n, idioma, { revision = REVISION } = {}) {
   const fund = [{ nombre: "Ley de Fitts", texto: "Un blanco grande se toca más rápido.", url: "https://lawsofux.com/fittss-law/" }];
   Object.assign(l, {
     titulo: "A · Botón de pagar", pregunta: "¿Dónde va el botón?", idioma,
-    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", muestra: "La segunda forma, entera" }],
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", muestra: "La tercera forma, entera" }],
     opciones: [
       { id: "A1", rotulo: "Botón abajo, ancho completo", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
-      { id: "A2", rotulo: "Botón a la derecha", fuente: "propia: el resto de la app pone las acciones a la derecha", cambios: ["A la derecha", "Más chico"], fundamentos: fund },
+      { id: "A2", rotulo: "Botón a la derecha", fuente: "como https://tres.example", cambios: ["A la derecha", "Más chico"], fundamentos: fund },
     ],
   });
   fs.writeFileSync(f, JSON.stringify(l));
@@ -33,6 +33,7 @@ function completar(n, idioma, { revision = REVISION } = {}) {
   // investigar guarda con el nombre pasado a slug ("Sitio Dos" → sitio-dos-1.png)
   fs.writeFileSync(path.join(dir(n), "referencias", "sitio-uno.png"), PNG);
   fs.writeFileSync(path.join(dir(n), "referencias", "sitio-dos-1.png"), PNG);
+  fs.writeFileSync(path.join(dir(n), "referencias", "sitio-tres.png"), PNG);
   fs.writeFileSync(path.join(dir(n), "A1.html"), "<button>Pagar</button>");
   fs.writeFileSync(path.join(dir(n), "A2.html"), "<button>Pagar</button>");
   if (revision) fs.writeFileSync(path.join(dir(n), "revision.md"), revision);
@@ -224,7 +225,7 @@ test("la página en un navegador real: sin errores, en castellano y elige", asyn
     assert.ok(await panel.getByText("Ninguna me sirve").isVisible());
     assert.ok(await panel.getByText("Con referencias").isVisible());
     await pg.keyboard.press("ArrowRight");
-    assert.ok(await panel.getByText("Sin referencias").isVisible(), "A2 es propia");
+    assert.ok(await panel.getByText("Con referencias").isVisible(), "A2 sale de un diseño real");
     await pg.getByRole("button", { name: "Elegir A2" }).last().click();
     await pg.waitForFunction(() => document.body.textContent.includes("Listo"));
     assert.deepEqual(errores, []);

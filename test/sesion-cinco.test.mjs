@@ -29,13 +29,14 @@ test("sesión de 5 láminas: recorrer las pestañas en orden y la última se ve,
   for (const n of nombres) {
     assert.equal(correr("nueva", n, "C", "2").status, 0);
     const d = path.join(raiz, "laminas", n), f = path.join(d, "lamina.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
-    Object.assign(l, { titulo: "Lámina " + n, pregunta: "¿Cuál?", referencias: [{ nombre: "sitio-uno", url: "https://uno.example", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", muestra: "La segunda forma, entera" }],
+    Object.assign(l, { titulo: "Lámina " + n, pregunta: "¿Cuál?", referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", muestra: "La tercera forma, entera" }],
       opciones: [{ id: "C1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
-        { id: "C2", rotulo: "Segunda", fuente: "propia: el resto de la app", cambios: ["Más chico", "A la derecha"], fundamentos: fund }] });
+        { id: "C2", rotulo: "Segunda", fuente: "como https://tres.example", cambios: ["Más chico", "A la derecha"], fundamentos: fund }] });
     fs.writeFileSync(f, JSON.stringify(l));
     fs.mkdirSync(path.join(d, "referencias"), { recursive: true });
     fs.writeFileSync(path.join(d, "referencias", "sitio-uno.png"), PNG);
     fs.writeFileSync(path.join(d, "referencias", "sitio-dos-1.png"), PNG);
+    fs.writeFileSync(path.join(d, "referencias", "sitio-tres.png"), PNG);
     fs.writeFileSync(path.join(d, "C1.html"), "<button>Uno</button>");
     fs.writeFileSync(path.join(d, "C2.html"), "<button>Dos</button>");
     fs.writeFileSync(path.join(d, "revision.md"), REVISION);

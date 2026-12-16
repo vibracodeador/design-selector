@@ -25,7 +25,15 @@ con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`
 - Un solo agente por lámina; si el inventario queda corto, se lo continúa con `SendMessage` en vez de lanzar otro.
 - Si el usuario ya trajo todo lo necesario (una captura, el texto, el archivo exacto), no hace falta el agente.
 
-## 2b. Cómo lo resuelven afuera
+## 2b. Cómo lo resuelven afuera: diseños reales con nombre
+
+**Cada opción sale de un diseño real**: la página o app de una marca conocida por su diseño (`"tipo": "producto"`) o
+la pieza de un diseñador o estudio con nombre (`"tipo": "diseñador"`, con `"autor"`), capturada. Nunca de la
+documentación de una librería o un sistema de diseño (`"sistema"`) ni de una guía (`"guia"`): esas sostienen el
+comportamiento y los `fundamentos`, no la forma. **Nada inventado**: si para una opción no hay un diseño real del que
+salga, esa opción no va (van menos opciones). Una opción puede juntar piezas de dos diseños reales, y cita los dos.
+Mínimo por lámina: 3 diseños reales distintos. Dónde buscarlos (galerías de diseñadores, productos por rubro) y cuáles
+bloquean: [fuentes.md](../fuentes.md).
 
 - **Primero por pieza, después por rubro.** Partí lo que se decide en sus piezas (un reproductor en vertical, un aviso,
   un gráfico de actividad, una hoja de abajo) y buscá referencias **de cada pieza** en las apps que mejor la resuelven,
@@ -35,11 +43,13 @@ con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`
   capturada que la muestre.
 - **Si se diseña una app, las referencias son de apps** (o de la versión de celular de un sitio, a 390 de ancho), no
   de sitios de escritorio.
-- Leer (WebFetch o WebSearch) las **librerías más usadas** del componente (3 o más), las guías que apliquen
-  (WAI-ARIA APG, Material, Apple HIG) y **sitios reales conocidos** que lo usen (2 o más). Para saber por dónde
-  empezar según lo que se decide (componentes, dashboards, formularios, landing pages, pantallas de app), y qué
-  sitios bloquean a Playwright, leé [fuentes.md](../fuentes.md).
-- Anotarlas en `"referencias"` de `lamina.json` y correr `investigar`. Mirar `referencias/hoja.png` (una sola
+- Buscar **diseños reales**: productos conocidos que lo resuelven bien y piezas de diseñadores en galerías con
+  curaduría (Dribbble, Behance, Mobbin, Godly, Siteinspire…; lo destacado o premiado antes que lo primero de una
+  búsqueda). De la galería se entra a la pieza o al sitio y se captura eso. Aparte, para el comportamiento y la
+  accesibilidad, las guías que apliquen (WAI-ARIA APG, Material, Apple HIG) y, si hace falta, cómo lo hace una
+  librería. Por dónde empezar según lo que se decide y qué sitios bloquean a Playwright: [fuentes.md](../fuentes.md).
+- Anotarlas en `"referencias"` de `lamina.json`, **cada una con su `"tipo"`** (`producto`, `diseñador` con su
+  `"autor"`, `sistema` o `guia`), y correr `investigar`. Mirar `referencias/hoja.png` (una sola
   imagen con todas las capturas, cada una recortada a lo de arriba; la captura entera de cada una está al lado). Con
   `"selector"` se captura el componente; con `"buscar"`, una expresión regular que lleva a la vista el primer botón o
   link que coincide (si agarra otra cosa, afinala). Para lo que está detrás de un botón (diálogo, menú, popover),
@@ -72,8 +82,9 @@ con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`
   mirándola, no es referencia: ajustá `"alto"`, `"selector"` o `"clic"` hasta que se vea, o cambiala. La página lo
   muestra al lado de la captura, así el usuario sabe de dónde sale cada opción.
 - **Cada link de una `fuente` tiene su referencia con captura**, y cada referencia la usa alguna opción: `abrir` no abre
-  si falta (código 4). Si la página no se deja capturar, `"sinCaptura": "<motivo>"`: se muestra «Sin captura» con el
-  motivo, y no cuenta para el mínimo.
+  si falta (código 4), ni si una opción no cita ningún diseño real capturado, ni con menos de 3 diseños reales. Si la
+  página no se deja capturar, `"sinCaptura": "<motivo>"`: se muestra «Sin captura» con el motivo, y no cuenta como
+  diseño real ni para el mínimo.
 - Si una página no se puede leer (bloqueo, login, 403, captura vacía), **decírselo al usuario** con el motivo y
   proponer otra fuente. No seguir como si nada.
 

@@ -13,10 +13,12 @@ una entera o **marcás partes de varias**, con lo que le cambiarías a cada una.
   misma tarjeta tardó de 4 a 6 minutos (US$ 1,60 a 1,78; detalle en [docs/MEDICIONES.md](docs/MEDICIONES.md)). Rinde más al principio de un chat: en chats que ya venían largos, láminas
   parecidas gastaron de 2 a 5 veces más. Las opciones se arman livianas, para mirar y comparar, y solo la que elegís se
   termina de hacer. Se pueden tocar (flechas, teclado, panel táctil) antes de elegir.
-- **Investiga antes de dibujar.** Cada opción dice de dónde sale (los links leídos, «propia: la razón» o «usuario: lo
-  que trajiste»), y las referencias se capturan con Playwright mostrando el patrón de verdad. Una es la
-  **recomendada**. «Estándar» aparece solo cuando un estándar publicado lo fija (WAI-ARIA, Material, Apple HIG); si no,
-  la opción dice si tiene referencias o no. Si falta algo de eso, la lámina no se abre.
+- **Cada opción sale de un diseño real, nunca inventado.** De la página o app de una marca conocida por su diseño, o
+  de la pieza de un diseñador o estudio con reputación (Dribbble, Behance, Mobbin, Godly, Siteinspire…). Se captura con
+  Playwright mostrando el patrón de verdad y se ve al lado de la opción, con el nombre del autor. Los sistemas de
+  diseño y las guías sostienen el comportamiento, pero de ahí no sale ninguna opción; la única que no viene de afuera
+  es la que traés vos. Una es la **recomendada**. «Estándar» aparece solo cuando un estándar publicado lo fija
+  (WAI-ARIA, Material, Apple HIG). Si falta algo de eso, la lámina no se abre.
 - **Con fundamentos.** Cada opción trae al menos un principio de diseño probado que la sostiene (leyes de UX,
   heurísticas de Nielsen, WCAG, Material, Apple HIG), con su link.
 - **Una lámina, una pregunta.** Cada lámina compara una sola cosa. El rótulo dice en pocas palabras qué distingue a
@@ -62,12 +64,11 @@ No hace falta aprender comandos: pedile a Claude algo como «mostrame opciones p
 el encabezado?» o «armá variantes del botón». La skill le marca el camino:
 
 1. Decide si hace falta preguntar (si una regla ya lo resuelve, no).
-2. Lee y captura referencias: librerías, guías y sitios reales. Arranca por las fuentes de
-   [`fuentes.md`](skills/design-selector/fuentes.md), ordenadas según lo que se decide (componentes, dashboards,
-   formularios, landing pages, pantallas de app).
-3. Arma hasta 6 opciones con el mismo contenido, cada una con su rótulo y su fuente. Como mucho dos son propias
-   (con la skill [antialgorithm](https://github.com/mankidev/antialgorithm) si la tenés) y al menos la mitad salen de
-   lo investigado.
+2. Busca y captura diseños reales: productos conocidos y piezas de diseñadores en galerías con curaduría, más las
+   guías para el comportamiento. Arranca por [`fuentes.md`](skills/design-selector/fuentes.md), ordenadas según lo
+   que se decide (componentes, dashboards, formularios, landing pages, pantallas de app).
+3. Arma hasta 6 opciones con el mismo contenido, cada una con su rótulo y su fuente: el diseño real del que sale
+   (al menos 3 distintos por lámina). Si no hay uno para una opción, van menos opciones.
 4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo (y `abrir` otra vez: no te la
    abre si queda un problema), y el resto, un agente revisor con la lista de la skill (`abrir` no abre sin su
    revisión).

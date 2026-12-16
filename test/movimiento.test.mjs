@@ -76,10 +76,10 @@ test("abrir se niega (código 7) si una lámina animada tiene una opción sin de
   const l = JSON.parse(fs.readFileSync(path.join(d, "lamina.json"), "utf8"));
   Object.assign(l, {
     titulo: "T · Mover", pregunta: "¿Cómo se mueve?",
-    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", muestra: "La primera forma, entera" }, { nombre: "sitio-dos", url: "https://dos.example", muestra: "La segunda forma, entera" }],
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", muestra: "La primera forma, entera" }, { nombre: "sitio-dos", url: "https://dos.example", tipo: "producto", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", muestra: "La tercera forma, entera" }],
     opciones: [
       { id: "T1", rotulo: "Se desliza", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Desliza", "Con curva"], fundamentos: fund },
-      { id: "T2", rotulo: "Salta", fuente: "propia: el resto de la app salta y esto la sigue", cambios: ["Salta", "Sin curva"], fundamentos: fund },
+      { id: "T2", rotulo: "Salta", fuente: "como https://tres.example", cambios: ["Salta", "Sin curva"], fundamentos: fund },
     ],
   });
   fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify(l));
@@ -87,6 +87,7 @@ test("abrir se niega (código 7) si una lámina animada tiene una opción sin de
   const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
   fs.writeFileSync(path.join(d, "referencias", "sitio-uno.png"), PNG);
   fs.writeFileSync(path.join(d, "referencias", "sitio-dos.png"), PNG);
+  fs.writeFileSync(path.join(d, "referencias", "sitio-tres.png"), PNG);
   fs.writeFileSync(path.join(d, "T1.html"), `<button>x</button><script data-demo-opcion></script>`);
   fs.writeFileSync(path.join(d, "T2.html"), `<button>x</button>`);
   fs.writeFileSync(path.join(d, "revision.md"), "# Revisión\n\n## T1\nNada.\n\n## T2\nNada.\n\n## Referencias\nSe ven.\n\n## Aplicado\nNada.\n");

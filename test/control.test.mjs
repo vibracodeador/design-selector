@@ -9,41 +9,76 @@ const lamina = (opciones, extra = {}) => ({ titulo: "T", pregunta: "¿Cuál?", o
 const buena = () => lamina([
   op("A1", "como en https://ejemplo.com/a", { recomendada: true }),
   op("A2", "como en https://otro.com/b"),
-  op("A3", "propia: el proyecto ya usa este orden en otra pantalla"),
+  op("A3", "como el shot de https://dribbble.com/shots/1-barra"),
 ]);
 
 test("una lámina investigada pasa", () => {
-  assert.deepEqual(controlarFuentes(buena(), { capturadas: 2 }), []);
+  assert.deepEqual(controlarFuentes(buena(), { capturadas: 3 }), []);
 });
 
 const refs = () => [
-  { nombre: "uno", url: "https://ejemplo.com/a", muestra: "La barra en una tarjeta con aire" },
-  { nombre: "dos", url: "https://www.otro.com/b/", muestra: "La barra pegada al borde de abajo" },
+  { nombre: "uno", url: "https://ejemplo.com/a", tipo: "producto", muestra: "La barra en una tarjeta con aire" },
+  { nombre: "dos", url: "https://www.otro.com/b/", tipo: "producto", muestra: "La barra pegada al borde de abajo" },
+  { nombre: "tres", url: "https://dribbble.com/shots/1-barra", tipo: "diseñador", autor: "Estudio Uno", muestra: "La barra flotando sobre la foto" },
 ];
 const capt = (...con) => con.map(c => ({ capturas: c ? ["x.png"] : [] }));
 
 test("cada link con su captura y cada captura dice qué muestra: pasa", () => {
-  assert.deepEqual(controlarReferencias({ ...buena(), referencias: refs() }, capt(true, true)), []);
+  assert.deepEqual(controlarReferencias({ ...buena(), referencias: refs() }, capt(true, true, true)), []);
 });
 
-test("una captura que no salió no abre, salvo que diga por qué", () => {
+test("una captura que no salió no abre, y con su motivo tampoco cuenta como diseño real", () => {
   const l = { ...buena(), referencias: refs() };
-  assert.match(controlarReferencias(l, capt(true, false)).join("\n"), /«dos» no tiene captura/);
-  l.referencias[1] = { nombre: "dos", url: "https://otro.com/b", sinCaptura: "pide iniciar sesión" };
-  assert.deepEqual(controlarReferencias(l, capt(true, false)), []);
+  assert.match(controlarReferencias(l, capt(true, false, true)).join("\n"), /«dos» no tiene captura/);
+  l.referencias[1] = { nombre: "dos", url: "https://otro.com/b", tipo: "producto", sinCaptura: "pide iniciar sesión" };
+  const f = controlarReferencias(l, capt(true, false, true)).join("\n");
+  assert.doesNotMatch(f, /«dos» no tiene captura/);
+  assert.match(f, /A2: no sale de ningún diseño real/);
 });
 
 test("una captura sin decir qué muestra no abre", () => {
   const l = { ...buena(), referencias: refs() };
   delete l.referencias[0].muestra;
-  assert.match(controlarReferencias(l, capt(true, true)).join("\n"), /«uno» no dice qué muestra/);
+  assert.match(controlarReferencias(l, capt(true, true, true)).join("\n"), /«uno» no dice qué muestra/);
 });
 
 test("un link citado sin captura no abre, ni una referencia que nadie usa", () => {
-  const l = { ...buena(), referencias: [refs()[0], { nombre: "tres", url: "https://tres.com", muestra: "Algo que ninguna opción usa" }] };
-  const f = controlarReferencias(l, capt(true, true)).join("\n");
+  const l = { ...buena(), referencias: [refs()[0], refs()[2], { nombre: "cuatro", url: "https://cuatro.com", tipo: "producto", muestra: "Algo que ninguna opción usa" }] };
+  const f = controlarReferencias(l, capt(true, true, true)).join("\n");
   assert.match(f, /A2: su "fuente" cita https:\/\/otro\.com\/b y no hay captura/);
-  assert.match(f, /«tres» no la usa ninguna opción/);
+  assert.match(f, /«cuatro» no la usa ninguna opción/);
+});
+
+test("cada referencia dice qué es, y la de un diseñador dice quién", () => {
+  const l = { ...buena(), referencias: refs() };
+  delete l.referencias[0].tipo;
+  delete l.referencias[2].autor;
+  const f = controlarReferencias(l, capt(true, true, true)).join("\n");
+  assert.match(f, /«uno» no dice qué es/);
+  assert.match(f, /«tres» es de un diseñador y no dice quién/);
+});
+
+test("una opción que sale solo de una librería o una guía no abre", () => {
+  const l = { ...buena(), referencias: refs() };
+  l.referencias[1] = { ...l.referencias[1], tipo: "sistema" };
+  const f = controlarReferencias(l, capt(true, true, true)).join("\n");
+  assert.match(f, /A2: no sale de ningún diseño real/);
+  assert.match(f, /hay 2 diseño\(s\) real\(es\)/);
+});
+
+test("la opción del usuario no necesita un diseño real", () => {
+  const l = { ...buena(), referencias: refs() };
+  l.opciones.push(op("A4", "usuario: la que trajo de su otra app"));
+  assert.deepEqual(controlarReferencias(l, capt(true, true, true)), []);
+});
+
+test("dos piezas de autores distintos en la misma galería cuentan como dos", () => {
+  const l = lamina([
+    op("A1", "https://dribbble.com/shots/1", { recomendada: true }), op("A2", "https://dribbble.com/shots/2"), op("A3", "https://dribbble.com/shots/3"),
+  ], { referencias: [1, 2, 3].map(i => ({ nombre: `s${i}`, url: `https://dribbble.com/shots/${i}`, tipo: "diseñador", autor: i === 3 ? "Ana" : `Autor ${i}`, muestra: "La barra flotando sobre la foto" })) });
+  assert.deepEqual(controlarReferencias(l, capt(true, true, true)), []);
+  l.referencias[2].autor = "Autor 2";
+  assert.match(controlarReferencias(l, capt(true, true, true)).join("\n"), /hay 2 diseño/);
 });
 
 test("la misma página con www, barra final o ancla; otra del mismo sitio, no", () => {
@@ -62,30 +97,16 @@ test("sin capturas no abre", () => {
   assert.ok(f.some(x => /referencia\(s\) capturada/.test(x)), f.join("\n"));
 });
 
-test("más de dos opciones propias no abre", () => {
-  const l = lamina([
-    op("A1", "https://a.com", { recomendada: true }), op("A2", "https://b.com"), op("A3", "https://c.com"),
-    op("A4", "propia: una razón del proyecto bien dicha"), op("A5", "propia: otra razón del proyecto bien dicha"), op("A6", "propia: y una tercera razón del proyecto"),
-  ]);
-  const f = controlarFuentes(l, { capturadas: 3 });
-  assert.ok(f.some(x => /3 opciones «propia»/.test(x)), f.join("\n"));
-});
-
-test("la mayoría tiene que tener links leídos", () => {
+test("ninguna opción «propia», aunque nombre un link", () => {
   const l = lamina([
     op("A1", "https://a.com", { recomendada: true }),
     op("A2", "propia: una razón del proyecto bien dicha"),
-    op("A3", "usuario: la que trajo de su otra app"),
-    op("A4", "propia: otra razón del proyecto bien dicha"),
+    op("A3", "propia: sale de https://b.com pero cambiado"),
   ]);
-  const f = controlarFuentes(l, { capturadas: 2 });
-  assert.ok(f.some(x => /solo 1 de 4 opciones/.test(x)), f.join("\n"));
-});
-
-test("una propia que nombra un link sigue contando como propia", () => {
-  const l = lamina([op("A1", "propia: sale de https://a.com pero cambiado", { recomendada: true }), op("A2", "propia: otra razón con https://b.com")]);
-  const f = controlarFuentes(l, { capturadas: 2 });
-  assert.ok(f.some(x => /solo 0 de 2/.test(x)), f.join("\n"));
+  const f = controlarFuentes(l, { capturadas: 3 }).join("\n");
+  assert.match(f, /A2: «propia» ya no va/);
+  assert.match(f, /A3: «propia» ya no va/);
+  assert.doesNotMatch(f, /A1:/);
 });
 
 test("estándar con un solo sitio no abre", () => {
@@ -152,5 +173,5 @@ test("comprobarEnlaces usa la cache y pide solo lo que falta", async () => {
 });
 
 test("enlacesDe junta fuentes y fundamentos sin repetir", () => {
-  assert.deepEqual(enlacesDe(buena()).sort(), ["https://ejemplo.com/a", "https://lawsofux.com/jakobs-law/", "https://otro.com/b"]);
+  assert.deepEqual(enlacesDe(buena()).sort(), ["https://dribbble.com/shots/1-barra", "https://ejemplo.com/a", "https://lawsofux.com/jakobs-law/", "https://otro.com/b"]);
 });
