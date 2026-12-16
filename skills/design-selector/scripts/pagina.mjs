@@ -212,8 +212,8 @@ const ICONOS = {
 };
 
 export function docLamina(l) {
-  const t = textosDe(l.idioma, CONF.idioma);
-  const datos = JSON.stringify({ nombre: l.nombre, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t, IC: { x: ICONOS.x, volver: ICONOS.volver } }).replace(/</g, "\\u003c");
+  const t0 = textosDe(l.idioma, CONF.idioma), t = l.directo ? { ...t0, ...t0.directo } : t0;
+  const datos = JSON.stringify({ nombre: l.nombre, directo: !!l.directo, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t, IC: { x: ICONOS.x, volver: ICONOS.volver } }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · ${esc(t.laminas)}</title><style>${SHELL_CSS}</style></head><body>
 <button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="${esc(t.completa)}" title="${esc(t.completaTitulo)}">${ICONOS.completa}</button>
@@ -471,11 +471,11 @@ function pintarPie() {
   const de = [...new Set(ks.map(k => k.split(":")[0]))];
   // La barra itera sobre la opción que se ve (con lo escrito en su campo); el panel, solo con algo marcado, sobre todo lo marcado
   const itBarra = '<button class="btn borde" data-iterar="' + escH(o.id) + '"' + off + ' title="' + escH(T.iterarTitulo) + '" aria-label="' + escH(T.iterar + " " + o.id) + '"><span class="largo">' + T.iterar + " " + escH(o.id) + '</span><span class="corto">' + T.iterarCorto + "</span></button>";
-  const itPanel = ks.length ? '<button class="btn borde" data-iterar="marcado" title="' + escH(T.iterarMarcadoTitulo) + '">' + T.iterarMarcado + "</button>" : "";
-  const btn = (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '"' + off + '>' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") + itBarra;
+  const itPanel = ks.length ? '<button class="btn ' + (D.directo ? "lleno" : "borde") + '" data-iterar="marcado" title="' + escH(T.iterarMarcadoTitulo) + '">' + T.iterarMarcado + "</button>" : "";
+  const btn = (ks.length ? (D.directo ? '<button class="btn lleno" data-iterar="marcado" title="' + escH(T.iterarMarcadoTitulo) + '">' + T.iterarMarcado + '</button>' : '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>') : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '"' + off + '>' + (ya ? T.elegida : T.elegir + (D.directo ? "" : " " + escH(o.id))) + "</button>") + itBarra;
   conFoco(() => { $("elegir-barra").innerHTML = btn; $("pie").innerHTML = (ks.length ? '<div class="resumen meta"><span>' + ks.length + " " + (ks.length === 1 ? T.unCambio : T.variosCambios) + " " + T.de + " " + de.join(", ").replace(/, ([^,]*)$/, " " + T.y + " $1") + '</span><button class="btn texto-btn" data-accion="desmarcar">' + T.desmarcar + '</button></div>' +
     '<label class="general"><span>' + T.generales + '</span><textarea id="general" rows="2" maxlength="2000" placeholder="' + escH(T.generalesPh) + '">' + escH(general) + "</textarea></label>" : "") +
-    '<div class="botones">' + (ks.length ? '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>' : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '"' + off + '>' + (ya ? T.elegida : T.elegir + " " + escH(o.id)) + "</button>") + itPanel +
+    '<div class="botones">' + (ks.length ? (D.directo ? '' : '<button class="btn lleno" data-elegir="marcado">' + T.elegirMarcado + '</button>') : '<button class="btn lleno' + (ya ? " ya" : "") + '" data-elegir="' + escH(o.id) + '"' + off + '>' + (ya ? T.elegida : T.elegir + (D.directo ? "" : " " + escH(o.id))) + "</button>") + itPanel +
     '<button class="btn borde" data-elegir="">' + T.ningunaSirve + '</button></div>'; });
 }
 function pintar() {

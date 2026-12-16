@@ -1,7 +1,7 @@
 ---
 name: design-selector
 effort: medium
-description: 'Arma las opciones de una decisión de diseño (un componente, una pantalla, un texto, una microinteracción o una animación) como láminas en HTML que el usuario mira en su navegador: elige una opción entera o marca cambios sueltos de varias, y solo lo elegido pasa a Figma o al código. Cada opción sale de un diseño real con nombre, nunca inventado (la página o app de una marca conocida, o la pieza de un diseñador con reputación de Dribbble, Behance, Mobbin o Godly), capturado con Playwright y a la vista, con fundamentos con link. Lo que se mueve (hover, arrastre, transición, abrir y cerrar) se muestra andando en bucle, con las referencias en video. Sin sistema de diseño, primero una lámina de estética con 4 a 6 estilos. Usar cuando la decisión de diseño es del usuario ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar opciones en Figma, cuando pide que algo se vea más lindo o con otro estilo, y cuando hay que decidir cómo se mueve o responde algo ("¿cómo se anima?", "qué hace al pasar el mouse", "la transición", "el feedback al tocar"). En inglés: "show me options", "what could this look like", "compare designs", "pick a style", "make it look better", "how should it animate", "micro-interaction", "hover state".'
+description: 'Diseña una pantalla, un componente, un texto, una microinteracción o una animación sacando cada decisión de diseños reales con nombre, nunca inventados (la página o app de una marca conocida, o la pieza de un diseñador con reputación de Dribbble, Behance, Mobbin o Godly), capturados con Playwright, a la vista y controlados por un agente revisor. Por defecto diseña sola: pregunta como mucho dos cosas que cualquiera puede contestar (una app o página que le guste, el estilo mirando muestras), nunca tamaños, bordes ni letras, y muestra la propuesta con de dónde sale cada parte para aplicarla o pedir opciones de una parte. Si el usuario quiere elegir, arma láminas en HTML con las opciones lado a lado: elige una entera o marca cambios sueltos de varias, y solo lo elegido pasa a Figma o al código. Lo que se mueve se muestra andando en bucle, con las referencias en video. Usar cuando hay que diseñar o mejorar cómo se ve algo ("diseñá…", "hacelo más lindo", "mejorá el diseño", "que se vea profesional", "con otro estilo"), cuando el usuario quiere elegir ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar en Figma, y cuando hay que decidir cómo se mueve o responde algo ("¿cómo se anima?", "qué hace al pasar el mouse", "la transición", "el feedback al tocar"). En inglés: "design this", "make it look better", "show me options", "what could this look like", "compare designs", "pick a style", "how should it animate", "micro-interaction", "hover state".'
 ---
 
 # design-selector: láminas de opciones en HTML
@@ -10,6 +10,17 @@ Una **lámina** es una página local con las opciones de **una** decisión de di
 real. El usuario elige una opción entera, marca cambios sueltos de varias (cada uno con lo que le cambiaría) o toca
 «Ninguna me sirve» o «Iterar» (otra vuelta partiendo de lo que marcó), y la elección queda en un archivo que Claude
 lee. A Figma o al código pasa solo la elegida.
+
+## Dos modos
+
+- **Directo (el normal):** la skill diseña sola y muestra **una propuesta** (una lámina de una sola opción) con de
+  dónde sale cada parte; el usuario la aplica o marca una parte para ver opciones de esa. Pregunta como mucho 2
+  cosas que cualquiera puede contestar mirando (una app o página que le guste; el estilo, si el proyecto no tiene),
+  nunca detalle de diseño (tamaños, bordes, espacios, letras). Leé `pasos/directo.md`.
+- **Opciones:** solo cuando el usuario quiere elegir («mostrame opciones», «dame alternativas», «comparemos», «¿cómo
+  podría ser…?»), cuando marca partes de una propuesta para ver opciones, o para la estética. Es el camino de abajo.
+
+En los dos, lo mismo: nada inventado, referencias capturadas, revisor y `abrir` que controla.
 
 **Cómo se lee esta skill:** este archivo es el núcleo (pasos y reglas duras). El detalle de cada paso está en
 `pasos/` (al lado de este archivo): **leé cada archivo recién al llegar a ese paso**, entero y una sola vez, y no
@@ -21,7 +32,7 @@ leas los scripts ni más archivos de la skill con `sed`: todo lo que hacen los c
 al cargar la skill). Siempre se corre **desde la raíz del proyecto del usuario**, porque las láminas viven ahí.
 
 ```
-node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada]   # carpeta laminas/<nombre>/ lista: lamina.json, armar.mjs, estilo.css (con la base); node armar.mjs escribe A1.html…; --animada (al final): lo que se decide se mueve, cada opción con su demo()
+node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]   # carpeta laminas/<nombre>/ lista: lamina.json, armar.mjs, estilo.css (con la base); node armar.mjs escribe A1.html…; --animada (al final): lo que se decide se mueve, cada opción con su demo(); --directo: la propuesta del modo directo (una opción)
 node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png (con "grabar" o "video": un video corto y su tira de cuadros)
 node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera]   # captura de la parte visible + revisión automática
@@ -95,6 +106,8 @@ node S parar                                             # apaga el servidor (de
 
 ## Camino de una decisión
 
+0. **¿Qué modo?** Si el usuario no pidió elegir, el directo: `pasos/directo.md` dice qué preguntar y sigue por estos
+   mismos pasos con una propuesta en lugar de opciones.
 1. **¿Hace falta una lámina?** (regla dura de arriba). Si el proyecto no tiene sistema de diseño ni `tokens` (`nueva`
    lo avisa) o el usuario pide cambiar cómo se ve, primero va la lámina de estética: leé `pasos/estetica.md`.
 2. **Investigar.** Leé `pasos/investigar.md`: lanzar UN agente `Explore` con `model: "sonnet"` y un pedido que

@@ -138,6 +138,9 @@ usá pointer events y dibujá vos lo que sigue al mouse).
   `"ajuste": "alto"` (en la lámina o en una opción) fuerza verla entera en cualquier ancho.
 - `columnas`: cuántas opciones por fila en la captura de comparar (`foto` sin `--opcion`).
 - `"confirmacion": true`: una lámina con una sola opción para confirmar lo que el usuario ya eligió. No se controla.
+- `"directo": true`: la propuesta del modo directo (`nueva … 1 --directo`): una sola opción, sin `recomendada`, que se
+  controla como las demás; sus `cambios` son las partes de la propuesta y de qué diseño sale cada una
+  (`pasos/directo.md`).
 
 El repo trae un ejemplo completo en `ejemplo/` (las formas de presentar los planes de una página de precios). Para
 verlo: `cd ejemplo`, `node ../skills/design-selector/scripts/laminas.mjs investigar precios` y

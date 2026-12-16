@@ -10,7 +10,8 @@ const SKILL_BASE = fileURLToPath(new URL("../base/", import.meta.url));
 const leer = f => fs.readFileSync(path.join(SKILL_BASE, f), "utf8");
 const rel = (desde, a) => path.relative(desde, a).split(path.sep).join("/") || ".";
 
-export function nuevaLamina(n, letra, cant, { ancho = ANCHO, idioma, animada } = {}) {
+export function nuevaLamina(n, letra, cant, { ancho = ANCHO, idioma, animada, directo } = {}) {
+  if (directo) cant = 1; // la propuesta del modo directo es una sola opción
   const d = dirDe(n);
   if (fs.existsSync(path.join(d, "lamina.json"))) throw new Error("Ya existe");
   fs.mkdirSync(d, { recursive: true });
@@ -25,8 +26,8 @@ export function nuevaLamina(n, letra, cant, { ancho = ANCHO, idioma, animada } =
   const iconos = path.join(BASE, "iconos.json");
   if (!fs.existsSync(iconos)) fs.writeFileSync(iconos, "{}\n");
 
-  const opciones = Array.from({ length: +cant }, (_, i) => ({ id: `${letra}${i + 1}`, rotulo: "Qué la distingue, en pocas palabras", cambios: ["Qué trae que las otras no", "…"], fundamentos: [{ nombre: "", texto: "", url: "" }], fuente: "" }));
-  fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify({ titulo: `${letra} · `, pregunta: "", ...(idioma ? { idioma } : {}), ...(animada ? { animada: true } : {}), ancho: Number(ancho), referencias: [], opciones }, null, 2));
+  const opciones = Array.from({ length: +cant }, (_, i) => ({ id: `${letra}${i + 1}`, rotulo: directo ? "La propuesta, en pocas palabras" : "Qué la distingue, en pocas palabras", cambios: directo ? ["Una parte, en palabras del usuario, y de qué diseño sale", "…"] : ["Qué trae que las otras no", "…"], fundamentos: [{ nombre: "", texto: "", url: "" }], fuente: "" }));
+  fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify({ titulo: `${letra} · `, pregunta: "", ...(idioma ? { idioma } : {}), ...(animada ? { animada: true } : {}), ...(directo ? { directo: true } : {}), ancho: Number(ancho), referencias: [], opciones }, null, 2));
   for (const o of opciones) fs.writeFileSync(path.join(d, `${o.id}.html`), `<!-- ${o.id}: lo escribe armar.mjs -->\n`);
 
   fs.writeFileSync(path.join(d, "estilo.css"),

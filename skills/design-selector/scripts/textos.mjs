@@ -35,6 +35,10 @@ export const TEXTOS = {
     nadaGustoTitulo: "Claude descarta esta vuelta entera y vuelve a investigar", faltaElegir: "Para confirmar, falta elegir en",
     confirmaste: "Confirmaste lo elegido", pedisteIterarTodo: "Pediste iterar todo", nadaTeGusto: "Marcaste que nada te gustó",
     siguienteLamina: "Siguiente: ", todasElegidas: "Elegiste en todas: falta decidir la sesión",
+    // La propuesta del modo directo: una sola opción, que se aplica o de la que se piden opciones por partes
+    directo: { elegir: "Aplicar", elegida: "Aplicada", ningunaSirve: "No me gusta", iterarMarcado: "Ver opciones de lo marcado",
+      iterarMarcadoTitulo: "No aplica: Claude arma opciones de cada parte marcada, para que elijas",
+      vacio: "Esta es la propuesta. Si te gusta, tocá Aplicar. Si de alguna parte querés ver opciones, marcala." },
   },
   en: {
     laminas: "Option boards", sinLaminas: "No boards yet.", opcionesN: "options", elegidaN: "chosen", ninguna: "none", sinElegir: "Not chosen",
@@ -70,6 +74,9 @@ export const TEXTOS = {
     nadaGustoTitulo: "Claude drops this whole round and researches again", faltaElegir: "To confirm, you still have to choose in",
     confirmaste: "You confirmed your choices", pedisteIterarTodo: "You asked to iterate on everything", nadaTeGusto: "You marked that you liked none of it",
     siguienteLamina: "Next: ", todasElegidas: "You chose in every board: now decide the session",
+    directo: { elegir: "Apply", elegida: "Applied", ningunaSirve: "I don't like it", iterarMarcado: "Show options for what's ticked",
+      iterarMarcadoTitulo: "Doesn't apply: Claude builds options for each ticked part, for you to choose",
+      vacio: "This is the proposal. If you like it, click Apply. To see options for a part, tick it." },
   },
 };
 

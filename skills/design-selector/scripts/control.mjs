@@ -8,7 +8,8 @@
 // "estandar": true es opcional: solo cuando un estándar publicado lo fija (WAI-ARIA, Material, Apple HIG…), y entonces
 // su fuente nombra al menos dos sitios distintos. Que varias páginas coincidan no lo vuelve estándar: eso es «Con
 // referencias». Una lámina de confirmación (una sola opción con lo que el usuario ya eligió) lleva
-// "confirmacion": true y no se controla.
+// "confirmacion": true y no se controla. La propuesta del modo directo ("directo": true) también es una sola opción,
+// pero se controla igual que las demás: sale de diseños reales capturados, con fuente y fundamentos.
 
 export const MAX_ROTULO = 70, MAX_CAMBIO = 90, MAX_PREGUNTA = 220;
 // Lo mínimo de investigación: referencias capturadas que muestran el patrón y, de ellas, al menos MIN_REALES diseños
@@ -86,7 +87,7 @@ export function controlarReferencias(l, refs = []) {
 export function controlarFuentes(l, { capturadas = 0, enlaces = {} } = {}) {
   if (l.confirmacion) return [];
   const faltan = [], ops = l.opciones || [], n = ops.length;
-  if (n < 2) faltan.push("una lámina compara: hacen falta al menos dos opciones (o \"confirmacion\": true)");
+  if (l.directo ? n !== 1 : n < 2) faltan.push(l.directo ? "la propuesta del modo directo es una sola opción" : "una lámina compara: hacen falta al menos dos opciones (o \"confirmacion\": true)");
   if (capturadas < MIN_CAPTURADAS) faltan.push(`hay ${capturadas} referencia(s) capturada(s); hacen falta al menos ${MIN_CAPTURADAS} que muestren el patrón: anotalas en "referencias" y corré investigar`);
   for (const o of ops.filter(esPropia)) faltan.push(`${o.id}: «propia» ya no va: cada opción sale de un diseño real (una página o app conocida, o la pieza de un diseñador) y su "fuente" lo cita con el link. Si no hay uno, la opción no va`);
   for (const o of ops.filter(x => x.estandar)) {
@@ -108,7 +109,7 @@ export function controlarFuentes(l, { capturadas = 0, enlaces = {} } = {}) {
       if (enlaces[u]?.estado === "muerto") faltan.push(`${o.id}: el link ${u} no existe (${enlaces[u].detalle}): cambialo por uno que cargue`);
   }
   const rec = ops.filter(o => o.recomendada).length;
-  if (rec !== 1) faltan.push(`una opción (y una sola) lleva "recomendada": true, la que Claude elegiría; puede ser la estándar (hay ${rec})`);
+  if (!l.directo && rec !== 1) faltan.push(`una opción (y una sola) lleva "recomendada": true, la que Claude elegiría; puede ser la estándar (hay ${rec})`);
   if (String(l.pregunta || "").length > MAX_PREGUNTA) faltan.push(`la "pregunta" tiene ${String(l.pregunta).length} letras; hasta ${MAX_PREGUNTA} (qué se decide y la pregunta; el resto va en cada opción)`);
   return [...new Set(faltan)];
 }

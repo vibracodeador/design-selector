@@ -5,7 +5,7 @@
 //
 // Se corre desde la raíz del proyecto. La configuración (opcional) es laminas.config.json en esa raíz.
 const USO = `Uso (desde la raíz del proyecto):
-  node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada]   arma la carpeta con lamina.json, armar.mjs y estilo.css (con la base del proyecto)
+  node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]   arma la carpeta con lamina.json, armar.mjs y estilo.css (con la base del proyecto)
   node laminas.mjs investigar <nombre> [ref…]   captura las "referencias" de lamina.json y arma referencias/hoja.png
   node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
@@ -41,7 +41,7 @@ let BASE = `http://127.0.0.1:${PUERTO}`;
 const [, , cmd, ...args] = process.argv;
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
 // Los flags sin valor (--animada, --entera, --igual) no se comen el argumento que sigue.
-const SIN_VALOR = new Set(["--animada", "--entera", "--igual"]);
+const SIN_VALOR = new Set(["--animada", "--directo", "--entera", "--igual"]);
 const libres = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && !SIN_VALOR.has(args[i - 1])));
 const esperarMs = ms => new Promise(r => setTimeout(r, ms));
 
@@ -478,9 +478,9 @@ try {
     console.log(`${salida}${dim ? ` (${dim})` : ""}${entera ? "" : ": parte visible; --entera para la página entera"}\n` + textoRevision(rev, 12));
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;
-    if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada]"); process.exit(1); }
+    if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]"); process.exit(1); }
     let r;
-    try { r = nuevaLamina(n, letra, cant, { ancho: opt("ancho", ANCHO), idioma: opt("idioma"), animada: args.includes("--animada") }); } catch (e) { console.error(e.message); process.exit(1); }
+    try { r = nuevaLamina(n, letra, cant, { ancho: opt("ancho", ANCHO), idioma: opt("idioma"), animada: args.includes("--animada"), directo: args.includes("--directo") }); } catch (e) { console.error(e.message); process.exit(1); }
     console.log(`${r.dir}\n  lamina.json · ${letra}1.html…${letra}${cant}.html (los escribe armar.mjs) · estilo.css (base de la skill + la del proyecto, y abajo lo propio) · armar.mjs (solo DATOS y OPCIONES)\n  base del proyecto: ${r.base} (estilo.css, iconos.json, fotos y archivos compartidos)`);
     if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (pasos/estetica.md).");
     const ds = descartesDelProyecto();

@@ -1,8 +1,11 @@
 # design-selector
 
-Skill para [Claude Code](https://claude.com/claude-code) que te ayuda a diseñar mejor **ayudándote a elegir**. En vez
-de darte un diseño solo, Claude te muestra varias opciones lado a lado, cada una sacada de diseños reales, y vos elegís
-una entera o **marcás partes de varias**, con lo que le cambiarías a cada una. Claude sigue solo con lo que elegiste.
+Skill para [Claude Code](https://claude.com/claude-code) que diseña **sacando cada parte de diseños reales**, nunca
+inventados, y te muestra de dónde sale cada una. No hace falta saber de diseño: por defecto te pregunta como mucho dos
+cosas que cualquiera puede contestar (si hay una app o página que te guste, y el estilo, mirando muestras) y decide
+sola el resto (tamaños, bordes, letras). Te muestra la propuesta: la aplicás, o marcás una parte y te muestra
+**opciones lado a lado** de esa parte. Si querés elegir desde el principio, pedile opciones: elegís una entera o
+**marcás partes de varias**, con lo que le cambiarías a cada una, y Claude sigue solo con lo que elegiste.
 Sirve para una pantalla o un componente y también para **microinteracciones y animaciones** (un hover, un arrastre,
 una transición, cómo se abre algo): cada opción se ve andando, en bucle, y se puede probar a mano.
 
@@ -62,8 +65,10 @@ si no tenés Chromium, lo baja: unos 150 MB).
 
 ## Usar
 
-No hace falta aprender comandos: pedile a Claude algo como «mostrame opciones para la paginación», «¿cómo podría ser
-el encabezado?» o «armá variantes del botón». La skill le marca el camino:
+No hace falta aprender comandos: pedile a Claude algo como «diseñá la pantalla de gastos» o «hacelo más lindo» y te
+arma una propuesta sola; si querés elegir, «mostrame opciones para la paginación», «¿cómo podría ser el encabezado?» o
+«armá variantes del botón». Con opciones, la skill le marca este camino (la propuesta pasa por los mismos pasos, con
+una sola opción):
 
 1. Decide si hace falta preguntar (si una regla ya lo resuelve, no).
 2. Busca y captura diseños reales: productos conocidos y piezas de diseñadores en galerías con curaduría, más las
@@ -161,9 +166,12 @@ letras de Google Fonts que cargan las plantillas de estilos y, con `preparar`, l
 
 ## In English
 
-A Claude Code skill that helps you design better by helping you choose. Instead of handing you one design, Claude
-shows you several options side by side, each drawn from real sites. You pick one, or tick parts of several and note
-what you'd change in each, and Claude goes on with only what you chose. Measured cost: in a fresh chat with Opus 5.5,
+A Claude Code skill that designs by taking every part from real, named designs, never made up, and shows you where
+each part comes from. You don't need to know design: by default it asks at most two things anyone can answer (an app
+or site you like, and the style, by looking at samples) and decides the rest itself (sizes, corners, fonts). You get
+one proposal: apply it, or tick a part to see options for just that part, side by side. If you'd rather choose from
+the start, ask for options: pick one, or tick parts of several and note what you'd change in each, and Claude goes on
+with only what you chose. Measured cost: in a fresh chat with Opus 5.5,
 one board of 5 or 6 options with its references took 5 to 8 minutes and added 70k to 90k tokens to the chat (about
 US$ 2 at API prices; 3 runs). With 0.6.0 the same product card took 4 to 6 minutes (US$ 1.60 to 1.78; see
 docs/MEDICIONES.md). Ask for it early in a chat: in chats that were already long,
@@ -186,7 +194,8 @@ you pick becomes the base of every later board, and you can change it anytime (`
 
 The board page comes in English or Spanish: set `"idioma": "en"` in `laminas.config.json` (or ask Claude in English
 and it sets it per board). The skill's instructions are in Spanish; Claude follows them in any language. Ask
-something like "show me options for the pagination" or "what could the header look like?".
+something like "design the expenses screen" or "make it look better" for a proposal, or "show me options for the
+pagination" or "what could the header look like?" to choose.
 
 Install:
 

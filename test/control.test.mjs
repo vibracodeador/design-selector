@@ -154,6 +154,14 @@ test("confirmación no se controla", () => {
   assert.deepEqual(controlarFuentes({ confirmacion: true, opciones: [{ id: "A1" }] }), []);
 });
 
+test("la propuesta del modo directo es una sola opción, sin recomendada, y se controla igual", () => {
+  const p = (...ops) => lamina(ops, { directo: true });
+  assert.deepEqual(controlarFuentes(p(op("A1", "https://ejemplo.com/a https://otro.com/b")), { capturadas: 2 }), []);
+  assert.match(controlarFuentes(p(op("A1", "https://ejemplo.com/a"), op("A2", "https://otro.com/b")), { capturadas: 2 }).join("\n"), /una sola opción/);
+  // no se salta el control: sin fuente ni fundamentos, no abre
+  assert.match(controlarFuentes(p(op("A1", "", { fundamentos: [] })), { capturadas: 2 }).join("\n"), /falta "fuente"[\s\S]*falta "fundamentos"/);
+});
+
 test("juzgar: 404 y DNS son muertos; 403 y tiempo, dudosos", () => {
   assert.equal(juzgar(200).estado, "ok");
   assert.equal(juzgar(404).estado, "muerto");
