@@ -8,55 +8,101 @@
       "nombre": "linear",
       "url": "https://linear.app/pricing",
       "ancho": 1440,
-      "alto": 1000
+      "alto": 1000,
+      "tipo": "producto",
+      "muestra": "Cuatro columnas sobre un mismo fondo negro, sin tarjetas; Business se distingue por su botón claro"
     },
     {
       "nombre": "calendly",
       "url": "https://calendly.com/pricing",
       "ancho": 1440,
-      "alto": 1000
+      "alto": 1000,
+      "tipo": "producto",
+      "muestra": "Cuatro tarjetas; Teams marcada «Popular plan» con una banda azul arriba y el botón oscuro"
     },
     {
       "nombre": "github",
       "url": "https://github.com/pricing",
       "ancho": 1440,
-      "alto": 1000
+      "alto": 1000,
+      "tipo": "producto",
+      "muestra": "Tres columnas; Enterprise con fondo propio y «Recommended» arriba"
     },
     {
       "nombre": "vagaro",
       "url": "https://www.vagaro.com/pro/pricing",
       "ancho": 1440,
-      "alto": 1000
-    },
-    {
-      "nombre": "baymard-plan-matrix",
-      "url": "https://baymard.com/ecommerce-design-examples/plan-matrix",
-      "ancho": 1440,
-      "alto": 1000
+      "alto": 1000,
+      "tipo": "producto",
+      "muestra": "Arriba elegís cuántas agendas (Just me, 2… 7+); abajo, tres tarjetas y la del medio marcada «Popular»"
     },
     {
       "nombre": "fresha",
       "url": "https://www.fresha.com/pricing",
       "ancho": 1440,
-      "alto": 1000
+      "alto": 1000,
+      "tipo": "producto",
+      "muestra": "Se cobra por profesional: Independiente, Equipo por miembro y Empresa a medida"
     },
     {
       "nombre": "notion",
       "url": "https://www.notion.com/pricing",
       "ancho": 1440,
-      "alto": 1000
+      "alto": 1000,
+      "tipo": "producto",
+      "muestra": "Dos paneles: Free y Plus en uno blanco, Business y Enterprise en uno gris; Business con «Recommended» y botón negro"
     },
     {
       "nombre": "github-tabla",
       "url": "https://github.com/pricing",
       "selector": "table",
-      "cuantas": 1
+      "cuantas": 1,
+      "tipo": "producto",
+      "muestra": "La tabla «Compare plans»: precio y botón arriba de cada columna, y las funciones por grupos"
     },
     {
       "nombre": "linear-tabla",
       "url": "https://linear.app/pricing",
       "selector": "table, [role=table]",
-      "cuantas": 1
+      "cuantas": 1,
+      "tipo": "producto",
+      "muestra": "Tabla de funciones por grupos (Core, Code), una columna por plan, sobre fondo negro"
+    },
+    {
+      "nombre": "mangomint",
+      "tipo": "producto",
+      "url": "https://www.mangomint.com/pricing/",
+      "ancho": 1440,
+      "alto": 1000,
+      "muestra": "Contás locales y usuarios con + y −, y al lado sale el precio («Your price», $200/mo) con su botón"
+    },
+    {
+      "nombre": "mangomint-incluye",
+      "tipo": "producto",
+      "url": "https://www.mangomint.com/pricing/",
+      "ancho": 1440,
+      "alto": 900,
+      "selector": "section[class*=pricingFeatureAccordion]",
+      "cuantas": 1,
+      "muestra": "Lista a la izquierda con el elegido en color; a la derecha, la pantalla del producto: la agenda del salón"
+    },
+    {
+      "nombre": "headspace-celular",
+      "tipo": "producto",
+      "url": "https://www.headspace.com/subscriptions",
+      "ancho": 390,
+      "alto": 1100,
+      "muestra": "En el celular, los planes son renglones: Annual marcado con tilde y «Best value», el botón grande debajo"
+    },
+    {
+      "nombre": "square-celular",
+      "tipo": "producto",
+      "url": "https://squareup.com/us/en/appointments/pricing",
+      "ancho": 390,
+      "alto": 844,
+      "selector": "[class*=PwNextPricingPlanCards]",
+      "cuantas": 1,
+      "muestra": "En el celular, cada plan en su tarjeta, con el detalle plegado en «Details +»"
     }
   ],
   "opciones": [
@@ -64,10 +110,16 @@
       "id": "P1",
       "rotulo": "Tres columnas en una hoja, Pro en el medio y levantado",
       "recomendada": true,
-      "fuente": "Pro al medio y marcado, como «Popular» en https://www.vagaro.com/pro/pricing y https://calendly.com/pricing; columnas sobre una misma hoja, como https://linear.app/pricing",
+      "fuente": "Pro al medio y marcado «Popular», como https://www.vagaro.com/pro/pricing; el plan marcado con una banda de color arriba, como https://calendly.com/pricing; las columnas sobre una misma hoja, sin tarjetas, como https://linear.app/pricing",
       "cambios": [
-        { "texto": "Los tres planes lado a lado, en una sola hoja", "marca": ".tres" },
-        { "texto": "Pro en el medio, levantado, con borde caoba y «Recomendado»", "marca": ".plan-pro" },
+        {
+          "texto": "Los tres planes lado a lado, en una sola hoja",
+          "marca": ".tres"
+        },
+        {
+          "texto": "Pro en el medio, levantado, con borde caoba y «Recomendado»",
+          "marca": ".plan-pro"
+        },
         "Cada plan con todo lo que trae (4 o 5 renglones): con tan pocas cosas no hace falta tabla",
         "Por mes / por año arriba a la derecha, con el 20 % escrito"
       ],
@@ -87,7 +139,7 @@
     {
       "id": "P2",
       "rotulo": "Tarjetas cortas arriba y una tabla con todo debajo",
-      "fuente": "tarjetas y, abajo, la comparación por grupos como https://linear.app/pricing, https://github.com/pricing y https://www.notion.com/pricing",
+      "fuente": "tarjetas cortas con el precio y el botón, como https://www.notion.com/pricing; debajo, la comparación por grupos, como las tablas de https://linear.app/pricing y https://github.com/pricing",
       "cambios": [
         "Las tarjetas solo dicen para quién es cada plan, el precio y el botón",
         "Debajo, una tabla con todo lo que trae cada plan",
@@ -110,7 +162,7 @@
     {
       "id": "P3",
       "rotulo": "Una sola tabla, con el precio y el botón en cada columna",
-      "fuente": "la matriz de planes como https://baymard.com/ecommerce-design-examples/plan-matrix y la tabla de https://linear.app/pricing, sin tarjetas arriba",
+      "fuente": "una sola tabla con el precio y el botón arriba de cada columna y las funciones por grupos, como «Compare plans» de https://github.com/pricing, que también le da fondo propio a la columna recomendada",
       "cambios": [
         "Sin tarjetas: los planes son las columnas de una tabla",
         "Precio, para quién es y botón en la cabeza de cada columna",
@@ -133,7 +185,7 @@
     {
       "id": "P4",
       "rotulo": "Primero «¿cuántas personas atienden?» y después un solo plan",
-      "fuente": "el precio según cuántas agendas o profesionales tiene el salón, como https://www.vagaro.com/pro/pricing y https://www.fresha.com/pricing",
+      "fuente": "primero cuántos atienden, como el selector de agendas de https://www.vagaro.com/pro/pricing y el contador de https://www.mangomint.com/pricing/; según eso, un solo precio al lado, como su «Your price»; los salones grandes, a hablar con alguien, como Empresa en https://www.fresha.com/pricing; lo demás plegado, como «Details +» de https://squareup.com/us/en/appointments/pricing",
       "cambios": [
         "Arriba, una pregunta: Solo yo, De 2 a 6 o Más de 6",
         "Según la respuesta se ve un plan grande y otro al costado como alternativa",
@@ -156,7 +208,7 @@
     {
       "id": "P5",
       "rotulo": "Elegís el plan a la izquierda y la agenda muestra qué cambia",
-      "fuente": "propia: quien compra es dueño de una peluquería: «recordatorio» o «agenda por profesional» dicen poco hasta que se ven en su sábado",
+      "fuente": "la lista a la izquierda que cambia la pantalla del producto a la derecha, como «Everything you get» de https://www.mangomint.com/pricing/, con los planes en vez de las funciones",
       "cambios": [
         "Los planes en una lista a la izquierda; el elegido se tiñe con su color",
         "A la derecha, un sábado de la agenda con ese plan",
@@ -180,7 +232,7 @@
       "id": "P6",
       "rotulo": "En el celular: Pro abierto, los otros plegados y el botón abajo",
       "ancho": 390,
-      "fuente": "propia: el dueño mira los precios en el celular entre un cliente y otro; tres tarjetas apiladas son tres pantallas de bajar",
+      "fuente": "los planes como renglones que se eligen, uno marcado y el botón grande debajo, como https://www.headspace.com/subscriptions; el detalle de cada plan plegado, como «Details» de https://squareup.com/us/en/appointments/pricing",
       "cambios": [
         "Cada plan es un renglón con su precio; solo uno abierto a la vez",
         "Empieza abierto Pro, el recomendado",

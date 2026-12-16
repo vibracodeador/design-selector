@@ -118,9 +118,11 @@ Este es el pedido, tal cual, con el que se armó la lámina de `ejemplo/`:
 > 12 por mes) y Equipo (USD 29 por mes), con 20 % de descuento si se paga por año. Mostrame opciones de cómo
 > presentar los planes.
 
-Claude leyó páginas de precios reales, guías de Baymard y NN/g y bloques de componentes. Capturó las referencias y
-armó seis opciones: cuatro salen de lo investigado y dos son propias, cada una con su razón (las dos de arriba). Turnero
-es inventado.
+Claude capturó páginas de precios de productos reales: Linear, GitHub, Notion y Calendly, las apps de turnos Vagaro,
+Fresha, Mangomint y Square, y Headspace en el celular. Además leyó Baymard y NN/g para los fundamentos. Armó seis
+opciones, y cada una sale de alguna de esas capturas: por ejemplo, la agenda que cambia según el plan sale de la sección
+«Everything you get» de Mangomint, y la versión para el celular, de los planes en renglones de Headspace y del detalle
+plegado de Square. Turnero es inventado.
 
 Cada opción se ve entera, con el panel para decidir: qué trae, por qué funciona y de dónde sale.
 
