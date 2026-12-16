@@ -9,6 +9,11 @@ sola el resto (tamaños, bordes, letras). Te muestra la propuesta: la aplicás, 
 Sirve para una pantalla o un componente y también para **microinteracciones y animaciones** (un hover, un arrastre,
 una transición, cómo se abre algo): cada opción se ve andando, en bucle, y se puede probar a mano.
 
+**Presentación en video** (98 s): [mirala acá](docs/presentacion.mp4) o en
+[Instagram](https://www.instagram.com/reel/DhBZUOMhySy/).
+
+[![La lámina de design-selector con la app de gastos: la opción G1 a la izquierda y el panel para marcar y elegir a la derecha](docs/presentacion.jpg)](docs/presentacion.mp4)
+
 ![Las seis opciones de una página de precios lado a lado, cada una con su rótulo, si tiene referencias y la lista de lo que trae para marcar](docs/comparar.png)
 
 ## Por qué
