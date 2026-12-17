@@ -48,3 +48,39 @@ test("elegir con una nota la guarda y la página no avisa un error falso", async
     await pg.close();
   } finally { srv.kill(); await b.close(); await limpiar(raiz); }
 });
+
+// Una nota sin elegir no es una elección (08 y 17/12: «solo era la nota, nada me convence» quedó guardado como «eligió B1»).
+test("mandar solo la nota no elige: soloNotas, opcion null, y leer dice NO ELIGIÓ", async t => {
+  let pw;
+  try { pw = createRequire(import.meta.url)("playwright"); } catch { return t.skip("falta Playwright"); }
+  const b = await pw.chromium.launch().catch(() => null);
+  if (!b) return t.skip("no arrancó Chromium");
+  const puerto = 5500 + Math.floor(Math.random() * 90);
+  const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "laminas-solonota-"));
+  fs.cpSync(EJ, raiz, { recursive: true });
+  const env = { ...process.env, LAMINAS_SIN_RED: "1", LAMINAS_RAIZ: raiz, LAMINAS_PUERTO: String(puerto) };
+  const srv = spawn(process.execPath, [S, "servir"], { cwd: raiz, env, stdio: "ignore" });
+  try {
+    for (let i = 0; i < 150 && !(await hola(puerto)); i++) await esperar(200);
+    assert.ok(await hola(puerto), "el servidor no arrancó");
+    const ruta = path.join(raiz, "laminas", "precios", "eleccion.json");
+    const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await pg.goto(`http://127.0.0.1:${puerto}/l/precios`);
+    await pg.locator("#nota").waitFor();
+    assert.equal(await pg.locator('#elegir-barra [data-elegir="notas"]').count(), 0, "sin nota no hay botón de solo notas");
+    await pg.locator("#nota").fill("se ve todo chiquito");
+    await pg.locator("#nota").press("Enter");
+    await esperar(400);
+    assert.ok(!fs.existsSync(ruta), "Enter en la nota no puede elegir");
+    await pg.locator('#elegir-barra [data-elegir="notas"]').click();
+    await pg.waitForFunction(() => !!document.querySelector("main.fin"), null, { timeout: 10000 }).catch(() => {});
+    const e = JSON.parse(fs.readFileSync(ruta, "utf8"));
+    assert.equal(e.opcion, null);
+    assert.equal(e.soloNotas, true);
+    assert.ok(Object.values(e.notas).includes("se ve todo chiquito"));
+    const leer = await new Promise(r => { let o = ""; const p = spawn(process.execPath, [S, "leer", "precios"], { cwd: raiz, env }); p.stdout.on("data", d => { o += d; }); p.on("close", () => r(o)); });
+    assert.match(leer, /NO ELIGIÓ: solo notas — .*se ve todo chiquito/);
+    assert.doesNotMatch(leer, /eligió/);
+    await pg.close();
+  } finally { srv.kill(); await b.close(); await limpiar(raiz); }
+});

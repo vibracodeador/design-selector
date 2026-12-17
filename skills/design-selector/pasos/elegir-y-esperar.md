@@ -76,7 +76,8 @@ la flecha la recupera) y cada opción un «Descartar la opción» arriba en el p
 comparar): la opción descartada queda tenue, con la pastilla «Descartada», y no se puede elegir ni iterar hasta
 recuperarla. El botón de arriba a la izquierda pone pantalla completa (esconde todo); Escape lo vuelve.
 Teclas: flechas o 1 a 9 cambian de opción, V cambia la vista, G compara, F pantalla completa. Enter en el campo de la
-barra elige esa opción con lo escrito.
+barra solo guarda la nota (no elige). Con una nota escrita aparece «Mandar solo la nota»: no elige nada (ver
+`soloNotas`); «Elegir B1» elige y manda la nota de esa opción.
 
 ## `eleccion.json`
 
@@ -84,6 +85,10 @@ barra elige esa opción con lo escrito.
 
 - Opción entera: `opcion` es su id y `cambios` va vacío. Cambios sueltos: `opcion: null` y `cambios` con cada uno.
   Ninguna: `opcion: null` y `cambios` vacío.
+- **Solo notas** (0.14.1): `soloNotas: true`, `opcion: null`, `notas` con lo escrito. NO es una elección: `leer` y
+  `esperar` lo imprimen como «NO ELIGIÓ: solo notas — B1: …». Respondé a las notas (arreglá o preguntá) y volvé a
+  mostrar; no apliques nada como si hubiera elegido. En una sesión la lámina cuenta como «sin elegir». Un
+  `eleccion.json` viejo con `opcion` y `notas` sigue siendo una elección.
 - **Iterar**: `iterar: true`, `opcion: null` y `desde: ["C1", "C3"]` (las opciones de partida: las de los cambios
   marcados o, sin marcas, la que se veía); `cambios`, `notas` y `general` como en una elección, y `leer` lo imprime
   como «ITERAR (no eligió): quiere otra vuelta sobre C1 y C3 (con estos cambios marcados): …». `historial.jsonl` lo

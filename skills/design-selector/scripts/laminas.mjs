@@ -147,7 +147,10 @@ function servir() {
           return t && !dOpciones.some(d => d.opcion === x.id) ? { opcion: x.id, cambio: t } : null;
         }).filter(Boolean);
         const descartadas = dOpciones.length || dCambios.length ? { descartadas: { opciones: dOpciones, cambios: dCambios } } : {};
-        const e = { ...(iterar ? { iterar: true, desde } : {}), opcion: iterar ? null : o?.id || null, rotulo: iterar ? null : o?.rotulo || null, cambios, notas, nota: iterar ? "" : String(b.nota || "").slice(0, 2000), ...(String(b.general || "").trim() ? { general: String(b.general).trim().slice(0, 2000) } : {}), ...descartadas, hora: new Date().toISOString() };
+        // Solo notas: escribió algo sin elegir. No es una elección (opcion null); las notas quedan para que Claude las lea
+        const soloNotas = !iterar && !o && !cambios.length && b.soloNotas === true;
+        if (soloNotas && !Object.keys(notas).length) { res.writeHead(400); return res.end("no hay ninguna nota"); }
+        const e = { ...(iterar ? { iterar: true, desde } : {}), ...(soloNotas ? { soloNotas: true } : {}), opcion: iterar ? null : o?.id || null, rotulo: iterar ? null : o?.rotulo || null, cambios, notas, nota: iterar ? "" : String(b.nota || "").slice(0, 2000), ...(String(b.general || "").trim() ? { general: String(b.general).trim().slice(0, 2000) } : {}), ...descartadas, hora: new Date().toISOString() };
         const d = dirDe(l.nombre);
         fs.writeFileSync(path.join(d, "eleccion.json"), JSON.stringify(e, null, 2));
         fs.appendFileSync(path.join(d, "historial.jsonl"), JSON.stringify(e) + "\n");
@@ -159,7 +162,7 @@ function servir() {
         if (!s) { res.writeHead(404); return res.end("no existe la sesión"); }
         if (!["confirmo", "iterar", "nada"].includes(b.que)) { res.writeHead(400); return res.end("decisión desconocida"); }
         const laminas = s.laminas.map((n, i) => ({ nombre: n, titulo: s.items[i]?.titulo || n, eleccion: s.items[i] ? eleccionEnSesion(s, s.items[i]) : null }));
-        const faltan = laminas.filter(x => !x.eleccion);
+        const faltan = laminas.filter(x => !x.eleccion || x.eleccion.soloNotas);
         if (b.que === "confirmo" && faltan.length) { res.writeHead(400); return res.end("falta elegir en " + faltan.map(x => x.titulo).join(", ")); }
         const e = { sesion: s.nombre, que: b.que, ...(String(b.nota || "").trim() ? { nota: String(b.nota).trim().slice(0, 2000) } : {}), laminas, hora: new Date().toISOString() };
         const d = dirDe(s.nombre);
@@ -293,6 +296,11 @@ const resumenSolo = e => {
     const marcados = c.length ? ` (con estos cambios marcados):${c.map(x => `\n- ${x.opcion}: ${x.cambio}${x.nota ? ` (cambio: ${x.nota})` : ""}`).join("")}` : "";
     const notas = Object.entries(e.notas || {}).map(([id, v]) => `\nnota para ${id}: ${v}`).join("");
     return `ITERAR (no eligió): quiere otra vuelta sobre ${lista}${marcados}${e.general ? `\ncambios generales: ${e.general}` : ""}${notas}\n(${e.hora})`;
+  }
+  if (e.soloNotas && !e.opcion) {
+    // No eligió: escribió notas sin elegir ninguna opción. Es un comentario, no una decisión.
+    const ns = Object.entries(e.notas || {}).map(([id, v]) => `${id}: ${v}`).join(" | ");
+    return `NO ELIGIÓ: solo notas — ${ns}${e.general ? `\ncambios generales: ${e.general}` : ""}\n(no es una elección: respondé a las notas y volvé a preguntar)\n(${e.hora})`;
   }
   const que = e.opcion ? `eligió ${e.opcion}${e.rotulo ? ` («${e.rotulo}»)` : ""}`
     : c.length ? `eligió ${c.length} cambio(s) sueltos:${c.map(x => `\n- ${x.opcion}: ${x.cambio}${x.nota ? ` (cambio: ${x.nota})` : ""}`).join("")}` : "ninguna le sirve";
