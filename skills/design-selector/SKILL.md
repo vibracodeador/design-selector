@@ -67,17 +67,20 @@ node S parar                                             # apaga el servidor (de
   ve, cómo se pliega y de dónde sale son tres). Si una regla del proyecto o algo ya decidido resuelve la duda, no se
   pregunta. **Dos o más láminas de un mismo pedido van juntas en una sesión** (`sesion`): el usuario elige en cada
   pestaña y decide todo de una vez (pasos/elegir-y-esperar.md).
-- **Cada opción sale de un diseño real con nombre; nada inventado.** Es la razón de ser de la skill. Cada opción cita
-  al menos una referencia capturada de `"tipo": "producto"` (página o app de una marca conocida por su diseño) o
-  `"diseñador"` (pieza de un diseñador o estudio con reputación, con su `"autor"`), y cada lámina junta al menos 3
-  diseños reales distintos. Los sistemas de diseño, las librerías (`"sistema"`) y las guías (`"guia"`) sostienen el
-  comportamiento, pero no son de dónde sale una opción. «propia» no existe: si no hay un diseño real para una opción,
-  van menos opciones. Solo la del usuario (`usuario: …`) no sale de afuera. `abrir` lo controla (código 4). Lo del
-  proyecto lo explora **un agente** (no el chat principal).
-- **«Estándar» solo con guía publicada** que lo fije (APG, Material, HIG, WCAG), con su link y otro sitio que la use. Lo
-  habitual es «Con referencias».
-- **De dónde sale cada cosa, a la vista:** cada link de una `fuente` tiene su captura y la captura dice qué `muestra`, mirada de
-  verdad; si ahí no se ve el patrón, no es referencia. `abrir` no abre si falta (código 4).
+- **Cada parte de una opción dice su origen real; nada inventado.** Es la razón de ser de la skill. La `fuente` junta
+  los orígenes: `usuario: …` (lo que trajo), `proyecto: …` (algo que ya existe en el producto: una pieza, un color, un
+  componente) y links de diseños reales. Lo que viene de afuera cita al menos una referencia capturada de
+  `"tipo": "producto"` (marca conocida por su diseño) o `"diseñador"` (con su `"autor"`); los sistemas, librerías y
+  guías sostienen el comportamiento pero no son de dónde sale una opción. Una opción hecha solo de lo del usuario y lo
+  del proyecto es válida sin referencia externa. **Una referencia se cita solo si su captura muestra lo que distingue a
+  la opción** (la idea principal): un color, un punto o un tamaño sueltos no se citan ni se buscan. «propia» no existe.
+  El mínimo de 3 diseños reales por lámina cuenta solo las opciones de afuera (nunca más diseños que opciones de
+  afuera). `abrir` lo controla (código 4). Lo del proyecto lo explora **un agente** (no el chat principal).
+- **«Estándar» solo con guía publicada** que lo fije (APG, Material, HIG, WCAG), con su link y otro sitio que la use.
+- **De dónde sale cada cosa, a la vista:** cada link de una `fuente` tiene su captura, la captura dice qué `muestra`
+  (mirada de verdad) y la referencia dice en `toma` (≤ 60 letras) qué se copió de ahí; la página lo pone junto a la
+  captura y las pastillas dicen el origen real («Idea tuya», «Del sistema actual», «De <sitio>»), nunca «Con
+  referencias». `abrir` no abre si falta (código 4).
 - **Opciones:** apuntar a 6, mínimo 2, todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
   ≤ 70 letras; `cambios` 2 a 6 renglones de ≤ 90, cada uno con sentido suelto; `pregunta` ≤ 220; ≥ 1 `fundamentos` con
   link por opción; todas con el link de su diseño real en `fuente`; una sola `recomendada`;
@@ -119,6 +122,6 @@ node S parar                                             # apaga el servidor (de
 4. **Armar las opciones y `lamina.json`:** `nueva`, y leé `pasos/armar.md` (la base de lámina, reglas de cada campo, fotos, íconos, formato del
    JSON, `marca`, `ancho`, `columnas`, `confirmacion`). El repo trae un ejemplo en `ejemplo/`.
 5. **Revisar antes de mostrar:** leé `pasos/revisar.md` (`foto`, cómo se lee la revisión agrupada, el agente revisor
-   obligatorio con su `revision.md`, lista de 10 puntos, revisión del usuario si la tiene).
+   obligatorio con su `revision.md`, lista de 11 puntos, revisión del usuario si la tiene).
 6. **Mostrar y esperar:** leé `pasos/elegir-y-esperar.md` (`abrir`, `esperar`, la página, `eleccion.json`, la sesión).
 7. **Aplicar lo elegido** (mezcla de cambios sueltos, «cambios generales», ITERAR): el mismo archivo.

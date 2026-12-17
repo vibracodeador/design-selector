@@ -17,9 +17,9 @@ test("una lámina investigada pasa", () => {
 });
 
 const refs = () => [
-  { nombre: "uno", url: "https://ejemplo.com/a", tipo: "producto", muestra: "La barra en una tarjeta con aire" },
-  { nombre: "dos", url: "https://www.otro.com/b/", tipo: "producto", muestra: "La barra pegada al borde de abajo" },
-  { nombre: "tres", url: "https://dribbble.com/shots/1-barra", tipo: "diseñador", autor: "Estudio Uno", muestra: "La barra flotando sobre la foto" },
+  { nombre: "uno", url: "https://ejemplo.com/a", tipo: "producto", toma: "La forma de la barra", muestra: "La barra en una tarjeta con aire" },
+  { nombre: "dos", url: "https://www.otro.com/b/", tipo: "producto", toma: "La forma de la barra", muestra: "La barra pegada al borde de abajo" },
+  { nombre: "tres", url: "https://dribbble.com/shots/1-barra", tipo: "diseñador", autor: "Estudio Uno", toma: "La forma de la barra", muestra: "La barra flotando sobre la foto" },
 ];
 const capt = (...con) => con.map(c => ({ capturas: c ? ["x.png"] : [] }));
 
@@ -43,7 +43,7 @@ test("una captura sin decir qué muestra no abre", () => {
 });
 
 test("un link citado sin captura no abre, ni una referencia que nadie usa", () => {
-  const l = { ...buena(), referencias: [refs()[0], refs()[2], { nombre: "cuatro", url: "https://cuatro.com", tipo: "producto", muestra: "Algo que ninguna opción usa" }] };
+  const l = { ...buena(), referencias: [refs()[0], refs()[2], { nombre: "cuatro", url: "https://cuatro.com", tipo: "producto", toma: "La forma de la barra", muestra: "Algo que ninguna opción usa" }] };
   const f = controlarReferencias(l, capt(true, true, true)).join("\n");
   assert.match(f, /A2: su "fuente" cita https:\/\/otro\.com\/b y no hay captura/);
   assert.match(f, /«cuatro» no la usa ninguna opción/);
@@ -72,10 +72,49 @@ test("la opción del usuario no necesita un diseño real", () => {
   assert.deepEqual(controlarReferencias(l, capt(true, true, true)), []);
 });
 
+test("una opción de usuario y proyecto, sin links, abre sin referencias externas ni mínimo de diseños reales", () => {
+  const l = lamina([
+    op("A1", "usuario: barras de los estados negras; proyecto: el cuadradito de color del ícono, como ya está", { recomendada: true }),
+    op("A2", "proyecto: la barra clara que ya tiene el producto, con sus colores actuales"),
+  ]);
+  assert.deepEqual(controlarFuentes(l, { capturadas: 0 }), []);
+  assert.deepEqual(controlarReferencias(l, []), []);
+});
+
+test("el mínimo de diseños reales vale solo para lo que sale de afuera, y no pide más que opciones de afuera", () => {
+  const l = { ...buena(), referencias: refs() };
+  l.opciones.push(op("A4", "usuario: la que trajo de su otra app"), op("A5", "proyecto: la pieza que ya existe en el producto"));
+  assert.deepEqual(controlarReferencias(l, capt(true, true, true)), []);
+  const una = { ...lamina([op("A1", "https://ejemplo.com/a", { recomendada: true }), op("A2", "usuario: la que trajo de su otra app")]), referencias: [refs()[0]] };
+  assert.deepEqual(controlarReferencias(una, capt(true)), []);
+  assert.deepEqual(controlarFuentes(una, { capturadas: 1 }), []);
+});
+
+test("una opción mezclada (usuario + link) sigue pidiendo captura del link", () => {
+  const l = { ...lamina([op("A1", "usuario: barras negras; la flecha de https://ejemplo.com/a", { recomendada: true }), op("A2", "proyecto: lo que ya hay en la pantalla actual")]), referencias: [] };
+  assert.match(controlarReferencias(l, []).join("\n"), /A1: su "fuente" cita https:\/\/ejemplo\.com\/a y no hay captura/);
+});
+
+test("cada referencia dice qué se toma de ahí, en 60 letras o menos", () => {
+  const l = { ...buena(), referencias: refs() };
+  delete l.referencias[0].toma;
+  l.referencias[1].toma = "x".repeat(61);
+  const f = controlarReferencias(l, capt(true, true, true)).join("\n");
+  assert.match(f, /«uno» no dice qué se toma de ahí/);
+  assert.match(f, /la "toma" de «dos» tiene 61 letras/);
+});
+
+test("una fuente sin link necesita usuario: o proyecto:", () => {
+  const l = lamina([op("A1", "algo que se me ocurrió, sin más"), op("A2", "proyecto: la barra clara que ya tiene el producto"), op("A3", "https://ejemplo.com/a", { recomendada: true })]);
+  const f = controlarFuentes(l, { capturadas: 2 }).join("\n");
+  assert.match(f, /A1: falta "fuente"/);
+  assert.doesNotMatch(f, /A2:/);
+});
+
 test("dos piezas de autores distintos en la misma galería cuentan como dos", () => {
   const l = lamina([
     op("A1", "https://dribbble.com/shots/1", { recomendada: true }), op("A2", "https://dribbble.com/shots/2"), op("A3", "https://dribbble.com/shots/3"),
-  ], { referencias: [1, 2, 3].map(i => ({ nombre: `s${i}`, url: `https://dribbble.com/shots/${i}`, tipo: "diseñador", autor: i === 3 ? "Ana" : `Autor ${i}`, muestra: "La barra flotando sobre la foto" })) });
+  ], { referencias: [1, 2, 3].map(i => ({ nombre: `s${i}`, url: `https://dribbble.com/shots/${i}`, tipo: "diseñador", autor: i === 3 ? "Ana" : `Autor ${i}`, toma: "La forma de la barra", muestra: "La barra flotando sobre la foto" })) });
   assert.deepEqual(controlarReferencias(l, capt(true, true, true)), []);
   l.referencias[2].autor = "Autor 2";
   assert.match(controlarReferencias(l, capt(true, true, true)).join("\n"), /hay 2 diseño/);

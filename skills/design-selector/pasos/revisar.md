@@ -37,28 +37,32 @@ Orden: `foto` → arreglar lo que marca → **agente revisor** → aplicar → `
   8. Nada de relleno: cada cosa en pantalla tiene un trabajo; si no, se saca (sombras, degradés, íconos o tarjetas de adorno) ([heurística 8](https://www.nngroup.com/articles/aesthetic-minimalist-design/)).
   9. Textos reales en las palabras del usuario, sin lorem ni jerga; cada botón dice lo que hace ([heurística 2](https://www.nngroup.com/articles/match-system-real-world/)).
   10. Entre opciones, solo cambia lo que se decide: el mismo contenido, las mismas fotos y la misma estética.
+  11. **Las referencias dicen la verdad:** cada referencia citada, ¿muestra lo que distingue a la opción (su idea principal,
+      no un detalle suelto como un color, un punto o un tamaño)? Lo que dice su `"toma"`, ¿se ve en la captura? ¿Hay
+      cambios de la opción atribuidos a una referencia que no los muestra (lo demás lo inventó quien armó la lámina)? Si
+      falla, la referencia se saca o la fuente pasa a `usuario:` o `proyecto:`; nunca se deja una cita de relleno.
 - **Lo que se mueve** (lámina con `"animada": true` o con opciones que llaman a `demo()`): una captura quieta no dice
   nada del movimiento. `foto <nombre> --opcion A1 --cuadros 6 --cada 400` espera a que arranque la demo y saca
   **una tira de 6 cuadros con su segundo** (`cuadros-A1.png`; sin `--opcion`, una por opción); se mira UNA tira por opción
   (las demás se parecen en lo que no cambia). Dice si la opción no tiene demo («no tiene demo»), si la demo falló
   (selector que no existe) y en qué estado terminó. Con la tira, el revisor mira:
-  11. **Dura lo justo:** 100 a 300 ms para lo chico, hasta ~500 para lo grande; más de 1 s de respuesta a un gesto se
+  12. **Dura lo justo:** 100 a 300 ms para lo chico, hasta ~500 para lo grande; más de 1 s de respuesta a un gesto se
       siente lento ([NN/g](https://www.nngroup.com/articles/animation-duration/)). La demo entera, no más de ~4 s por vuelta.
-  12. **La curva se nota en los cuadros:** salida suave (ease-out) al aparecer, entrada y salida (ease-in-out) al moverse
+  13. **La curva se nota en los cuadros:** salida suave (ease-out) al aparecer, entrada y salida (ease-in-out) al moverse
       en pantalla, lineal solo en lo continuo (barras, spinners); entre cuadros separados parejo no hay aceleración: ojo.
-  13. **No salta:** un elemento que cambia de lugar se desliza (FLIP), no aparece en el destino; nada parpadea ni se
+  14. **No salta:** un elemento que cambia de lugar se desliza (FLIP), no aparece en el destino; nada parpadea ni se
       corre de golpe, el lugar donde va a caer se ve antes de soltar, lo de abajo no pega un salto.
-  14. **Se puede cortar:** durante el movimiento, el usuario puede apretar, soltar fuera o escribir Escape y vuelve a
+  15. **Se puede cortar:** durante el movimiento, el usuario puede apretar, soltar fuera o escribir Escape y vuelve a
       quedar bien (sin esperar a que termine); la demo se frena al tocar y deja la opción como al principio.
-  15. **Movimiento reducido:** con `prefers-reduced-motion` no hay desplazamientos grandes ni rebotes (cambio de opacidad
+  16. **Movimiento reducido:** con `prefers-reduced-motion` no hay desplazamientos grandes ni rebotes (cambio de opacidad
       o ninguno) y la demo no arranca sola.
-  16. **Muestra lo que se decide:** el cursor es el de la demo; lo que la opción propone (la curva, la forma de marcar el
+  17. **Muestra lo que se decide:** el cursor es el de la demo; lo que la opción propone (la curva, la forma de marcar el
       destino, el hueco que se abre) es lo que se ve en cada cuadro. Todas las opciones hacen el mismo recorrido.
   No se aprueba una opción que se mueve sin demo (`abrir` la frena con código 7 en las animadas). El agente revisor
-  recibe la ruta de cada `cuadros-<id>.png` y los 16 puntos, y escribe en su sección lo que ve **cuadro por cuadro**.
+  recibe la ruta de cada `cuadros-<id>.png` y los 17 puntos, y escribe en su sección lo que ve **cuadro por cuadro**.
 - **La revisión del usuario, si tiene una:** mirar en la lista de skills si hay una de revisión de diseño (dice
   «revisión de diseño», «design review» o parecido). Si la hay, se corre sobre la lámina después de `foto`; si su
-  lista ya incluye estos 10 puntos, se mira la captura con la suya y no dos veces. `foto` y `abrir` revisan igual.
+  lista ya incluye estos 11 puntos, se mira la captura con la suya y no dos veces. `foto` y `abrir` revisan igual.
   Otras skills de diseño sueltas (`impeccable`, `hallmark`, `emil-design-eng`…) suman una segunda mirada, pero no
   reemplazan esta lista. Nunca se le pide que instale nada.
 
@@ -69,15 +73,15 @@ Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer p
 
 > Revisá la lámina `<carpeta de la lámina>` (opciones `<A1…An>`: `<A1>.html`…, `estilo.css`, `armar.mjs`, y en
 > `lamina.json` qué propone cada una). Para verlas: `node <S> foto <nombre> --opcion <id> --salida <carpeta>/revision-<id>.png`,
-> una por opción, y nada más pesado. Leé SOLO esta lista de 10 puntos: `<ruta de pasos/revisar.md>` (y, si el usuario
+> una por opción, y nada más pesado. Leé SOLO esta lista de 11 puntos: `<ruta de pasos/revisar.md>` (y, si el usuario
 > tiene una skill de revisión de diseño, su lista de reglas: `<ruta>`). Lo que pidió el usuario: «<literal>». Ya
 > elegido, fuera de discusión: `<estética, piezas elegidas en láminas anteriores>`. Descartado, que no debe volver:
 > `<salida de descartes, o «nada»>`. La revisión automática dejó sin arreglar: `<renglones o «nada»>`. Juzgá cada
 > opción por separado: jerarquía (qué se mira primero), agrupamiento y alineación de los controles, piezas sueltas o
 > raras, textos cortados, áreas de toque, contraste sobre fotos o mapas, y si entre opciones cambia solo lo que se
 > decide. Abrí también cada captura de `<carpeta>/referencias/` (no `hoja.png`) y comprobá que se vea lo que dice su `"muestra"`
-> en `lamina.json` y que la opción que la cita use de verdad ese patrón: va en una sección `## Referencias`, un renglón por
-> referencia («sí» o qué falta). No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
+> en `lamina.json` y lo que dice su `"toma"` (punto 11), y que la opción que la cita use de verdad ese patrón y no atribuya
+> a la referencia cambios que ahí no están: va en una sección `## Referencias`, un renglón por referencia («sí» o qué falta). No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
 > por opción (lo que está mal, con medida y selector o función a cambiar, y el número de punto de la lista) y
 > respondé en ≤ 15 renglones con los arreglos.
 

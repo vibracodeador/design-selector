@@ -63,9 +63,9 @@ algo descartado, se cambia o se saca antes de mostrarla.
 ## La página que ve el usuario
 
 Muestra una opción por vez, entera y estirada al ancho que queda. A la derecha, siempre a la vista, un panel con la
-pregunta, el rótulo y las pastillas (Recomendada, Estándar, La tuya, Con referencias o Sin referencias),
+pregunta, el rótulo y las pastillas con el origen real (Recomendada, Estándar, Idea tuya, Del sistema actual, De <sitio>),
 «Características» con una casilla por cambio, «Por qué funciona» (los fundamentos), «De dónde sale» con la captura de
-cada referencia, la lista de opciones y, fijos al pie, «Elegir C1» (o «Elegir lo marcado»), «Ninguna me sirve» y,
+cada referencia y lo que se toma de ella, la lista de opciones y, fijos al pie, «Elegir C1» (o «Elegir lo marcado»), «Ninguna me sirve» y,
 cuando hay algo marcado, «Iterar sobre lo marcado». Cuando hay algo marcado, arriba de los botones aparece el campo
 «Cambios generales» (para lo que va para todas). Abajo, siempre, una barra para pasar de una a otra (‹ C1 de 4 ›) con
 un campo para escribir cambios a esa opción, el mismo botón de elegir, por si el panel queda lejos, y «Iterar sobre C1»

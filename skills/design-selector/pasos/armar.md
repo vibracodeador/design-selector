@@ -19,11 +19,15 @@
   `{ "nombre": "Ley de proximidad", "texto": "qué dice aplicado a esta opción, en una línea", "url": "https://…" }`.
   Que el link exista lo comprueba `abrir`; que diga lo que citás, leyéndolo (los de [fuentes.md](../fuentes.md) ya
   están leídos).
-- **Ninguna opción inventada.** Cada una sale de un diseño real capturado (`"tipo": "producto"` o `"diseñador"`) y su
-  `fuente` lo cita con el link; «propia» ya no va y `abrir` la frena. Adaptar al proyecto (su contenido, sus
-  tokens, su público) sí; inventar la forma, no. Una opción puede juntar piezas de dos diseños reales y cita los dos.
-  Si no hay diseño real para una opción, van menos opciones. La única que no sale de afuera es la que trajo el
-  usuario (`fuente: "usuario: …"`).
+- **Ninguna opción inventada, y cada parte dice de dónde sale.** La `fuente` junta los orígenes, cada parte con el
+  suyo: `usuario: <lo que trajo>`, `proyecto: <pieza, color o componente que el producto ya tiene>` y el link de cada
+  diseño real capturado (`"tipo": "producto"` o `"diseñador"`) del que se copió algo. Una opción armada solo con la idea del usuario y
+  piezas del proyecto es válida sin ninguna referencia externa; lo que se agrega desde afuera, no. «propia» ya no va y
+  `abrir` la frena. Una referencia se cita solo si su captura muestra **lo que distingue a esa opción**, no un
+  detalle suelto (un color, un punto, un tamaño): un detalle así no necesita referencia, va como `proyecto:` o
+  `usuario:`. Si el resto del diseño es tuyo, no lo atribuyas a la referencia. Una opción puede juntar piezas de dos
+  diseños reales y cita los dos. Si no hay diseño real para algo que viene de afuera, se saca.
+  Ejemplo: `"fuente": "usuario: barras de los estados negras; proyecto: el cuadradito de color del ícono, como ya está"`.
 - **Íconos, solo donde hacen leer o encontrar más rápido.** Casi ningún ícono se entiende solo: van los que todos
   reconocen (buscar, casa, menú, carrito) o un ícono **al lado** de su rótulo visible, nunca en lugar del rótulo; si
   pensar el ícono lleva más de 5 segundos, va texto ([NN/g](https://www.nngroup.com/articles/icon-usability/)). Para
@@ -104,7 +108,7 @@ usá pointer events y dibujá vos lo que sigue al mouse).
   "ancho": 840,
   "columnas": 2,
   "referencias": [
-    { "nombre": "apple-store", "tipo": "producto", "url": "https://www.apple.com/store", "buscar": "next|siguiente", "muestra": "Una flecha a cada lado, encima de la foto" },
+    { "nombre": "apple-store", "tipo": "producto", "url": "https://www.apple.com/store", "buscar": "next|siguiente", "muestra": "Una flecha a cada lado, encima de la foto", "toma": "Las flechas a los costados, sobre la foto" },
     { "nombre": "dribbble-notas", "tipo": "diseñador", "autor": "Nombre del diseñador o estudio", "url": "https://dribbble.com/shots/…", "selector": "main img", "cuantas": 1 },
     { "nombre": "linear-arrastre", "tipo": "producto", "url": "https://linear.app/", "selector": ".board", "grabar": [{ "arrastrar": { "de": ".card", "a": ".column:nth-child(2)" } }] },
     { "nombre": "stripe-hover", "tipo": "producto", "url": "https://example.com/animacion", "video": "https://example.com/animacion.mp4" },
@@ -112,7 +116,7 @@ usá pointer events y dibujá vos lo que sigue al mouse).
     { "nombre": "atlassian-peligro", "tipo": "sistema", "url": "https://atlassian.design/components/modal-dialog/examples", "clic": { "boton": "Open modal", "despues": "^Danger$" }, "capturar": "[role=dialog], [role=alertdialog]" }
   ],
   "opciones": [
-    { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://…",
+    { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://…; proyecto: los puntos de abajo que ya tiene la galería",
       "cambios": ["Una flecha a cada lado, encima de las notas", "Sin puntos abajo"],
       "fundamentos": [{ "nombre": "Ley de Fitts", "texto": "Un blanco grande y cerca se toca más rápido.", "url": "https://lawsofux.com/fittss-law/" }] },
     { "id": "F2", "rotulo": "…", "fuente": "https://www.w3.org/WAI/ARIA/apg/… y https://… (estándar publicado + un sitio que lo usa)", "estandar": true, "recomendada": true,
@@ -123,7 +127,8 @@ usá pointer events y dibujá vos lo que sigue al mouse).
 ```
 
 - `referencias`: cada una con `"muestra"` (qué se ve en su captura, ≤ 140 letras; en el ejemplo está en la primera, va en
-  todas) o `"sinCaptura"` (el motivo). Detalle en `investigar.md`.
+  todas) o `"sinCaptura"` (el motivo), y `"toma"` (qué se copió de ahí, ≤ 60 letras: «La flecha a cada lado de la foto»).
+  Detalle en `investigar.md`.
 - `cambios`: cada renglón es un texto (`"Sin puntos abajo"`) o un objeto `{ "texto": "Sin puntos abajo", "marca": ".dots" }`.
   `marca` es un selector CSS que se busca dentro del HTML de la opción: al pasar el mouse por el renglón (o tener el foco
   por teclado, apretarlo o escribir su nota) la página oscurece el resto de la muestra y rodea con un contorno con halo

@@ -81,8 +81,14 @@ bloquean: [fuentes.md](../fuentes.md).
   patrón, en ≤ 140 letras («El reproductor en una tarjeta oscura, con aire a los costados»). Si no lo podés escribir
   mirándola, no es referencia: ajustá `"alto"`, `"selector"` o `"clic"` hasta que se vea, o cambiala. La página lo
   muestra al lado de la captura, así el usuario sabe de dónde sale cada opción.
+- **Cada referencia dice qué se toma: `"toma"`** (≤ 60 letras, obligatorio): lo que la opción copió de ahí («Las flechas
+  a los costados, sobre la foto»). Tiene que ser lo que **distingue a la opción** (su idea principal) y verse en la
+  captura. Si lo único que coincide es un detalle suelto (un color, un punto, un tamaño), no se busca ni se cita
+  referencia: el detalle es del proyecto (`proyecto: …`) o del usuario (`usuario: …`). Buscar referencias es para lo que
+  viene de afuera; una opción hecha de lo del usuario y lo que el producto ya tiene no la necesita.
 - **Cada link de una `fuente` tiene su referencia con captura**, y cada referencia la usa alguna opción: `abrir` no abre
-  si falta (código 4), ni si una opción no cita ningún diseño real capturado, ni con menos de 3 diseños reales. Si la
+  si falta (código 4), ni si una opción de afuera no cita ningún diseño real capturado, ni con menos de 3 diseños reales (solo se cuentan
+  las opciones de afuera: sin ninguna, no se pide ninguno). Si la
   página no se deja capturar, `"sinCaptura": "<motivo>"`: se muestra «Sin captura» con el motivo, y no cuenta como
   diseño real ni para el mínimo.
 - Si una página no se puede leer (bloqueo, login, 403, captura vacía), **decírselo al usuario** con el motivo y
@@ -90,8 +96,8 @@ bloquean: [fuentes.md](../fuentes.md).
 
 ## 3. «Estándar» solo si lo hay de verdad
 
-Casi nunca existe un estándar de la industria: lo normal es que haya opciones que usan sitios conocidos, y eso es
-«Con referencias». `"estandar": true` va únicamente cuando un estándar publicado o una guía de plataforma lo fija
+Casi nunca existe un estándar de la industria: lo normal es que haya opciones que usan sitios conocidos, y eso no es
+un estándar. `"estandar": true` va únicamente cuando un estándar publicado o una guía de plataforma lo fija
 (WAI-ARIA APG, Material, Apple HIG, WCAG) y su `fuente` lo nombra con el link, más al menos otro sitio que lo use. Si
 no, ninguna opción lo lleva. Que varias páginas coincidan no lo convierte en estándar. Lo que trajo el usuario va como
-**su propia opción** (`fuente: "usuario: …"`).
+**su propia opción** (`fuente: "usuario: …"`); lo que ya existe en el producto va como `proyecto: …`.

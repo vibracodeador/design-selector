@@ -23,7 +23,7 @@ function lamina(n, titulo) {
   const fund = [{ nombre: "Ley de Fitts", texto: "Un blanco grande se toca más rápido.", url: "https://lawsofux.com/fittss-law/" }];
   Object.assign(l, {
     titulo, pregunta: "¿Cuál?",
-    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", muestra: "La tercera forma, entera" }],
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", toma: "La forma de la barra", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", toma: "La forma de la barra", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", toma: "La forma de la barra", muestra: "La tercera forma, entera" }],
     opciones: [
       { id: "A1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
       { id: "A2", rotulo: "Segunda", fuente: "como https://tres.example", cambios: ["Más chico", "A la derecha"], fundamentos: fund },

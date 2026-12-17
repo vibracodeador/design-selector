@@ -76,7 +76,7 @@ test("abrir se niega (código 7) si una lámina animada tiene una opción sin de
   const l = JSON.parse(fs.readFileSync(path.join(d, "lamina.json"), "utf8"));
   Object.assign(l, {
     titulo: "T · Mover", pregunta: "¿Cómo se mueve?",
-    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", muestra: "La primera forma, entera" }, { nombre: "sitio-dos", url: "https://dos.example", tipo: "producto", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", muestra: "La tercera forma, entera" }],
+    referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", toma: "La forma de la barra", muestra: "La primera forma, entera" }, { nombre: "sitio-dos", url: "https://dos.example", tipo: "producto", toma: "La forma de la barra", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", toma: "La forma de la barra", muestra: "La tercera forma, entera" }],
     opciones: [
       { id: "T1", rotulo: "Se desliza", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Desliza", "Con curva"], fundamentos: fund },
       { id: "T2", rotulo: "Salta", fuente: "como https://tres.example", cambios: ["Salta", "Sin curva"], fundamentos: fund },

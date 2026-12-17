@@ -10,7 +10,8 @@
       "ancho": 1440,
       "alto": 1000,
       "tipo": "producto",
-      "muestra": "Cuatro columnas sobre un mismo fondo negro, sin tarjetas; Business se distingue por su botón claro"
+      "muestra": "Cuatro columnas sobre un mismo fondo negro, sin tarjetas; Business se distingue por su botón claro",
+      "toma": "Columnas en una hoja, sin tarjetas"
     },
     {
       "nombre": "calendly",
@@ -18,7 +19,8 @@
       "ancho": 1440,
       "alto": 1000,
       "tipo": "producto",
-      "muestra": "Cuatro tarjetas; Teams marcada «Popular plan» con una banda azul arriba y el botón oscuro"
+      "muestra": "Cuatro tarjetas; Teams marcada «Popular plan» con una banda azul arriba y el botón oscuro",
+      "toma": "La banda de color sobre el plan marcado"
     },
     {
       "nombre": "github",
@@ -26,7 +28,8 @@
       "ancho": 1440,
       "alto": 1000,
       "tipo": "producto",
-      "muestra": "Tres columnas; Enterprise con fondo propio y «Recommended» arriba"
+      "muestra": "Tres columnas; Enterprise con fondo propio y «Recommended» arriba",
+      "toma": "La columna recomendada con fondo propio"
     },
     {
       "nombre": "vagaro",
@@ -34,7 +37,8 @@
       "ancho": 1440,
       "alto": 1000,
       "tipo": "producto",
-      "muestra": "Arriba elegís cuántas agendas (Just me, 2… 7+); abajo, tres tarjetas y la del medio marcada «Popular»"
+      "muestra": "Arriba elegís cuántas agendas (Just me, 2… 7+); abajo, tres tarjetas y la del medio marcada «Popular»",
+      "toma": "Pro al medio, marcado «Popular»"
     },
     {
       "nombre": "fresha",
@@ -42,7 +46,8 @@
       "ancho": 1440,
       "alto": 1000,
       "tipo": "producto",
-      "muestra": "Se cobra por profesional: Independiente, Equipo por miembro y Empresa a medida"
+      "muestra": "Se cobra por profesional: Independiente, Equipo por miembro y Empresa a medida",
+      "toma": "Empresa a medida, para hablar con alguien"
     },
     {
       "nombre": "notion",
@@ -50,7 +55,8 @@
       "ancho": 1440,
       "alto": 1000,
       "tipo": "producto",
-      "muestra": "Dos paneles: Free y Plus en uno blanco, Business y Enterprise en uno gris; Business con «Recommended» y botón negro"
+      "muestra": "Dos paneles: Free y Plus en uno blanco, Business y Enterprise en uno gris; Business con «Recommended» y botón negro",
+      "toma": "Tarjetas cortas: precio y botón"
     },
     {
       "nombre": "github-tabla",
@@ -58,7 +64,8 @@
       "selector": "table",
       "cuantas": 1,
       "tipo": "producto",
-      "muestra": "La tabla «Compare plans»: precio y botón arriba de cada columna, y las funciones por grupos"
+      "muestra": "La tabla «Compare plans»: precio y botón arriba de cada columna, y las funciones por grupos",
+      "toma": "Una sola tabla, con precio y botón por columna"
     },
     {
       "nombre": "linear-tabla",
@@ -66,7 +73,8 @@
       "selector": "table, [role=table]",
       "cuantas": 1,
       "tipo": "producto",
-      "muestra": "Tabla de funciones por grupos (Core, Code), una columna por plan, sobre fondo negro"
+      "muestra": "Tabla de funciones por grupos (Core, Code), una columna por plan, sobre fondo negro",
+      "toma": "La comparación por grupos debajo"
     },
     {
       "nombre": "mangomint",
@@ -74,7 +82,8 @@
       "url": "https://www.mangomint.com/pricing/",
       "ancho": 1440,
       "alto": 1000,
-      "muestra": "Contás locales y usuarios con + y −, y al lado sale el precio («Your price», $200/mo) con su botón"
+      "muestra": "Contás locales y usuarios con + y −, y al lado sale el precio («Your price», $200/mo) con su botón",
+      "toma": "Contar cuántos atienden y ver el precio al lado"
     },
     {
       "nombre": "mangomint-incluye",
@@ -84,7 +93,8 @@
       "alto": 900,
       "selector": "section[class*=pricingFeatureAccordion]",
       "cuantas": 1,
-      "muestra": "Lista a la izquierda con el elegido en color; a la derecha, la pantalla del producto: la agenda del salón"
+      "muestra": "Lista a la izquierda con el elegido en color; a la derecha, la pantalla del producto: la agenda del salón",
+      "toma": "Lista a la izquierda que cambia la pantalla"
     },
     {
       "nombre": "headspace-celular",
@@ -92,7 +102,8 @@
       "url": "https://www.headspace.com/subscriptions",
       "ancho": 390,
       "alto": 1100,
-      "muestra": "En el celular, los planes son renglones: Annual marcado con tilde y «Best value», el botón grande debajo"
+      "muestra": "En el celular, los planes son renglones: Annual marcado con tilde y «Best value», el botón grande debajo",
+      "toma": "Planes como renglones, botón grande abajo"
     },
     {
       "nombre": "square-celular",
@@ -102,7 +113,8 @@
       "alto": 844,
       "selector": "[class*=PwNextPricingPlanCards]",
       "cuantas": 1,
-      "muestra": "En el celular, cada plan en su tarjeta, con el detalle plegado en «Details +»"
+      "muestra": "En el celular, cada plan en su tarjeta, con el detalle plegado en «Details +»",
+      "toma": "El detalle de cada plan plegado"
     }
   ],
   "opciones": [
