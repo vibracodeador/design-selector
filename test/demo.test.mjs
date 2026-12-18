@@ -29,11 +29,13 @@ new MutationObserver(() => window.estados.push({ e: document.documentElement.dat
   .observe(document.documentElement, { attributes: true, attributeFilter: ["data-demo"] });
 const reg = (t, e) => window.log.push({ t, trusted: e.isTrusted, tipo: e.pointerType, x: e.clientX, y: e.clientY, id: e.target.id });
 for (const t of ["pointerdown", "pointerup", "pointercancel"]) addEventListener(t, e => reg(t, e), true);
-document.getElementById("b").addEventListener("click", () => window.clics++);
+// Lo que la prueba mira se anota en el momento: 60 ms después del clic o de soltar, la demo termina la vuelta, saca el
+// cursor y reinicia la caja, y la prueba lee más tarde (en CI, más de 60 ms después).
+document.getElementById("b").addEventListener("click", () => { window.clics++; window.cursorAlClic ??= !!document.querySelector("[data-demo-ui]"); });
 const caja = document.getElementById("caja");
 caja.addEventListener("pointerdown", e => { caja.setPointerCapture(e.pointerId); caja.dataset.agarrada = "1"; caja.dataset.x0 = e.clientX; });
 caja.addEventListener("pointermove", e => { if (caja.dataset.agarrada) caja.style.transform = "translateX(" + (e.clientX - caja.dataset.x0) / .5 + "px)"; });
-caja.addEventListener("pointerup", () => { delete caja.dataset.agarrada; caja.dataset.suelta = "1"; });
+caja.addEventListener("pointerup", () => { delete caja.dataset.agarrada; caja.dataset.suelta = "1"; caja.dataset.alSoltar = caja.style.transform; });
 </script>
 <script src="/demo.js"></script>
 <script>demo(${demoSrc}, ${opciones});</script></body></html>`;
@@ -74,15 +76,17 @@ test("demo: arranca sola después de la espera, con eventos de puntero reales y 
   assert.equal(down.tipo, "mouse");
   assert.equal(down.id, "b", "al elemento que está bajo el punto");
   assert.ok(Math.abs(down.x - r.cx) < 2 && Math.abs(down.y - r.cy) < 2, `en el centro del botón achicado (${down.x},${down.y} vs ${r.cx},${r.cy})`);
-  assert.ok(await pg.evaluate(() => document.querySelector("[data-demo-ui]")), "se ve el cursor");
+  assert.equal(await pg.evaluate(() => window.cursorAlClic), true, "se ve el cursor");
 });
 
 test("demo: arrastra con setPointerCapture, repite en bucle y el usuario la frena para siempre sin dejar nada colgado", async t => {
-  const pg = await abrir(t, null, { demoSrc: `async ({ cursor, ir, apretar, soltar, pausa }) => { cursor("#caja"); await ir("#caja", 100); await apretar(); await ir("#meta", 700); await pausa(150); await soltar(); }`, opciones: `{ espera: 200, entre: 300, reiniciar: () => { const c = document.getElementById("caja"); c.style.transform = ""; delete c.dataset.agarrada; } }` });
+  const pg = await abrir(t, null, { demoSrc: `async ({ cursor, ir, apretar, soltar, pausa }) => { cursor("#caja"); await ir("#caja", 100); await apretar(); await ir("#meta", 700); window.vuelta = (window.vuelta || 0) + 1; await pausa(window.vuelta > 1 ? 5000 : 150); await soltar(); }`, opciones: `{ espera: 200, entre: 300, reiniciar: () => { const c = document.getElementById("caja"); c.style.transform = ""; delete c.dataset.agarrada; } }` });
   if (!pg) return;
   await pg.waitForFunction(() => document.getElementById("caja").dataset.suelta === "1", null, { timeout: 6000 });
-  assert.ok(await pg.evaluate(() => parseFloat(document.getElementById("caja").style.transform.replace(/[^\d.-]/g, "")) > 100), "la caja siguió al cursor (captura simulada)");
-  // En el segundo bucle, la agarra y a mitad del arrastre toca el usuario de verdad.
+  const alSoltar = await pg.evaluate(() => document.getElementById("caja").dataset.alSoltar);
+  assert.ok(parseFloat(alSoltar.replace(/[^\d.-]/g, "")) > 100, `la caja siguió al cursor (captura simulada): «${alSoltar}» al soltar`);
+  // En el segundo bucle, la agarra (y la sostiene 5 s, para que el toque llegue aunque la prueba vaya lenta) y a mitad
+  // del arrastre toca el usuario de verdad.
   await pg.evaluate(() => { document.getElementById("caja").dataset.suelta = ""; });
   await pg.waitForFunction(() => document.getElementById("caja").dataset.agarrada === "1", null, { timeout: 6000 });
   await pg.mouse.move(850, 480);
