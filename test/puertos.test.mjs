@@ -6,14 +6,31 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
+import net from "node:net";
 import { fileURLToPath } from "node:url";
 
 const S = fileURLToPath(new URL("../skills/design-selector/scripts/laminas.mjs", import.meta.url));
-const PUERTO = 5000 + Math.floor(Math.random() * 150);
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 const atiende = async p => { try { return (await fetch(`http://127.0.0.1:${p}/api/hola`)).ok; } catch { return false; } };
 
+// fetch no se conecta a los puertos de la lista «bad ports» del estándar (en este rango, 5060 y 5061: con el servidor
+// ahí, la prueba no lo ve nunca y espera 30 s) y Windows reserva rangos donde listen da EACCES. Se sortea hasta dar con
+// dos puertos seguidos que se pueden usar: el hueco y el del servidor.
+const BAD_PORTS = new Set([5060, 5061]);
+const sePuede = p => new Promise(ok => {
+  const s = net.createServer().once("error", () => ok(false));
+  s.listen(p, "127.0.0.1", () => s.close(() => ok(true)));
+});
+async function dosLibres() {
+  for (let i = 0; i < 50; i++) {
+    const p = 5000 + Math.floor(Math.random() * 150);
+    if (!BAD_PORTS.has(p) && !BAD_PORTS.has(p + 1) && (await sePuede(p)) && (await sePuede(p + 1))) return p;
+  }
+  throw new Error("no hay dos puertos seguidos libres entre 5000 y 5150");
+}
+
 test("parar encuentra el servidor del proyecto pasando un puerto libre", async () => {
+  const PUERTO = await dosLibres();
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "laminas-puertos-"));
   fs.writeFileSync(path.join(raiz, "laminas.config.json"), JSON.stringify({ puerto: PUERTO }));
   fs.mkdirSync(path.join(raiz, "laminas"));
