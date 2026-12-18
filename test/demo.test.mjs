@@ -21,6 +21,12 @@ const pagina = (demoSrc, opciones = "{ espera: 300, entre: 400 }") => `<!doctype
 <style>#b:hover,#b[data-demo-hover]{background:#fc0}</style>
 <script>
 window.log = []; window.clics = 0;
+// Cada estado de la demo con su hora y los clics que había, y la hora del load (desde ahí cuenta la espera): la prueba
+// lee la historia después, sin depender de cuánto tarda en mirar (goto vuelve con el mismo load, y en CI tarda).
+window.estados = [];
+addEventListener("load", () => { window.cargada = performance.now(); });
+new MutationObserver(() => window.estados.push({ e: document.documentElement.dataset.demo, t: performance.now(), clics: window.clics }))
+  .observe(document.documentElement, { attributes: true, attributeFilter: ["data-demo"] });
 const reg = (t, e) => window.log.push({ t, trusted: e.isTrusted, tipo: e.pointerType, x: e.clientX, y: e.clientY, id: e.target.id });
 for (const t of ["pointerdown", "pointerup", "pointercancel"]) addEventListener(t, e => reg(t, e), true);
 document.getElementById("b").addEventListener("click", () => window.clics++);
@@ -52,10 +58,15 @@ const estado = pg => pg.evaluate(() => document.documentElement.dataset.demo);
 test("demo: arranca sola después de la espera, con eventos de puntero reales y bien ubicados aunque la opción esté achicada", async t => {
   const pg = await abrir(t, null, { demoSrc: `async ({ clic }) => { await clic("#b", 250); }` });
   if (!pg) return;
-  assert.equal(await estado(pg), "esperando", "antes de arrancar queda el cuadro quieto");
-  assert.equal(await pg.evaluate(() => window.clics), 0);
   await pg.waitForFunction(() => window.clics >= 1, null, { timeout: 5000 });
   assert.equal(await estado(pg), "corriendo");
+  const { estados, cargada } = await pg.evaluate(() => ({ estados: window.estados, cargada: window.cargada }));
+  assert.deepEqual(estados.map(s => s.e), ["esperando", "corriendo"], "antes de arrancar queda el cuadro quieto");
+  const [esperando, corriendo] = estados;
+  assert.equal(corriendo.clics, 0, "nada se movió mientras esperaba");
+  assert.ok(esperando.t <= cargada, "queda esperando desde antes del load");
+  // La espera de esta página es 300 ms contados desde el load (1 ms de margen por el redondeo de performance.now).
+  assert.ok(corriendo.t - cargada >= 299, `arrancó ${Math.round(corriendo.t - cargada)} ms después del load, antes de la espera`);
   const r = await pg.evaluate(() => { const c = document.getElementById("b").getBoundingClientRect(); return { cx: c.left + c.width / 2, cy: c.top + c.height / 2, log: window.log }; });
   const down = r.log.find(e => e.t === "pointerdown");
   assert.ok(down, "mandó pointerdown");
