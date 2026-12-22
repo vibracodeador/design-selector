@@ -38,7 +38,7 @@ en cada lámina abajo (el mismo resumen de una lámina suelta):
   se aplica nada; se responde a la nota y se vuelve a mostrar esa lámina.
 - **«ITERAR TODO»**: otra vuelta de todas las láminas, partiendo de lo que eligió o marcó en cada una y del
   comentario general. Se rearman las láminas y se corre `sesion` de nuevo con el mismo nombre.
-- **«NADA LE GUSTÓ»**: ninguna opción de esa vuelta se reusa (`descartes` las lista); la vuelta nueva va por otros rumbos.
+- **«NADA LE GUSTÓ»**: ninguna opción de esa vuelta se reusa (`descartes` las lista); la vuelta nueva va por otros rumbos; si es el segundo rechazo seguido de esa decisión, en bocetos (`armar.md`).
 
 Correr `sesion` de nuevo (otra vuelta) arranca de cero: solo cuentan las elecciones hechas desde ese momento; la
 decisión anterior queda en `historial.jsonl`. Si hay una decisión sin leer, se niega hasta `leer`.
@@ -87,7 +87,7 @@ barra solo guarda la nota (no elige). Con una nota escrita aparece «Mandar solo
 `{ opcion, rotulo, cambios: [{ opcion, cambio, nota }], notas: { C1: "…" }, nota, general, descartadas, hora }`.
 
 - Opción entera: `opcion` es su id y `cambios` va vacío. Cambios sueltos: `opcion: null` y `cambios` con cada uno.
-  Ninguna: `opcion: null` y `cambios` vacío.
+  Ninguna: `opcion: null` y `cambios` vacío; la segunda seguida sobre la misma decisión lleva a bocetos (`armar.md`).
 - **Solo notas** (0.14.1): `soloNotas: true`, `opcion: null`, `notas` con lo escrito. NO es una elección: `leer` y
   `esperar` lo imprimen como «NO ELIGIÓ ninguna: solo notas — B1: …». Respondé a las notas (arreglá o preguntá) y volvé a
   mostrar; no apliques nada como si hubiera elegido. En una sesión la lámina cuenta como respondida: se puede confirmar. Un

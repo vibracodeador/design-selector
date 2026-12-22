@@ -80,6 +80,9 @@ Una corrección («más chico», «mezclá A1 con B2», «otra vuelta») **no la
 nuevo** (`sonnet`) con la lámina anterior (ruta, `eleccion.json` leído con `leer`) y el pedido literal del usuario, y
 se muestra y revisa igual (pasos 3 y 4). El chat principal solo reenvía y muestra el link nuevo.
 
+**Al segundo rechazo seguido de la misma decisión** no va otra lámina completa: el agente nuevo arma **bocetos**
+(`armar.md`), para elegir el rumbo.
+
 ## Una lámina por chat
 
 Una lámina por chat. Para la siguiente, un chat nuevo (`/terminemos` si el actual ya pasó ~200k). Así el contexto no

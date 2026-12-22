@@ -47,5 +47,5 @@ pregunta lo que alguien que no diseña puede contestar mirando, y que cambia lo 
    - **Aplicar** (`leer` dice que eligió la opción) o «dale» en el chat: se pasa al código o a Figma, como lo elegido.
    - **Ver opciones de lo marcado** (`leer` dice ITERAR sobre lo marcado): se pasa al **modo opciones solo para esas
      partes**, una lámina por parte (en una sesión si son dos o más). Lo no marcado queda como está en la propuesta.
-   - **No me gusta** o un comentario: se lee el porqué y se arma otra propuesta (lo descartado no vuelve). A la
-     segunda que no le sirve, se ofrece el modo opciones para la pantalla entera.
+   - **No me gusta** o un comentario: se lee el porqué y se arma otra propuesta (lo descartado no vuelve). Al segundo
+     rechazo seguido, bocetos de rumbos distintos para elegir (`armar.md`, «Bocetos»).

@@ -88,7 +88,8 @@ una sola opción):
 5. Te pasa el link y espera tu elección. Además de elegir (una opción, partes de varias o «Ninguna me sirve»),
    podés tocar **«Iterar»**: no elegís nada, le pedís otra vuelta partiendo de una opción (el botón de la barra de
    abajo, con lo que escribas en su campo) o de todo lo marcado (el del panel, con tus notas y los «Cambios generales»).
-6. Sigue solo con la elegida, o arma la lámina siguiente si pediste iterar.
+6. Sigue solo con la elegida, o arma la lámina siguiente si pediste iterar. Si rechazás dos veces seguidas la misma
+   decisión, antes de otra lámina completa te muestra 4 a 6 bocetos rápidos de rumbos distintos para elegir por dónde ir.
 
 **Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Sonnet arma las 4 opciones con
 las piezas de tu producto (y, si hace falta algo de afuera, con el **banco de referencias**, `laminas.mjs banco`: lo ya

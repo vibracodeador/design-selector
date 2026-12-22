@@ -5,7 +5,7 @@
 
 **Armazón:** si una lámina anterior del mismo producto ya muestra esa pantalla o pieza, después de `nueva` se traen de ella `DATOS`, `cuerpo()` y lo propio de su `estilo.css`, y se cambia solo lo que se decide ahora.
 
-## Las opciones (4 en el modo rápido; 4 a 6 en la cadena completa; mínimo 2)
+## Las opciones (4 en el modo rápido; 4 a 6 en la cadena completa y en los bocetos; mínimo 2)
 
 - **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Si para tener
   más opciones hay que inventar algo inútil o distinto solo por ser distinto, van menos: nunca relleno.
@@ -61,6 +61,26 @@
   4. Si falta un ícono, se agrega a `<base>/iconos.json` copiado del set del proyecto (nunca dibujado).
 - Escribí `lamina.json` entero de una vez (lo que arma `nueva` es solo un molde). No busques fotos, letras ni
   Playwright a mano: los comandos ya lo hacen.
+
+## Bocetos: después de dos rechazos seguidos
+
+Si la misma decisión se rechazó **dos veces seguidas** («Ninguna me sirve», «Nada me gustó», «No me gusta» o dicho en
+el chat), no se arma otra lámina completa: van **4 a 6 bocetos de rumbos distintos en una sola lámina**, para elegir el
+rumbo, y recién después la completa.
+
+- **Un boceto lleva:** la estructura (qué va, dónde, qué manda), los textos y datos principales reales y los colores y
+  letras del proyecto. Cada uno es un **rumbo** distinto (otra disposición u otra forma de resolverlo), nunca otra
+  terminación del mismo.
+- **No lleva:** fotos (un bloque donde va la imagen), íconos, sombras ni detalle fino, estados, hover, `demo()` ni más
+  texto que el que hace falta para entender el rumbo. Si lo que se decide es un movimiento, el rumbo se cuenta en el
+  `rotulo` y se muestra andando recién en la completa.
+- **Cómo se arma:** una lámina común (`nueva <nombre> <letra> <4 a 6>`, sin `--animada`), con el armazón de la anterior
+  si sirve; en `lamina.json`, `cambios` de 2 renglones, un `fundamentos` y la `fuente` de siempre (`proyecto:`,
+  `usuario:` o, si el rumbo no está en el producto, su referencia). Lo descartado no vuelve. Tope del armador: 3 minutos
+  (6 con búsqueda). Se muestra igual (`abrir --sin-revisar`) y el revisor mira solo si los rumbos son distintos y no
+  inventados (deja las secciones que pide `revisar.md`, un renglón cada una).
+- **Después:** la opción elegida es el rumbo, no el diseño terminado: se arma la lámina completa con variantes de ese
+  rumbo. No se pasa al código ni a Figma desde un boceto.
 
 ## Si lo que se decide se mueve (arrastrar, abrir y cerrar, transición, hover, teclado)
 

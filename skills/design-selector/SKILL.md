@@ -93,7 +93,7 @@ node S parar                                             # apaga el servidor (de
   captura y las pastillas dicen el origen real («Idea tuya», «Del sistema actual», «De <sitio>»), nunca «Con
   referencias». `abrir` no abre si falta (código 4).
 - **Opciones:** **4 en el modo rápido** (una idea con duda del usuario cuenta como una de las 4); 4 a 6 en la cadena
-  completa (mínimo 2); todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
+  completa y en los bocetos (mínimo 2); todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
   ≤ 70 letras; `cambios` 2 a 6 renglones de ≤ 90, cada uno con sentido suelto; `pregunta` ≤ 220; ≥ 1 `fundamentos` con
   link por opción; todas con su origen en `fuente`; una sola `recomendada`;
   nunca colores inventados ni emojis ni íconos de adorno.
@@ -122,6 +122,8 @@ node S parar                                             # apaga el servidor (de
   banco sin la pieza no obliga a investigar (`pasos/rapido.md`).
 - **Una lámina por chat; las correcciones del usuario van a un agente nuevo** con la lámina anterior y el pedido, no al
   chat principal (`pasos/rapido.md`).
+- **Dos rechazos seguidos de la misma decisión → bocetos:** 4 a 6 rumbos simples en una lámina antes de otra completa
+  (`pasos/armar.md`).
 - **Lo descartado no vuelve:** lo que el usuario descartó (opción entera o característica) no se reusa en ninguna
   lámina siguiente, ni junto ni por separado. `leer` y `esperar` lo listan («DESCARTÓ»), `nueva` recuerda lo de las
   láminas anteriores y `descartes` lo lista todo.
