@@ -79,7 +79,7 @@ test("mandar solo la nota no elige: soloNotas, opcion null, y leer dice NO ELIGI
     assert.equal(e.soloNotas, true);
     assert.ok(Object.values(e.notas).includes("se ve todo chiquito"));
     const leer = await new Promise(r => { let o = ""; const p = spawn(process.execPath, [S, "leer", "precios"], { cwd: raiz, env }); p.stdout.on("data", d => { o += d; }); p.on("close", () => r(o)); });
-    assert.match(leer, /NO ELIGIÓ: solo notas — .*se ve todo chiquito/);
+    assert.match(leer, /NO ELIGIÓ ninguna: solo notas — .*se ve todo chiquito/);
     assert.doesNotMatch(leer, /eligió/);
     await pg.close();
   } finally { srv.kill(); await b.close(); await limpiar(raiz); }

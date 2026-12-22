@@ -29,10 +29,12 @@ Si el pedido tiene varias decisiones (cómo se ve algo, cómo se pliega, de dón
 muestran juntas: `sesion <nombre> <lámina1> <lámina2>… --titulo "<qué se decide>"` y después `abrir <nombre>` y
 `esperar <nombre>`, con el nombre de la sesión. `abrir` pasa cada lámina por las mismas guardias (dice cuál falla).
 La página tiene una pestaña por lámina (con lo elegido en cada una) y una última, «Decidir»: lo elegido en cada
-lámina, un comentario general y tres botones. Al elegir en una lámina, pasa sola a la siguiente sin elegir; puede
+lámina, un comentario general y tres botones. Al elegir en una lámina, pasa sola a la siguiente sin responder; puede
 volver y cambiar hasta decidir. `esperar` sale solo con la decisión de la sesión, y `leer` la imprime con lo elegido
 en cada lámina abajo (el mismo resumen de una lámina suelta):
-- **«CONFIRMÓ lo elegido»** (solo se puede con todas elegidas): seguir con lo de cada lámina, como en el paso 7.
+- **«CONFIRMÓ lo elegido»** (se puede con todas respondidas: elegir, solo una nota, iterar o «Ninguna me sirve»):
+  seguir con lo elegido, como en el paso 7. Si en alguna no eligió, sale «OJO: no eligió ninguna opción en «…»»: ahí no
+  se aplica nada; se responde a la nota y se vuelve a mostrar esa lámina.
 - **«ITERAR TODO»**: otra vuelta de todas las láminas, partiendo de lo que eligió o marcó en cada una y del
   comentario general. Se rearman las láminas y se corre `sesion` de nuevo con el mismo nombre.
 - **«NADA LE GUSTÓ»**: ninguna opción de esa vuelta se reusa (`descartes` las lista); volver a investigar.
@@ -86,13 +88,17 @@ barra solo guarda la nota (no elige). Con una nota escrita aparece «Mandar solo
 - Opción entera: `opcion` es su id y `cambios` va vacío. Cambios sueltos: `opcion: null` y `cambios` con cada uno.
   Ninguna: `opcion: null` y `cambios` vacío.
 - **Solo notas** (0.14.1): `soloNotas: true`, `opcion: null`, `notas` con lo escrito. NO es una elección: `leer` y
-  `esperar` lo imprimen como «NO ELIGIÓ: solo notas — B1: …». Respondé a las notas (arreglá o preguntá) y volvé a
-  mostrar; no apliques nada como si hubiera elegido. En una sesión la lámina cuenta como «sin elegir». Un
+  `esperar` lo imprimen como «NO ELIGIÓ ninguna: solo notas — B1: …». Respondé a las notas (arreglá o preguntá) y volvé a
+  mostrar; no apliques nada como si hubiera elegido. En una sesión la lámina cuenta como respondida: se puede confirmar. Un
   `eleccion.json` viejo con `opcion` y `notas` sigue siendo una elección.
 - **Iterar**: `iterar: true`, `opcion: null` y `desde: ["C1", "C3"]` (las opciones de partida: las de los cambios
   marcados o, sin marcas, la que se veía); `cambios`, `notas` y `general` como en una elección, y `leer` lo imprime
   como «ITERAR (no eligió): quiere otra vuelta sobre C1 y C3 (con estos cambios marcados): …». `historial.jsonl` lo
   registra igual.
+- **Notas anteriores:** `eleccion.json` guarda solo la última respuesta. Si antes mandó una nota y nadie la leyó (nota y
+  después iterar), `leer` y `esperar` la agregan abajo, de `historial.jsonl`: «ANTES dejó escrito esto, todavía sin
+  leer…». Vale tanto como la última: si dice que no le gusta la opción sobre la que después iteró, manda la nota. Sale
+  una sola vez.
 - `notas` es lo que escribió en la barra para cada opción. `general` (solo si lo escribió) son los «Cambios
   generales»: van para todas las opciones, no para una; al armar la mezcla se aplican sobre el resultado entero.
   `leer` lo imprime armado, con «cambios generales: …» arriba de todo.

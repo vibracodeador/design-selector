@@ -138,3 +138,108 @@ test("otra vuelta: rearmar la sesión olvida lo elegido antes; iterar y nada me 
   const indice = await (await fetch(new URL(url).origin + "/")).text();
   assert.match(indice, /href="\/s\/tormentas"/);
 });
+
+// Una lámina respondida con solo una nota no frena la sesión: si no se pudiera confirmar, habría que tocar «Iterar»
+// sobre una opción que no gusta, y Claude leería que quiere seguir con esa.
+const conNavegador = async (t, f) => {
+  let pw;
+  try { pw = createRequire(import.meta.url)("playwright"); } catch { return t.skip("falta Playwright"); }
+  const b = await pw.chromium.launch().catch(() => null);
+  if (!b) return t.skip("falta Chromium");
+  try {
+    const pg = await b.newPage({ viewport: { width: 1400, height: 900 } });
+    pg.setDefaultTimeout(8000);
+    const errores = [];
+    pg.on("pageerror", e => errores.push(e.message));
+    await pg.goto(url);
+    await f(pg, n => pg.frameLocator(`iframe.lam[src*="/l/${n}?"]`));
+    assert.deepEqual(errores, []);
+  } finally { await b.close(); }
+};
+const enDecidir = pg => pg.waitForFunction(() => !document.getElementById("dec").hidden, null, { timeout: 5000 });
+const pausa = () => new Promise(r => setTimeout(r, 20));
+const rearmar = async () => {
+  correr("leer", "tormentas");
+  await pausa();
+  const r = correr("sesion", "tormentas", "forma", "lista");
+  assert.equal(r.status, 0, r.stderr);
+};
+const elegirEn = (lamina, b) => post("/api/elegir", { lamina, cambios: [], notas: {}, ...b });
+
+test("una elegida y la otra con solo una nota: se confirma, y leer trae la elección y la nota", async t => {
+  await rearmar();
+  await conNavegador(t, async (pg, lam) => {
+    await lam("forma").locator('[data-elegir="A1"]').first().click();
+    await pg.waitForFunction(() => document.querySelector("#tab1")?.getAttribute("aria-selected") === "true", null, { timeout: 5000 });
+    await lam("lista").locator("#nota").fill("se ve rara, busquemos otros diseños");
+    await lam("lista").locator('#elegir-barra [data-elegir="notas"]').click();
+    await enDecidir(pg);
+    assert.match(await pg.textContent("#tab1"), /Sin elegir, con nota/);
+    assert.match(await pg.textContent("#dec"), /No elegiste: dejaste una nota/);
+    assert.equal(await pg.locator("#dec .falta").count(), 0);
+    assert.equal(await pg.isEnabled('[data-que="confirmo"]'), true);
+    await pg.click('[data-que="confirmo"]');
+    await pg.waitForSelector(".fin");
+    for (const cmd of [["esperar", "tormentas", "--tope", "1"], ["leer", "tormentas"]]) {
+      const { stdout } = correr(...cmd);
+      assert.match(stdout, /CONFIRMÓ/);
+      assert.match(stdout, /no eligió ninguna opción en «lista»/);
+      assert.match(stdout, /== forma [^\n]*\neligió A1/);
+      assert.match(stdout, /== lista [^\n]*\nNO ELIGIÓ ninguna: solo notas — A1: se ve rara, busquemos otros diseños/);
+    }
+  });
+});
+
+test("«Ninguna me sirve» permite confirmar y lleva todo lo escrito", async t => {
+  await rearmar();
+  await conNavegador(t, async (pg, lam) => {
+    await lam("forma").locator('[data-elegir="A1"]').first().click();
+    await pg.waitForFunction(() => document.querySelector("#tab1")?.getAttribute("aria-selected") === "true", null, { timeout: 5000 });
+    const l = lam("lista");
+    await l.locator("#nota").fill("muy cargada");
+    // Con un cambio marcado aparecen su nota y los cambios generales: tampoco se pierden
+    await l.locator('#cuerpo input[type="checkbox"]').first().check();
+    await l.locator("#cuerpo .cnota").first().fill("más angosto");
+    await l.locator("#general").fill("todo más liviano");
+    await l.locator('#pie [data-elegir=""]').click();
+    await enDecidir(pg);
+    assert.equal(await pg.isEnabled('[data-que="confirmo"]'), true);
+    await pg.click('[data-que="confirmo"]');
+    await pg.waitForSelector(".fin");
+    const leer = correr("leer", "tormentas").stdout;
+    assert.match(leer, /no eligió ninguna opción en «lista»/);
+    assert.match(leer, /ninguna le sirve/);
+    assert.match(leer, /nota para A1: muy cargada\nAncho completo: más angosto/);
+    assert.match(leer, /cambios generales: todo más liviano/);
+  });
+});
+
+test("una nota sin leer no se pierde si después toca iterar o elige; ya leída, no se repite", async () => {
+  await rearmar();
+  assert.equal((await elegirEn("lista", { soloNotas: true, notas: { A1: "ninguna me convence" } })).status, 200);
+  await pausa();
+  assert.equal((await elegirEn("lista", { iterar: true, desde: "A1" })).status, 200);
+  await pausa();
+  assert.equal((await elegirEn("forma", { opcion: "A2" })).status, 200);
+  assert.equal((await post("/api/sesion", { sesion: "tormentas", que: "confirmo" })).status, 200);
+  const leer = correr("leer", "tormentas").stdout;
+  assert.match(leer, /ITERAR \(no eligió\)[\s\S]*ANTES[^\n]*sin leer[^\n]*\n- no eligió, solo notas[^\n]*\n {2}A1: ninguna me convence/);
+  assert.doesNotMatch(leer.split("== lista")[0], /ANTES/, "la lámina sin notas anteriores no lo dice");
+  assert.doesNotMatch(correr("leer", "lista").stdout, /ninguna me convence/, "ya se leyó con la sesión");
+  // También en una lámina suelta, con leer y con esperar
+  for (const cmd of [["leer", "lista"], ["esperar", "lista", "--tope", "1"]]) {
+    await pausa();
+    await elegirEn("lista", { soloNotas: true, notas: { A2: "otra nota" } });
+    await pausa();
+    await elegirEn("lista", { opcion: "A1" });
+    assert.match(correr(...cmd).stdout, /eligió A1[\s\S]*ANTES[\s\S]*A2: otra nota/);
+    assert.doesNotMatch(correr("leer", "lista").stdout, /otra nota/);
+  }
+});
+
+test("rearmar la sesión no se lleva una nota que nadie leyó", async () => {
+  await rearmar();
+  assert.equal((await elegirEn("forma", { soloNotas: true, notas: { A1: "esperá, falta algo" } })).status, 200);
+  await rearmar();
+  assert.match(correr("leer", "tormentas").stdout, /== forma [^\n]*\nsin elegir[\s\S]*A1: esperá, falta algo[\s\S]*== lista/);
+});

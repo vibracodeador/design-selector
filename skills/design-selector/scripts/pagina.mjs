@@ -300,7 +300,7 @@ function conFoco(fn) {
   const sel = d.elegir !== undefined ? '[data-elegir="' + d.elegir + '"]' : d.iterar !== undefined ? "[data-iterar]" : d.desc ? '[data-desc="' + d.desc + '"]' : d.descOp ? '[data-desc-op="' + d.descOp + '"]' : d.accion ? '[data-accion="' + d.accion + '"]' : a?.classList?.contains("op") ? '.op[data-i="' + d.i + '"]' : null;
   const enPie = !!a?.closest?.("#pie");
   fn();
-  if (sel && !a.isConnected) (document.querySelector(sel) || (enPie && $("pie").querySelector(".btn")))?.focus({ preventScroll: true });
+  if (sel && !a.isConnected) (document.querySelector(sel) || (enPie ? $("pie").querySelector(".btn") : null))?.focus({ preventScroll: true });
 }
 function sinAnimar() { document.body.classList.add("sin-anim"); clearTimeout(sinAnimar.t); sinAnimar.t = setTimeout(() => document.body.classList.remove("sin-anim"), 160); }
 function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2400); }
@@ -540,11 +540,14 @@ async function elegir(cual, iterar = false) {
   const opcion = cual && cual !== "marcado" && cual !== "notas" && !iterar ? cual : null;
   const desde = iterar && cual !== "marcado" ? cual : null;
   const conNota = Object.fromEntries(Object.entries(notas).filter(([, v]) => v.trim()));
+  // «Ninguna me sirve» no manda lo marcado (sería elegirlo), pero sí lo escrito ahí: la nota de cada cambio va con las de su opción
+  const ninguna = !cual && !iterar, sueltas = ninguna ? marcadas() : [];
+  for (const k of sueltas) { const { o, i } = cambioDe(k), n = (marcas[k] || "").trim(); if (o && i >= 0 && n) conNota[o.id] = [conNota[o.id], o.cambios[i] + ": " + n].filter(Boolean).join("\\n"); }
   const ds = Object.keys(descartes), dsOp = ds.filter(k => k.startsWith("op:")).map(k => k.slice(3));
   const dsCambios = ds.filter(k => !k.startsWith("op:")).map(k => { const { o, i } = cambioDe(k); return o && i >= 0 ? { opcion: o.id, i } : null; }).filter(Boolean);
   let r;
   try {
-    r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, soloNotas, descartes: { opciones: dsOp, cambios: dsCambios }, general: ks.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
+    r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, soloNotas, descartes: { opciones: dsOp, cambios: dsCambios }, general: ks.length || sueltas.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
   } catch { return avisar(T.noGuardo + ": " + T.sinServidor); }
   if (!r.ok) return avisar(T.noGuardo + ": " + (await r.text()));
   // Guardado: lo que venga después ya no es «el servidor no responde» (un error acá no puede hacer que se vuelva a elegir sin las notas)
@@ -752,7 +755,7 @@ requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.re
 export function docIndice() {
   const t = textosDe(CONF.idioma);
   const ls = listar().sort((a, b) => (a.eleccion ? 1 : 0) - (b.eleccion ? 1 : 0) || a.nombre.localeCompare(b.nombre));
-  const filas = ls.map(l => `<li><a class="fuerte" href="/l/${encodeURIComponent(l.nombre)}">${esc(l.titulo)}</a> <span class="meta" style="color:var(--t3)">${l.opciones.length} ${t.opcionesN}${l.eleccion ? ` · ${t.elegidaN} ${esc(l.eleccion.iterar ? t.iterando : l.eleccion.opcion || (l.eleccion.soloNotas ? t.soloNotasTab : t.ninguna))}` : ` · ${t.sinElegir.toLowerCase()}`}</span></li>`).join("");
+  const filas = ls.map(l => `<li><a class="fuerte" href="/l/${encodeURIComponent(l.nombre)}">${esc(l.titulo)}</a> <span class="meta" style="color:var(--t3)">${l.opciones.length} ${t.opcionesN}${l.eleccion?.soloNotas ? ` · ${t.soloNotasTab.toLowerCase()}` : l.eleccion ? ` · ${t.elegidaN} ${esc(l.eleccion.iterar ? t.iterando : l.eleccion.opcion || t.ninguna)}` : ` · ${t.sinElegir.toLowerCase()}`}</span></li>`).join("");
   const ses = listarSesiones().map(s => `<li><a class="fuerte" href="/s/${encodeURIComponent(s.nombre)}">${esc(s.titulo || s.nombre)}</a> <span class="meta" style="color:var(--t3)">${s.laminas.length} ${t.laminasN}${s.eleccion ? ` · ${esc({ confirmo: t.confirmaste, iterar: t.pedisteIterarTodo, nada: t.nadaTeGusto }[s.eleccion.que] || "")}` : ""}</span></li>`).join("");
   return `<!doctype html><html lang="${esc(CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t.laminas)}</title>
 <style>${SHELL_CSS}body{padding:32px}h1{margin:0 0 16px;font-size:22px}ul{list-style:none;padding:0;display:grid;gap:12px;margin-bottom:32px}a{color:var(--at)}</style></head>
@@ -814,13 +817,13 @@ let actual = Math.min(+(mem.get("actual") || 0), N), comentario = mem.get("comen
 function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2400); }
 // Lo que muestra cada pestaña: la opción elegida, cuántos cambios, iterar o ninguna sirve
 const corto = e => !e ? ["", T.sinElegirTab] : e.iterar ? ["it", T.iterarTab] : e.opcion ? ["ok", e.opcion] : e.soloNotas ? ["", T.soloNotasTab] : (e.cambios || []).length ? ["ok", e.cambios.length + " " + (e.cambios.length === 1 ? T.unCambio : T.variosCambios)] : ["", T.ningunaTab];
-const largo = x => { const e = x.eleccion; if (!e) return T.sinElegirTab; if (e.iterar) return T.iterar + " " + (e.desde || []).join(", "); if (e.opcion) { const o = x.opciones.find(y => y.id === e.opcion); return T.elegiste + " " + e.opcion + (o?.rotulo ? " · " + o.rotulo : ""); } if (e.soloNotas) return T.soloNotasTab; const c = e.cambios || []; return c.length ? T.elegiste + " " + c.length + " " + (c.length === 1 ? T.unCambio : T.variosCambios) + " " + T.de + " " + [...new Set(c.map(y => y.opcion))].join(", ") : T.ningunaSirvio; };
+const largo = x => { const e = x.eleccion; if (!e) return T.sinElegirTab; if (e.iterar) return T.iterar + " " + (e.desde || []).join(", "); if (e.opcion) { const o = x.opciones.find(y => y.id === e.opcion); return T.elegiste + " " + e.opcion + (o?.rotulo ? " · " + o.rotulo : ""); } if (e.soloNotas) return T.soloNotasLargo; const c = e.cambios || []; return c.length ? T.elegiste + " " + c.length + " " + (c.length === 1 ? T.unCambio : T.variosCambios) + " " + T.de + " " + [...new Set(c.map(y => y.opcion))].join(", ") : T.ningunaSirvio; };
 function pintarTabs() {
   $("tabs").innerHTML = D.items.map((x, i) => { const [c, txt] = corto(x.eleccion); return '<button class="tab" role="tab" id="tab' + i + '" data-i="' + i + '" aria-selected="' + (i === actual) + '" tabindex="' + (i === actual ? 0 : -1) + '"><span class="n">' + (i + 1) + '</span><span class="t">' + escH(x.titulo) + '</span><span class="e ' + c + '">' + escH(txt) + "</span></button>"; }).join("") +
     '<button class="tab decidir" role="tab" id="tab' + N + '" data-i="' + N + '" aria-selected="' + (actual === N) + '" tabindex="' + (actual === N ? 0 : -1) + '">' + T.decidir + "</button>";
 }
 function pintarDec() {
-  const faltan = D.items.filter(x => !x.eleccion || x.eleccion.soloNotas);
+  const faltan = D.items.filter(x => !x.eleccion);
   $("dec").innerHTML = '<div class="caja"><header><h2>' + escH(D.titulo) + '</h2><p class="meta" style="color:var(--t2);margin-top:4px">' + T.eligeEnCada + "</p></header>" +
     "<section><h3>" + T.tuEleccion + '</h3><ul class="filas-dec">' + D.items.map((x, i) => '<li><button data-ir="' + i + '">' + (i + 1) + ". " + escH(x.titulo) + '</button><span class="det' + (x.eleccion ? "" : " no") + '">' + escH(largo(x)) + "</span></li>").join("") + "</ul></section>" +
     '<label class="general"><span>' + T.comentario + '</span><textarea id="comentario" rows="3" maxlength="2000" placeholder="' + escH(T.comentarioPh) + '">' + escH(comentario) + "</textarea></label>" +
@@ -862,14 +865,14 @@ $("tabs").addEventListener("keydown", ev => {
   else if (ev.key === "Home" || ev.key === "End") { ev.preventDefault(); ir(ev.key === "Home" ? 0 : N, true); }
 });
 document.addEventListener("input", ev => { if (ev.target.id === "comentario") { comentario = ev.target.value; mem.set("comentario", comentario); } });
-// Eligió en una lámina: se anota en su pestaña y se pasa a la siguiente sin elegir (o a «Decidir» si ya están todas)
+// Eligió en una lámina: se anota en su pestaña y se pasa a la siguiente sin responder (o a «Decidir» si ya están todas)
 addEventListener("message", ev => {
   if (ev.origin !== location.origin || ev.data?.ds !== "eleccion") return;
   const i = D.items.findIndex(x => x.nombre === ev.data.lamina);
   if (i < 0) return;
   D.items[i].eleccion = ev.data.eleccion;
   pintarTabs();
-  const sig = Array.from({ length: N }, (_, k) => (i + 1 + k) % N).find(k => !D.items[k].eleccion || D.items[k].eleccion.soloNotas);
+  const sig = Array.from({ length: N }, (_, k) => (i + 1 + k) % N).find(k => !D.items[k].eleccion);
   setTimeout(() => { ir(sig ?? N); avisar(sig === undefined ? T.todasElegidas : T.siguienteLamina + D.items[sig].titulo); }, 700);
 });
 async function decidir(que) {

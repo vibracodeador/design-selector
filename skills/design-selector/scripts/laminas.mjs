@@ -166,8 +166,9 @@ function servir() {
         if (!s) { res.writeHead(404); return res.end("no existe la sesión"); }
         if (!["confirmo", "iterar", "nada"].includes(b.que)) { res.writeHead(400); return res.end("decisión desconocida"); }
         const laminas = s.laminas.map((n, i) => ({ nombre: n, titulo: s.items[i]?.titulo || n, eleccion: s.items[i] ? eleccionEnSesion(s, s.items[i]) : null }));
-        const faltan = laminas.filter(x => !x.eleccion || x.eleccion.soloNotas);
-        if (b.que === "confirmo" && faltan.length) { res.writeHead(400); return res.end("falta elegir en " + faltan.map(x => x.titulo).join(", ")); }
+        // Responder alcanza: solo una nota, iterar o «ninguna» también valen (el resumen dice dónde no eligió)
+        const faltan = laminas.filter(x => !x.eleccion);
+        if (b.que === "confirmo" && faltan.length) { res.writeHead(400); return res.end("falta responder en " + faltan.map(x => x.titulo).join(", ")); }
         const e = { sesion: s.nombre, que: b.que, ...(String(b.nota || "").trim() ? { nota: String(b.nota).trim().slice(0, 2000) } : {}), laminas, hora: new Date().toISOString() };
         const d = dirDe(s.nombre);
         fs.writeFileSync(path.join(d, "eleccion.json"), JSON.stringify(e, null, 2));
@@ -251,8 +252,29 @@ function exigir(n) {
 // devuelve al toque una elección hecha antes de arrancar y que nadie leyó. abrir no la marca: una reapertura (por
 // ejemplo después de que se cae el servidor) taparía justo la elección que falta leer.
 const fLeida = n => path.join(dirDe(n), "eleccion-leida.txt");
-const marcarLeida = (n, e) => { if (e?.hora) fs.writeFileSync(fLeida(n), e.hora); };
-const sinLeer = (n, e) => !!e?.hora && (fs.existsSync(fLeida(n)) ? fs.readFileSync(fLeida(n), "utf8").trim() : "") !== e.hora;
+const horaLeida = n => (fs.existsSync(fLeida(n)) ? fs.readFileSync(fLeida(n), "utf8").trim() : "");
+// Nunca vuelve atrás: releer una sesión vieja no puede dejar como nuevo lo que ya se leyó después
+const marcarLeida = (n, e) => { if (e?.hora && e.hora > horaLeida(n)) fs.writeFileSync(fLeida(n), e.hora); };
+const sinLeer = (n, e) => !!e?.hora && horaLeida(n) !== e.hora;
+
+// Lo que escribió antes de la respuesta actual `e` y nadie leyó: eleccion.json guarda solo la última respuesta, así que
+// una nota mandada antes de iterar o de elegir queda solo en historial.jsonl. `hasta` corta cuando no hay `e`.
+const textosDeRespuesta = h => {
+  const notas = Object.entries(h.notas || {});
+  if (h.nota && !notas.some(([, v]) => v === h.nota)) notas.unshift([h.opcion || "nota", h.nota]);
+  return [...(h.general ? [`cambios generales: ${h.general}`] : []), ...notas.map(([id, v]) => `${id}: ${v}`),
+    ...(h.cambios || []).filter(c => c.nota).map(c => `${c.opcion}: ${c.cambio} (cambio: ${c.nota})`)];
+};
+const notasSinLeer = (n, e, hasta) => {
+  const f = path.join(dirDe(n), "historial.jsonl");
+  if (!fs.existsSync(f)) return [];
+  const desde = horaLeida(n), tope = e?.hora || hasta;
+  return fs.readFileSync(f, "utf8").split("\n").flatMap(x => { try { return [JSON.parse(x)]; } catch { return []; } })
+    .filter(h => h?.hora > desde && h.hora !== e?.hora && (!tope || h.hora <= tope) && textosDeRespuesta(h).length);
+};
+const queRespondio = h => h.soloNotas ? "no eligió, solo notas" : h.iterar ? `pidió otra vuelta sobre ${(h.desde || []).join(", ")}`
+  : h.opcion ? `había elegido ${h.opcion}` : h.cambios?.length ? "había elegido cambios sueltos" : "ninguna le servía";
+const conNotasSinLeer = (s, ns) => (ns.length ? `${s}\nANTES dejó escrito esto, todavía sin leer (tenelo en cuenta):${ns.map(h => `\n- ${queRespondio(h)} (${h.hora})${textosDeRespuesta(h).map(x => `\n  ${x}`).join("")}`).join("")}` : s);
 
 // Lo descartado, en renglones: «G1 entera («rótulo»)» o «G3: <cambio>».
 const lineasDescarte = d => [...(d?.opciones || []).map(x => `${x.opcion} entera${x.rotulo ? ` («${x.rotulo}»)` : ""}`), ...(d?.cambios || []).map(x => `${x.opcion}: ${x.cambio}`)];
@@ -273,17 +295,20 @@ const QUE_SESION = {
   iterar: "ITERAR TODO (no confirmó): otra vuelta de todas las láminas, partiendo de lo que eligió o marcó en cada una",
   nada: "NADA LE GUSTÓ: descartá esta vuelta entera (no reusar sus opciones) y volvé a investigar",
 };
+const noEligio = e => !e || !!e.iterar || (!e.opcion && !e.cambios?.length);
 const resumenSesion = s => {
   const e = s.eleccion, tit = s.titulo || s.nombre;
   const ls = e ? e.laminas : s.laminas.map((n, i) => ({ nombre: n, titulo: s.items[i]?.titulo || n, eleccion: s.items[i] ? eleccionEnSesion(s, s.items[i]) : null }));
   const cab = e ? `SESIÓN «${tit}»: ${QUE_SESION[e.que] || e.que}${e.nota ? `\ncomentario general: ${e.nota}` : ""}` : `SESIÓN «${tit}»: todavía no decidió la sesión. Lo elegido hasta ahora:`;
-  return cab + ls.map(x => `\n\n== ${x.nombre} («${x.titulo}») ==\n${x.eleccion ? resumen(x.eleccion) : "sin elegir"}`).join("") + (e ? `\n\n(${e.hora})` : "");
+  const sin = e?.que === "confirmo" ? ls.filter(x => noEligio(x.eleccion)).map(x => `«${x.nombre}»`) : [];
+  const ojo = sin.length ? `\nOJO: no eligió ninguna opción en ${sin.join(", ")}: no apliques nada ahí, respondé a lo que escribió` : "";
+  return cab + ojo + ls.map(x => `\n\n== ${x.nombre} («${x.titulo}») ==\n${conNotasSinLeer(x.eleccion ? resumen(x.eleccion) : "sin elegir", notasSinLeer(x.nombre, x.eleccion, e?.hora))}`).join("") + (e ? `\n\n(${e.hora})` : "");
 };
 // Leída la decisión, también quedan leídas las elecciones de sus láminas (esperar sobre una de ellas no las repite)
 const marcarLeidaSesion = s => {
   if (!s.eleccion) return;
   marcarLeida(s.nombre, s.eleccion);
-  for (const x of s.eleccion.laminas) if (x.eleccion) try { marcarLeida(x.nombre, x.eleccion); } catch {}
+  for (const x of s.eleccion.laminas) try { marcarLeida(x.nombre, x.eleccion || notasSinLeer(x.nombre, null, s.eleccion.hora).pop()); } catch {}
 };
 
 const resumen = e => {
@@ -304,7 +329,7 @@ const resumenSolo = e => {
   if (e.soloNotas && !e.opcion) {
     // No eligió: escribió notas sin elegir ninguna opción. Es un comentario, no una decisión.
     const ns = Object.entries(e.notas || {}).map(([id, v]) => `${id}: ${v}`).join(" | ");
-    return `NO ELIGIÓ: solo notas — ${ns}${e.general ? `\ncambios generales: ${e.general}` : ""}\n(no es una elección: respondé a las notas y volvé a preguntar)\n(${e.hora})`;
+    return `NO ELIGIÓ ninguna: solo notas — ${ns}${e.general ? `\ncambios generales: ${e.general}` : ""}\n(no es una elección: respondé a las notas y volvé a preguntar)\n(${e.hora})`;
   }
   const que = e.opcion ? `eligió ${e.opcion}${e.rotulo ? ` («${e.rotulo}»)` : ""}`
     : c.length ? `eligió ${c.length} cambio(s) sueltos:${c.map(x => `\n- ${x.opcion}: ${x.cambio}${x.nota ? ` (cambio: ${x.nota})` : ""}`).join("")}` : "ninguna le sirve";
@@ -389,7 +414,7 @@ try {
   } else if (cmd === "leer") {
     const n = libres[0];
     if (esSesion(n)) { const s = leerSesion(n); console.log(resumenSesion(s)); marcarLeidaSesion(s); }
-    else { const e = exigir(n).eleccion; console.log(resumen(e)); marcarLeida(n, e); }
+    else { const e = exigir(n).eleccion; console.log(conNotasSinLeer(resumen(e), notasSinLeer(n, e))); marcarLeida(n, e); }
   } else if (cmd === "esperar") {
     // En una sesión espera la decisión de la sesión entera, no la de cada lámina
     const n = libres[0], S = esSesion(n);
@@ -397,7 +422,7 @@ try {
     const eleccion = () => (S ? leerSesion(n).eleccion : leerLamina(n).eleccion);
     const decir = (antes = "") => {
       if (S) { const s = leerSesion(n); console.log(antes + resumenSesion(s)); marcarLeidaSesion(s); }
-      else { const e = leerLamina(n).eleccion; console.log(antes + resumen(e)); marcarLeida(n, e); }
+      else { const e = leerLamina(n).eleccion; console.log(antes + conNotasSinLeer(resumen(e), notasSinLeer(n, e))); marcarLeida(n, e); }
       process.exit(0);
     };
     // Primero la hora del archivo y después la elección: si elige justo en el medio, la ve una de las dos.
