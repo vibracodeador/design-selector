@@ -1,8 +1,9 @@
 # Modo directo: diseñar sin preguntar de diseño
 
-**Leé:** este archivo. Después, al llegar a cada paso, el de siempre (`investigar.md`, `armar.md`, `revisar.md`,
-`elegir-y-esperar.md`), igual que en el modo opciones.
-**No cargues:** láminas anteriores enteras, el código del proyecto (lo trae el agente de `investigar.md`).
+**Leé:** este archivo y `rapido.md` (quién hace qué). Los pasos de siempre (`investigar.md`, `armar.md`, `revisar.md`,
+`elegir-y-esperar.md`) los leen los agentes de `rapido.md`, igual que en el modo opciones: el chat principal pregunta,
+escribe el pedido, corre `abrir` y `esperar` y aplica; el armador arma la propuesta y otro agente la revisa, una sola vez.
+**No cargues:** láminas anteriores enteras, el código del proyecto ni capturas (los miran los agentes).
 
 La mayoría de los que piden un diseño no son diseñadores: quieren que se vea bien y les da igual el tamaño de los botones
 o si las esquinas son redondas. Preguntarles eso es pasarles el trabajo. En este modo la skill decide el detalle sola, y

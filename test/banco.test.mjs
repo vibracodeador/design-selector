@@ -56,3 +56,25 @@ test("guardar pasa al banco solo lo completo; buscar lo encuentra; usar lo trae 
   assert.equal(r.status, 2);
   assert.match(r.stderr, /No están en el banco: no-existe/);
 });
+
+test("guardar se lleva solo los archivos de cada referencia, y los de una sin nombre (se llaman por su sitio)", () => {
+  assert.equal(correr("nueva", "tres", "C", "2").status, 0);
+  const f = path.join(dir("tres"), "lamina.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
+  l.referencias = [
+    { nombre: "Linear", url: "https://linear.app", tipo: "producto", muestra: "La lista de tareas con su estado" },
+    { nombre: "Linear app", url: "https://linear.app/x", tipo: "producto", muestra: "Otra pantalla de la misma marca" },
+    { url: "https://stripe.com/pricing", tipo: "producto", muestra: "La tabla de precios con tres planes" },
+  ];
+  fs.writeFileSync(f, JSON.stringify(l));
+  const refs = path.join(dir("tres"), "referencias");
+  fs.mkdirSync(refs, { recursive: true });
+  for (const a of ["linear.png", "linear-2.png", "linear-tira.png", "linear-animaciones.json", "linear.webm", "linear-app.png", "stripe-com.png"]) fs.writeFileSync(path.join(refs, a), PNG);
+
+  const r = correr("banco", "guardar", "tres");
+  assert.equal(r.status, 0, r.stderr);
+  const banco = JSON.parse(fs.readFileSync(path.join(raiz, "laminas", "_banco", "banco.json"), "utf8"));
+  const de = n => banco.find(b => b.nombre === n)?.archivos.sort();
+  assert.deepEqual(de("Linear"), ["linear-2.png", "linear-animaciones.json", "linear-tira.png", "linear.png", "linear.webm"]);
+  assert.deepEqual(de("Linear app"), ["linear-app.png"]);
+  assert.deepEqual(de("https://stripe.com/pricing"), ["stripe-com.png"]);
+});

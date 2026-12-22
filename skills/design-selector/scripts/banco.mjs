@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { CARPETA, dirDe, leerLamina, capturasDe, slug } from "./config.mjs";
-import { TIPOS } from "./control.mjs";
+import { TIPOS, sitio } from "./control.mjs";
 
 export const DIR_BANCO = path.join(CARPETA, "_banco");
 const INDICE = path.join(DIR_BANCO, "banco.json");
@@ -13,10 +13,12 @@ const INDICE = path.join(DIR_BANCO, "banco.json");
 export const leerBanco = () => (fs.existsSync(INDICE) ? JSON.parse(fs.readFileSync(INDICE, "utf8")) : []);
 const escribir = b => { fs.mkdirSync(DIR_BANCO, { recursive: true }); fs.writeFileSync(INDICE, JSON.stringify(b, null, 2) + "\n"); };
 
-// Los archivos de una referencia dentro de referencias/: capturas, video, tira y animaciones (todos empiezan con su slug).
-const archivosDe = (dir, nombre) => {
-  const s = slug(nombre);
-  return (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(f => f === s + ".png" || f.startsWith(s + "-") || (f.startsWith(s + ".") && /\.(webm|mp4|mov|gif|json)$/i.test(f)));
+// Los archivos de una referencia dentro de referencias/, con el mismo nombre que les pone `investigar` (`s` es el slug
+// del nombre o, sin nombre, del sitio): s.png, s-2.png, s-tira.png, s-animaciones.json y el video. Con solo «empieza
+// con s-», «Linear» se llevaba también linear-app.png, de otra referencia.
+const archivosDe = (dir, s) => {
+  const esDe = f => f.startsWith(s) && /^(\.png|-\d+\.png|-tira\.png|-animaciones\.json|\.(webm|mp4|mov|gif))$/i.test(f.slice(s.length));
+  return (fs.existsSync(dir) ? fs.readdirSync(dir) : []).filter(esDe);
 };
 
 // guardar: pasa al banco las referencias de una lámina que están completas (captura + tipo + muestra). `piezas` son
@@ -33,7 +35,7 @@ export function guardar(nombre, { piezas = [] } = {}) {
     if (String(r.muestra || "").trim().length < 12) return saltadas.push(`${n}: sin "muestra" (mirá su captura y escribila antes de guardar)`);
     const destino = path.join(DIR_BANCO, slug(n));
     fs.mkdirSync(destino, { recursive: true });
-    const origen = path.join(dirDe(nombre), "referencias"), archivos = archivosDe(origen, n);
+    const origen = path.join(dirDe(nombre), "referencias"), archivos = archivosDe(origen, slug(r.nombre || sitio(r.url)));
     for (const f of archivos) fs.copyFileSync(path.join(origen, f), path.join(destino, f));
     const entrada = {
       nombre: n, url: r.url, tipo, ...(r.autor ? { autor: String(r.autor) } : {}), muestra: String(r.muestra), ...(r.toma ? { toma: String(r.toma) } : {}),
