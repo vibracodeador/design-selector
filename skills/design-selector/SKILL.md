@@ -1,7 +1,7 @@
 ---
 name: design-selector
 effort: medium
-description: 'Diseña una pantalla, un componente, un texto, una microinteracción o una animación sacando cada decisión de piezas que el producto ya tiene o de diseños reales con nombre, nunca inventados (la página o app de una marca conocida, o la pieza de un diseñador con reputación de Dribbble, Behance, Mobbin o Godly), capturados con Playwright, a la vista y controlados por un agente revisor. Por defecto diseña sola: pregunta como mucho dos cosas que cualquiera puede contestar (una app o página que le guste, el estilo mirando muestras), nunca tamaños, bordes ni letras, y muestra la propuesta con de dónde sale cada parte para aplicarla o pedir opciones de una parte. Si el usuario quiere elegir, arma láminas en HTML con las opciones lado a lado: elige una entera o marca cambios sueltos de varias, y solo lo elegido pasa a Figma o al código. Lo que se mueve se muestra andando en bucle, con las referencias en video. Usar cuando hay que diseñar o mejorar cómo se ve algo ("diseñá…", "hacelo más lindo", "mejorá el diseño", "que se vea profesional", "con otro estilo"), cuando el usuario quiere elegir ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar en Figma, y cuando hay que decidir cómo se mueve o responde algo ("¿cómo se anima?", "qué hace al pasar el mouse", "la transición", "el feedback al tocar"). En inglés: "design this", "make it look better", "show me options", "what could this look like", "compare designs", "pick a style", "how should it animate", "micro-interaction", "hover state".'
+description: 'Diseña una pantalla, un componente, un texto, una microinteracción o una animación sacando cada decisión de piezas que el producto ya tiene o de diseños reales con nombre, nunca inventados (la página o app de una marca conocida, o la pieza de un diseñador con reputación de Dribbble, Behance, Mobbin o Godly), capturados con Playwright, a la vista y controlados por un agente revisor que trabaja mientras ya se mira. Por defecto diseña sola: pregunta como mucho dos cosas que cualquiera puede contestar (una app o página que le guste, el estilo mirando muestras), nunca tamaños, bordes ni letras, y muestra la propuesta con de dónde sale cada parte para aplicarla o pedir opciones de una parte. Si el usuario quiere elegir, arma láminas en HTML con las opciones lado a lado: elige una entera o marca cambios sueltos de varias, y solo lo elegido pasa a Figma o al código. Lo que se mueve se muestra andando en bucle, con las referencias en video. Usar cuando hay que diseñar o mejorar cómo se ve algo ("diseñá…", "hacelo más lindo", "mejorá el diseño", "que se vea profesional", "con otro estilo"), cuando el usuario quiere elegir ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar en Figma, y cuando hay que decidir cómo se mueve o responde algo ("¿cómo se anima?", "qué hace al pasar el mouse", "la transición", "el feedback al tocar"). En inglés: "design this", "make it look better", "show me options", "what could this look like", "compare designs", "pick a style", "how should it animate", "micro-interaction", "hover state".'
 ---
 
 # design-selector: láminas de opciones en HTML
@@ -14,7 +14,7 @@ lee. A Figma o al código pasa solo la elegida.
 ## Modo rápido (por defecto en las láminas) y cadena completa
 
 **El chat principal solo coordina; las láminas las arman y revisan agentes, con 4 opciones, una revisión y una lámina
-por chat.** Quién hace qué y con qué `model` (Haiku captura y mide sin juicio de diseño; Sonnet arma y otro Sonnet
+por chat. La lámina se muestra apenas está armada y el revisor trabaja en paralelo.** Quién hace qué y con qué `model` (Haiku captura y mide sin juicio de diseño; Sonnet arma y otro Sonnet
 revisa; el chat principal no arma HTML ni lee imágenes), cuándo se pasa a la cadena completa y cómo van las
 correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe cada paso y lo ejecutan esos agentes.
 
@@ -48,7 +48,7 @@ node S banco [palabras…]                                 # el banco de referen
 node S banco usar <nombre> <ref…>                        # trae esas referencias del banco a la lámina (archivos y lamina.json), sin capturar de nuevo
 node S banco guardar <nombre> [--piezas "a,b"]           # pasa al banco las referencias completas de la lámina (captura, tipo, muestra) para reusarlas
 node S sesion <nombre> <lámina> <lámina>… [--titulo "…"]   # junta láminas de una decisión cada una en pestañas; al final decide la sesión entera
-node S abrir <nombre>                                    # exige revision.md del revisor, revisa, levanta el servidor y la abre (lámina o sesión); imprime el link
+node S abrir <nombre> [--sin-revisar]                    # revisa, levanta el servidor y abre el navegador (lámina o sesión); imprime el link. --sin-revisar: antes de revision.md, con aviso en la página
 node S preparar                                          # instala Playwright y Chromium, una sola vez por máquina
 node S esperar <nombre> --tope 900                       # termina cuando elige (en una sesión, cuando decide la sesión), o al toque si ya eligió y no se leyó (2: tope)
 node S leer <nombre>                                     # la elección guardada, con lo que descartó; en una sesión, la decisión y lo elegido en cada lámina
@@ -108,13 +108,14 @@ node S parar                                             # apaga el servidor (de
   proponer otra fuente; nunca seguir como si nada. Los links que `abrir` no pudo comprobar también se le avisan.
 - **Mirar las capturas poco:** una `foto` (la parte visible, ~1440 × 900; la página entera solo con `--entera`, a
   pedido) y una mirada con la lista de revisión; cada captura mirada suma un paso entero al gasto.
-- **Revisar antes de mostrar, UNA sola vez:** los detectores por script (los de la skill y, si el usuario tiene una de
-  revisión de diseño, los suyos, que corre el armador) más **un** agente revisor aparte (no el que armó la lámina,
-  nunca el chat principal), que mira la captura de cada opción contra las referencias y las reglas, comprueba que las
-  opciones sean distintas entre sí y ninguna genérica o inventada, y deja `revision.md`. Si marca algo, la lámina vuelve
-  al armador antes de mostrarse. No se suma una segunda revisión de otra skill sobre la misma lámina. Cada problema de la
+- **Revisar UNA sola vez, sin demorar el primer vistazo:** los detectores por script (los de la skill y, si el usuario
+  tiene una de revisión de diseño, los suyos, que corre el armador) van antes de mostrar; **un** agente revisor aparte (no
+  el que armó la lámina, nunca el chat principal) mira **en paralelo**, con la lámina ya abierta (`abrir --sin-revisar`),
+  la captura de cada opción contra las referencias y las reglas, comprueba que las opciones sean distintas entre sí y
+  ninguna genérica o inventada, y deja `revision.md`. Lo que marca se corrige sobre la misma lámina (`pasos/revisar.md`).
+  No se suma una segunda revisión de otra skill sobre la misma lámina. Cada problema de la
   revisión automática también se arregla; un «aviso», salvo razón (y se le dice al usuario por qué). `abrir` se niega
-  con código 4 (lámina no investigada), 6 (falta la revisión del agente, con sus secciones `## <id>`, `## Referencias`, `## Distintas` y `## Aplicado`: sin salida, ni con `--igual`), 5 (problema
+  con código 4 (lámina no investigada), 6 (sin `--sin-revisar`, falta `revision.md` con sus secciones `## <id>`, `## Referencias`, `## Distintas` y `## Aplicado`), 5 (problema
   sin arreglar; `--igual` solo si es a propósito, y se le dice al usuario) o 7 (lámina animada con una opción sin `demo()`).
 - **Banco de referencias:** cada captura mirada queda guardada con su nombre, fuente y lo que muestra
   (`banco guardar`) y se reusa en las láminas siguientes (`banco usar`): no se vuelve a capturar lo que ya está. Un
@@ -142,7 +143,8 @@ node S parar                                             # apaga el servidor (de
 3. **Estándar:** `pasos/investigar.md`, al final.
 4. **Armar las opciones y `lamina.json`:** `nueva`, y leé `pasos/armar.md` (la base de lámina, reglas de cada campo, fotos, íconos, formato del
    JSON, `marca`, `ancho`, `columnas`, `confirmacion`). El repo trae un ejemplo en `ejemplo/`.
-5. **Revisar antes de mostrar:** leé `pasos/revisar.md` (`foto`, cómo se lee la revisión agrupada, el agente revisor
-   obligatorio con su `revision.md`, lista de 11 puntos, revisión del usuario si la tiene).
-6. **Mostrar y esperar:** leé `pasos/elegir-y-esperar.md` (`abrir`, `esperar`, la página, `eleccion.json`, la sesión).
+5. **Revisar:** leé `pasos/revisar.md` (`foto`, cómo se lee la revisión agrupada, el agente revisor obligatorio con su
+   `revision.md`, lista de 11 puntos, revisión del usuario si la tiene).
+6. **Mostrar y esperar** (apenas pasa `foto`, sin aguardar al revisor): leé `pasos/elegir-y-esperar.md` (`abrir`,
+   `esperar`, la página, `eleccion.json`, la sesión).
 7. **Aplicar lo elegido** (mezcla de cambios sueltos, «cambios generales», ITERAR): el mismo archivo.

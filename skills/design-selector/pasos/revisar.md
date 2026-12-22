@@ -1,4 +1,4 @@
-# Paso 5: revisar antes de mostrar
+# Paso 5: revisar (en paralelo, con la lámina ya abierta)
 
 **Leé:** este archivo y la salida de `foto <nombre>` (la revisión agrupada y UNA captura, la parte visible).
 **No cargues:** capturas de página entera (`--entera` solo si el recorte no alcanza), `foto` repetido para confirmar arreglos (`abrir` ya revisa), `armar.md` y los demás pasos.
@@ -6,12 +6,13 @@
 Esta es **la única revisión** de la lámina: lo que se mide por script (`foto`, y los detectores de la skill de revisión
 de diseño del usuario si la tiene) más **un agente revisor** (abajo). El que armó la lámina no ve sus propios errores (un
 play grande suelto sobre el mapa, mirado solo con la captura, pasó derecho), por eso revisa otro agente, nunca el
-armador ni el chat principal. Sin su `revision.md`, `abrir` no abre (código 6). No se suma otra revisión de otra skill
+armador ni el chat principal. No se suma otra revisión de otra skill
 sobre la misma lámina (la de `/revision-diseno` en particular: sus detectores por script los corre el armador y su
 revisor de agente no se vuelve a lanzar).
 
-Orden: `foto` y detectores → el armador arregla lo que marcan → **agente revisor** → si marca algo, **vuelve al
-armador** antes de mostrarse → `abrir`.
+Orden: `foto` y detectores → el armador arregla lo que marcan → `abrir --sin-revisar` **y a la vez el agente revisor** →
+si marca algo, vuelve al armador, que corrige la misma lámina (la página abierta se actualiza sola y no pierde lo marcado
+ni lo escrito).
 
 - **Una** `foto <nombre>`: saca la captura de todas las opciones juntas y **revisa sola cada una** a su ancho real: lo
   que se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, los botones de solo ícono sin
@@ -23,9 +24,9 @@ armador** antes de mostrarse → `abrir`.
   `--entera` saca la página entera, solo si el recorte no alcanza (y se mira por tramos, no de una vez). La revisión
   automática mide siempre todo, se vea o no en la captura.
 - `foto --opcion A1` (a tamaño real de esa opción, también recortada a la ventana) solo para la opción que tiene un
-  aviso o que en la captura de todas no se lee bien. No hace falta otra `foto` para confirmar los arreglos: `abrir`
-  corre la misma revisión y no abre si queda un problema. Cada captura que se mira suma un paso entero al gasto de la
-  lámina.
+  aviso o que en la captura de todas no se lee bien. Antes de mostrar no hace falta otra `foto` para confirmar los
+  arreglos: `abrir` corre la misma revisión y no abre si queda un problema. Cada captura que se mira suma un paso entero
+  al gasto de la lámina.
 - **Cómo se lee la revisión:** un problema que sale igual en varias opciones (mismo elemento y mismo texto) se imprime
   **una vez** con la lista de opciones («Y1–Y5: …», «Y1, Y2, Y4: …»); lo propio de cada opción, aparte. Primero los
   problemas, después los avisos; tope de renglones por corrida, con «… y N más» al final. Arreglar el problema común
@@ -72,11 +73,11 @@ armador** antes de mostrarse → `abrir`.
 
 ## El agente revisor (obligatorio, en cada lámina)
 
-Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer plano, `model: "sonnet"`) revisa cada
+Apenas abierta la lámina, **un Agent aparte** (`model: "sonnet"`) revisa cada
 opción mirando **la captura de cada una** (no solo el HTML) contra las referencias y las reglas del sistema. No la hace
 quien armó la lámina ni el chat principal. Además de la lista, comprueba que **las opciones sean distintas entre sí**
 (no la misma con otro color) y que **ninguna sea genérica ni inventada** (cada parte sale de una captura que la
-muestra o de una pieza del producto que existe); si falla, la lámina vuelve al armador antes de mostrarse. Brief (el pedido de abajo ya incluye esto): Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
+muestra o de una pieza del producto que existe); si falla, la lámina vuelve al armador. Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
 
 > Revisá la lámina `<carpeta de la lámina>` (opciones `<A1…An>`: `<A1>.html`…, `estilo.css`, `armar.mjs`, y en
 > `lamina.json` qué propone cada una). Para verlas: `node <S> foto <nombre> --opcion <id> --salida <carpeta>/revision-<id>.png`,
@@ -96,8 +97,11 @@ muestra o de una pieza del producto que existe); si falla, la lámina vuelve al 
 > respondé en ≤ 15 renglones con los arreglos.
 
 - Se aplica lo que marca (en `estilo.css` o en `armar.mjs`, no opción por opción) y al final de `revision.md` se
-  agrega **`## Aplicado`**: lo arreglado y lo que quedó, con su razón (p. ej. un texto que el usuario dictó exacto).
-  Lo que choca con algo que el usuario ya eligió no se cambia solo: se le cuenta al mostrar.
-- `abrir` no abre (código 6, sin `--igual` que valga) si falta `revision.md`, si una opción no tiene su sección o si
-  falta `## Referencias`, `## Distintas` (con 2 o más opciones) o `## Aplicado`. Si después se agrega o rehace una opción, vuelve a pasar por el revisor.
-- Al mostrar, una línea con lo que marcó el revisor y qué se arregló por eso.
+  agrega **`## Aplicado`**: lo arreglado y lo que quedó, con su razón (p. ej. un texto que el usuario dictó exacto);
+  después, una `foto` para confirmar. Lo que choca con algo que el usuario ya eligió no se cambia solo: se le cuenta.
+- La página dice «Revisando» (y `abrir` sin `--sin-revisar` no abre, código 6, `--igual` no vale) hasta que `revision.md`
+  tiene la sección de cada opción, `## Referencias`, `## Distintas` (con 2 o más) y `## Aplicado`.
+- **Una sola pasada.** El revisor vuelve solo si lo corregido fue **estructural**: se agregó o rehízo una opción, cambió
+  su armado o de dónde sale. Textos, espacios, tamaños y colores no.
+- Si el usuario eligió antes de terminar, lo que frene se arregla al aplicar lo elegido y se le dice.
+- Al terminar, una línea con lo que marcó el revisor y qué se arregló por eso.

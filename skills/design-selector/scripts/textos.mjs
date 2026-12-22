@@ -3,6 +3,7 @@
 export const TEXTOS = {
   es: {
     laminas: "Láminas", sinLaminas: "Todavía no hay láminas.", opcionesN: "opciones", elegidaN: "elegida", ninguna: "ninguna", sinElegir: "Sin elegir",
+    revisando: "Revisando: puede cambiar", marcadoAntes: "Marcado", descartadoAntes: "Descartado", quedoEnNota: "La lámina cambió: lo que marcaste quedó en la nota",
     zoomMas: "Agrandar (+)", zoomMenos: "Achicar (−)", zoomReal: "Tamaño real, 100 %", zoomAjustar: "Ajustar: ver entera (0)", zoom: "Zoom del diseño",
     completa: "Pantalla completa (F)", completaTitulo: "Pantalla completa (F). Escape vuelve",
     opciones: "Opciones", anterior: "Anterior", siguiente: "Siguiente", cambiosEsta: "Cambios para esta opción",
@@ -42,6 +43,7 @@ export const TEXTOS = {
   },
   en: {
     laminas: "Option boards", sinLaminas: "No boards yet.", opcionesN: "options", elegidaN: "chosen", ninguna: "none", sinElegir: "Not chosen",
+    revisando: "In review: may change", marcadoAntes: "Ticked", descartadoAntes: "Discarded", quedoEnNota: "The board changed: what you ticked is now in the note",
     zoomMas: "Zoom in (+)", zoomMenos: "Zoom out (−)", zoomReal: "Actual size, 100 %", zoomAjustar: "Fit: see it whole (0)", zoom: "Design zoom",
     completa: "Full screen (F)", completaTitulo: "Full screen (F). Escape goes back",
     opciones: "Options", anterior: "Previous", siguiente: "Next", cambiosEsta: "Changes for this option",

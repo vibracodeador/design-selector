@@ -115,6 +115,8 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 .panel{position:fixed;top:0;right:0;bottom:0;z-index:30;width:var(--panel);background:var(--s);box-shadow:-1px 0 0 var(--l);display:flex;flex-direction:column}
 .panel .cab{display:flex;align-items:center;min-height:56px;padding:8px 24px;border-bottom:1px solid var(--l)}
 .panel .cab h1{font-size:14px;font-weight:600;color:var(--t2);line-height:1.3}
+.revisando{margin-left:auto;flex:none;background:var(--mic);color:var(--mi)}
+.pastilla[hidden]{display:none}
 .panel .cuerpo{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 24px 20px;display:grid;gap:20px;align-content:start}
 .panel .cuerpo:focus-visible{outline-offset:-2px}
 .panel section{border-top:1px solid var(--l);padding-top:16px;display:grid;gap:10px}
@@ -211,9 +213,9 @@ const ICONOS = {
   completa: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5v-4h4M16.5 7.5v-4h-4M3.5 12.5v4h4M16.5 12.5v4h-4"/></svg>',
 };
 
-export function docLamina(l) {
+export function docLamina(l, { revisando = false } = {}) {
   const t0 = textosDe(l.idioma, CONF.idioma), t = l.directo ? { ...t0, ...t0.directo } : t0;
-  const datos = JSON.stringify({ nombre: l.nombre, directo: !!l.directo, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, columnas: l.columnas || 0, T: t, IC: { x: ICONOS.x, volver: ICONOS.volver } }).replace(/</g, "\\u003c");
+  const datos = JSON.stringify({ nombre: l.nombre, directo: !!l.directo, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, revisando, columnas: l.columnas || 0, T: t, IC: { x: ICONOS.x, volver: ICONOS.volver } }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · ${esc(t.laminas)}</title><style>${SHELL_CSS}</style></head><body>
 <button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="${esc(t.completa)}" title="${esc(t.completaTitulo)}">${ICONOS.completa}</button>
@@ -236,7 +238,7 @@ export function docLamina(l) {
   <button class="ib" data-accion="comparar" aria-pressed="false" aria-label="${esc(t.verJuntas)}" title="${esc(t.verJuntas)}">${ICONOS.grilla}</button>
 </nav>
 <aside class="panel" id="panel" aria-label="${esc(t.paraDecidir)}">
-  <header class="cab"><h1>${esc(l.titulo)}</h1></header>
+  <header class="cab"><h1>${esc(l.titulo)}</h1><span class="pastilla revisando" id="revisando" role="status"${revisando ? "" : " hidden"}>${esc(t.revisando)}</span></header>
   <div class="cuerpo" id="cuerpo" tabindex="0"></div>
   <footer class="pie" id="pie"></footer>
 </aside>
@@ -265,16 +267,26 @@ const notas = memJ("notas", {}), marcas = memJ("marcas", {});
 // «Cambios generales»: lo que va para todas las opciones, no para una (se muestra cuando hay algo marcado).
 let general = String(mem.get("general") || "");
 const validas = new Set(D.opciones.flatMap(o => o.cambios.map(c => clave(o, c))));
-for (const k of Object.keys(marcas)) if (!validas.has(k)) delete marcas[k];
+// La lámina puede cambiar con la página abierta (correcciones de la revisión): lo marcado o descartado en un renglón
+// que ya no está igual pasa a la nota de su opción, con el texto que tenía, para que no se pierda.
+const textos = memJ("textos", {});
+let movido = false;
+const aLaNota = (k, que, extra) => { const id = k.split(":")[0]; if (!textos[k] || !D.opciones.some(o => o.id === id)) return; notas[id] = [notas[id], que + " «" + textos[k] + "»" + (extra ? ": " + extra : "")].filter(Boolean).join(" · "); movido = true; };
+for (const k of Object.keys(marcas)) if (!validas.has(k)) { aLaNota(k, T.marcadoAntes, marcas[k]); delete marcas[k]; }
 for (const k of Object.keys(notas)) if (!D.opciones.some(o => o.id === k)) delete notas[k];
 const cambioDe = k => { const [id, h] = k.split(":"), o = D.opciones.find(x => x.id === id), i = o ? o.cambios.findIndex(c => huella(c) === h) : -1; return { o, i, c: i >= 0 ? o.cambios[i] : "" }; };
 // Lo descartado: "op:C1" (la opción entera) o la clave de un cambio. Va con la elección y Claude no lo reusa.
 const descartes = memJ("descartes", {});
-for (const k of Object.keys(descartes)) if (!validas.has(k) && !D.opciones.some(o => "op:" + o.id === k)) delete descartes[k];
+for (const k of Object.keys(descartes)) if (!validas.has(k) && !D.opciones.some(o => "op:" + o.id === k)) { if (!k.startsWith("op:")) aLaNota(k, T.descartadoAntes); delete descartes[k]; }
 const opFuera = o => ("op:" + o.id) in descartes;
 const cFuera = (o, c) => opFuera(o) || clave(o, c) in descartes;
 for (const k of Object.keys(marcas)) { const { o, c } = cambioDe(k); if (o && cFuera(o, c)) delete marcas[k]; }
-const guardar = () => { mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); mem.set("general", general); mem.set("descartes", JSON.stringify(descartes)); };
+const guardar = () => {
+  for (const k of [...Object.keys(marcas), ...Object.keys(descartes)]) { const { c } = k.startsWith("op:") ? {} : cambioDe(k); if (c) textos[k] = c; }
+  mem.set("notas", JSON.stringify(notas)); mem.set("marcas", JSON.stringify(marcas)); mem.set("general", general); mem.set("descartes", JSON.stringify(descartes)); mem.set("textos", JSON.stringify(textos));
+};
+// Los «Cambios generales» solo se ven (y viajan) con algo marcado: si el cambio se llevó la última marca, pasan a la nota
+if (movido) { if (general.trim() && !Object.keys(marcas).length) { const id = D.opciones[actual].id; notas[id] = [notas[id], T.generales + ": " + general.trim()].filter(Boolean).join(" · "); general = ""; } guardar(); }
 const VISTAS = T.vistas;
 let vista = VISTAS[mem.get("vista")] ? mem.get("vista") : "auto";
 if (FOTO) document.body.classList.add("foto");
@@ -664,10 +676,36 @@ entradas(zona, null, "todo"); entradas(document, null, "mover");
 // Después de arrastrar (o con la barra apretada) no cuenta como clic: en comparar, un clic elige la carta
 zona.addEventListener("click", ev => { if (noClic) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 addEventListener("resize", () => { sinAnimar(); acomodar(); });
-// Si Claude cambia un archivo de la lámina, se recarga sola (lo escrito y marcado ya está guardado).
-// Dentro de una sesión no abre su conexión: la abre la sesión por todas (el navegador deja 6 por servidor) y la recarga.
+// Si Claude cambia un archivo de la lámina, se recarga sola (lo escrito y marcado ya está guardado). Espera a que deje
+// de escribir y a que la página nueva responda (un archivo a medio guardar la dejaría en un error sin vuelta), y deja
+// el cursor y el desplazamiento donde estaban.
+// Dentro de una sesión no abre su conexión: la abre la sesión por todas (el navegador deja 6 por servidor) y le avisa.
+let tecleado = 0;
+document.addEventListener("keydown", () => { tecleado = Date.now(); }, true);
+document.addEventListener("input", () => { tecleado = Date.now(); }, true);
+const K_LUGAR = "lugar:" + D.nombre;
+function recargar() {
+  clearTimeout(recargar.t);
+  if (Date.now() - tecleado < 1500) { recargar.t = setTimeout(recargar, 500); return; }
+  fetch(location.href, { cache: "no-store" }).then(r => {
+    if (!r.ok) throw 0;
+    const a = document.activeElement, campo = a?.matches?.("#nota,#general,.cnota") ? (a.id ? "#" + a.id : (a.closest(".etq") ? ".etq " : "#cuerpo ") + '[data-kn="' + a.dataset.kn + '"]') : null;
+    try { sessionStorage.setItem(K_LUGAR, JSON.stringify({ campo, desde: campo && a.selectionStart, hasta: campo && a.selectionEnd, panel: $("cuerpo").scrollTop, x: zona.scrollLeft, y: vertical().scrollTop })); } catch {}
+    location.reload();
+  }).catch(() => { recargar.t = setTimeout(recargar, 1000); });
+}
+function volverAlLugar() {
+  let l; try { l = JSON.parse(sessionStorage.getItem(K_LUGAR)); sessionStorage.removeItem(K_LUGAR); } catch {}
+  if (!l) return;
+  $("cuerpo").scrollTop = l.panel; zona.scrollLeft = l.x; vertical().scrollTop = l.y;
+  const c = l.campo && document.querySelector(l.campo);
+  if (c) { c.focus({ preventScroll: true }); c.setSelectionRange(l.desde, l.hasta); }
+}
 const cambiosLamina = SESION ? null : new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
-if (cambiosLamina) cambiosLamina.onmessage = () => location.reload();
+if (cambiosLamina) cambiosLamina.onmessage = recargar;
+else addEventListener("message", ev => { if (ev.origin === location.origin && ev.data?.ds === "recargar") recargar(); });
+// Abierta sin revisar: el aviso se va solo cuando el revisor termina y lo suyo quedó aplicado
+if (D.revisando && !FOTO) { const mirar = setInterval(() => fetch("/api/revision/" + encodeURIComponent(D.nombre)).then(r => r.json()).then(r => { if (!r.pendiente) { clearInterval(mirar); $("revisando").hidden = true; } }).catch(() => {}), 3000); }
 // Resaltar en la muestra lo que corresponde a un renglón de «cambios» (los que traen "marca": un selector CSS).
 // Se ve mientras el mouse está encima, el renglón tiene foco por teclado, está apretado o se escribe su nota, y ~2 s
 // después de un clic o un toque. Se dibuja dentro del documento de la opción: un velo que oscurece el resto y un
@@ -748,7 +786,7 @@ document.addEventListener("focusout", () => { resalte.foco = null; setTimeout(ev
 document.body.style.setProperty("--sale", "steps(1,start)");
 document.querySelectorAll(".carta").forEach(c => c.style.transition = "none");
 pintarEtq(); pintar(); { const t = T.vista + ": " + VISTAS[vista] + " (V)"; $("vista").title = t; $("vista").setAttribute("aria-label", t); }
-requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.removeProperty("--sale"); document.querySelectorAll(".carta").forEach(c => c.style.transition = ""); }));
+requestAnimationFrame(() => requestAnimationFrame(() => { document.body.style.removeProperty("--sale"); document.querySelectorAll(".carta").forEach(c => c.style.transition = ""); volverAlLugar(); if (movido) avisar(T.quedoEnNota); }));
 </script></body></html>`;
 }
 
@@ -890,7 +928,7 @@ const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre
 // Una lámina que cambió se recarga sola en su pestaña (si ya se abrió); si cambió la sesión, la página entera
 cambiosSrv.onmessage = ev => {
   if (!ev.data.startsWith("lamina:")) return location.reload();
-  document.querySelector('.lam[src*="/l/' + encodeURIComponent(ev.data.slice(7)) + '?"]')?.contentWindow.location.reload();
+  document.querySelector('.lam[src*="/l/' + encodeURIComponent(ev.data.slice(7)) + '?"]')?.contentWindow.postMessage({ ds: "recargar" }, location.origin);
 };
 ir(actual);
 </script></body></html>`;

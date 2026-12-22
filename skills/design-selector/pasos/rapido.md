@@ -61,13 +61,15 @@ sus pasos también los hacen agentes, no el chat principal.
 > afuera)**: al llegar, entregá lo que esté listo y decí qué faltó. Respondé en ≤ 10 renglones: nombre de la lámina, qué
 > trae cada opción y de dónde sale, y lo que no pudiste resolver.
 
-3. Un agente **revisor** (`model: "sonnet"`, otro agente, nunca el armador) con el pedido de `revisar.md` (mira la
-   captura de **cada** opción, no solo el HTML). Si marca algo, **la lámina vuelve al armador** (con `SendMessage`)
-   antes de mostrarse; el revisor mira de nuevo solo lo corregido. Hasta 2 vueltas; si sigue mal, se le dice al
-   usuario qué quedó y por qué.
-4. `node S abrir <nombre>` (exige ese único `revision.md`) y `node S esperar <nombre> --tope 300` en segundo plano. Al
-   usuario: el link y una línea de qué se decide, más lo que marcó el revisor.
-5. Con la elección: `leer`, y se aplica **solo lo elegido** (con lo que ya hay en el código, sin releer láminas).
+3. **Mostrar ya:** `node S abrir <nombre> --sin-revisar` (abre el navegador; `--sin-navegador` solo si el usuario pidió
+   que no se le abra nada) y `node S esperar <nombre> --tope 300` en segundo plano. Al usuario: el link, una línea de
+   qué se decide y que se está revisando.
+4. A la vez, un agente **revisor** (`model: "sonnet"`, otro agente, nunca el armador) con el pedido de `revisar.md` (mira
+   la captura de **cada** opción, no solo el HTML). Si marca algo, **la lámina vuelve al armador** (con `SendMessage`),
+   que corrige sobre la misma lámina; la página abierta se actualiza sola. Una sola pasada: el revisor mira de nuevo solo
+   si lo corregido fue estructural (`revisar.md`).
+5. Con la elección: `leer`, y se aplica **solo lo elegido** (con lo que ya hay en el código, sin releer láminas); si
+   eligió antes de que terminara la revisión, lo que frene se arregla al aplicar y se le dice.
    Si pasa a Figma o al código, la revisión de diseño de esa pieza ya la hizo la lámina: no se repite.
 6. Si se capturó una referencia nueva que vale la pena reusar (con su `muestra` y `toma`):
    `node S banco guardar <lámina> --piezas "<pieza>"`.
@@ -76,7 +78,7 @@ sus pasos también los hacen agentes, no el chat principal.
 
 Una corrección («más chico», «mezclá A1 con B2», «otra vuelta») **no la hace el chat principal**: va a un **agente
 nuevo** (`sonnet`) con la lámina anterior (ruta, `eleccion.json` leído con `leer`) y el pedido literal del usuario, y
-vuelve a pasar por el revisor. El chat principal solo reenvía y muestra el link nuevo.
+se muestra y revisa igual (pasos 3 y 4). El chat principal solo reenvía y muestra el link nuevo.
 
 ## Una lámina por chat
 

@@ -12,7 +12,7 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera] [--salida x.png]   captura de la parte visible (ancho x alto); --entera, la página entera
   node laminas.mjs foto <nombre> [--opcion A1] --cuadros 6 --cada 400   una tira de cuadros de la opción en movimiento (después de que arranca su demo)
   node laminas.mjs sesion <nombre> <lámina> <lámina>… [--titulo "…"]   junta láminas de una decisión cada una: se eligen en pestañas y al final se decide la sesión entera
-  node laminas.mjs abrir [nombre] [--igual]     con revision.md del revisor, revisa cada opción y, si no hay problemas, abre la lámina (o la sesión) en el navegador
+  node laminas.mjs abrir [nombre] [--sin-revisar] [--igual] [--sin-navegador]   revisa cada opción y, si no hay problemas, abre la lámina (o la sesión) en el navegador; sin --sin-revisar exige revision.md del revisor; con él, la página avisa que se está revisando
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (en una sesión, cuando decide la sesión; código 2 si vence el tope)
   node laminas.mjs leer <nombre>                muestra la elección guardada (con lo descartado); en una sesión, la decisión y lo elegido en cada lámina
   node laminas.mjs banco [palabras…]            las referencias ya capturadas del proyecto (el banco), con su nombre, fuente y lo que muestran
@@ -45,7 +45,7 @@ let BASE = `http://127.0.0.1:${PUERTO}`;
 const [, , cmd, ...args] = process.argv;
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
 // Los flags sin valor (--animada, --entera, --igual) no se comen el argumento que sigue.
-const SIN_VALOR = new Set(["--animada", "--directo", "--entera", "--igual"]);
+const SIN_VALOR = new Set(["--animada", "--directo", "--entera", "--igual", "--sin-revisar", "--sin-navegador"]);
 const libres = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && !SIN_VALOR.has(args[i - 1])));
 const esperarMs = ms => new Promise(r => setTimeout(r, ms));
 
@@ -91,6 +91,12 @@ function servir() {
       }
       const u = new URL(req.url, BASE), p = decodeURIComponent(u.pathname);
       let m;
+      // ¿Sigue sin la revisión del agente? La página abierta con --sin-revisar lo pregunta para sacar el aviso.
+      if ((m = p.match(/^\/api\/revision\/([^/]+)$/))) {
+        const l = leerLamina(m[1]);
+        res.writeHead(l ? 200 : 404, { "content-type": "application/json", "cache-control": "no-store" });
+        return res.end(JSON.stringify({ pendiente: !!l && revisionPendiente(l).length > 0 }));
+      }
       if (p === "/api/hola") { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ app: "design-selector", carpeta: CARPETA, version: VERSION })); }
       if (p === "/") return html(res, docIndice());
       if (p === "/sistema.css") { res.writeHead(200, { "content-type": "text/css", "cache-control": "no-store" }); return res.end(sistemaCss()); }
@@ -101,7 +107,7 @@ function servir() {
         return mandarArchivo(res, f);
       }
       if ((m = p.match(/^\/s\/([^/]+)\/?$/))) { const s = leerSesion(m[1]); return s ? html(res, docSesion(s)) : html(res, "No existe esa sesión", 404); }
-      if ((m = p.match(/^\/l\/([^/]+)\/?$/))) { const l = leerLamina(m[1]); return l ? html(res, docLamina(l)) : html(res, "No existe esa lámina", 404); }
+      if ((m = p.match(/^\/l\/([^/]+)\/?$/))) { const l = leerLamina(m[1]); return l ? html(res, docLamina(l, { revisando: revisionPendiente(l).length > 0 })) : html(res, "No existe esa lámina", 404); }
       if ((m = p.match(/^\/l\/([^/]+)\/o\/([^/]+)$/))) {
         const l = leerLamina(m[1]), o = l?.opciones.find(x => x.id === m[2]);
         return o ? html(res, docOpcion(l, o)) : html(res, "No existe esa opción", 404);
@@ -117,8 +123,8 @@ function servir() {
         // Una sesión escucha también las carpetas de sus láminas, todo con UNA conexión: las láminas de sus pestañas no abren
         // la suya (el navegador deja 6 por servidor y con 5 láminas la última no podía cargar su muestra).
         const vigilar = (dir, aviso) => { let t; return fs.watch(dir, (_, archivo) => {
-          if (!archivo || /^(eleccion|historial|referencias|foto|revision)/.test(archivo)) return;
-          clearTimeout(t); t = setTimeout(() => res.write(`data: ${aviso}\n\n`), 150);
+          if (!archivo || /^(eleccion|historial|referencias|foto|revision|cuadros)/.test(archivo)) return;
+          clearTimeout(t); t = setTimeout(() => res.write(`data: ${aviso}\n\n`), 400);
         }); };
         const ws = [vigilar(dirDe(m[1]), "cambio")];
         try { if (esSesion(m[1])) for (const n of leerSesion(m[1]).laminas) ws.push(vigilar(dirDe(n), "lamina:" + n)); } catch {}
@@ -180,6 +186,12 @@ function servir() {
     } catch (err) { if (!res.headersSent) res.writeHead(500); res.end(String(err.message || err)); }
   });
   srv.listen(PUERTO, "127.0.0.1", () => console.log(`Láminas de ${CARPETA} en ${BASE}`));
+}
+
+// Lo que le falta a la revisión del agente (vacío = revisada).
+function revisionPendiente(l) {
+  const f = path.join(dirDe(l.nombre), ARCHIVO_REVISION);
+  return controlarRevision(l, fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null);
 }
 
 // ---------- comandos ----------
@@ -382,10 +394,11 @@ try {
         const mal = JSON.parse(fs.readFileSync(path.join(dirDe(l.nombre), "referencias", "resultado.json"), "utf8")).filter(x => (x.video || x.error || x.aviso) && (x.video || (l.referencias || []).some(r => r.nombre === x.nombre && (r.grabar || r.video))) && (x.error || x.aviso));
         if (mal.length) console.log(pre(l) + "Referencias en movimiento con problemas (avisale al usuario):\n" + mal.map(x => `- ${x.nombre}: ${x.error || x.aviso}`).join("\n"));
       } catch {}
-      // La revisión de diseño por agente es obligatoria, también en una de confirmación: sin ella no se abre, ni con --igual.
-      const fRev = path.join(dirDe(l.nombre), ARCHIVO_REVISION);
-      const sinRevision = controlarRevision(l, fs.existsSync(fRev) ? fs.readFileSync(fRev, "utf8") : null);
-      if (sinRevision.length) { console.error(`No se abre: falta la revisión de diseño de ${cual(l)} (pasos/revisar.md).\n- ` + sinRevision.join("\n- ")); process.exit(6); }
+      // La revisión de diseño por agente es obligatoria, también en una de confirmación: --igual no la saltea. Con
+      // --sin-revisar la lámina se muestra antes, con el aviso en la página, y el revisor la mira en paralelo.
+      const sinRevision = revisionPendiente(l);
+      if (sinRevision.length && !args.includes("--sin-revisar")) { console.error(`No se abre: falta la revisión de diseño de ${cual(l)} (pasos/revisar.md; o --sin-revisar para mostrarla mientras se revisa).\n- ` + sinRevision.join("\n- ")); process.exit(6); }
+      if (sinRevision.length) console.log(pre(l) + "Abierta sin revisar (la página lo avisa): lanzá ahora el revisor; lo que marque se corrige sobre esta misma lámina.");
     }
     await asegurarServidor();
     // La misma revisión automática de `foto`, como última guardia: el usuario no ve una lámina con problemas medibles,

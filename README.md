@@ -34,11 +34,12 @@ una transición, cómo se abre algo): cada opción se ve andando, en bucle, y se
 - **Una lámina, una pregunta.** Cada lámina compara una sola cosa. El rótulo dice en pocas palabras qué distingue a
   cada opción y debajo va la lista de lo que trae, para marcar lo que querés de cada una sin abrirlas. Con algo marcado,
   el panel suma un campo «Cambios generales» para lo que va para todas las opciones y no para una.
-- **Revisada antes de que la veas, sin instalar nada más.** Cada opción se revisa sola en su ancho real: que nada se
+- **Revisada sin hacerte esperar y sin instalar nada más.** Antes de abrirla, cada opción se revisa sola en su ancho real: que nada se
   salga ni se corte, que el texto se lea (contraste WCAG), que los botones se puedan tocar (24 px, o 44 en celular)
   y tengan nombre, y que las fotos y las letras carguen. Lo que necesita ojo (jerarquía, nada de relleno, textos
   claros, íconos solo donde ayudan) lo mira un agente revisor aparte, no el chat que armó la lámina, con una lista
-  corta de 10 puntos, cada uno con su fuente; sin su revisión la lámina no se abre.
+  corta de puntos, cada uno con su fuente, mientras vos ya la estás mirando: la página avisa que se está revisando y se
+  actualiza sola con lo que corrija, sin perder lo que marcaste.
 - **Lo que no te gusta no vuelve.** Cada opción y cada característica tiene «Descartar»: queda guardado con tu
   elección y Claude no lo vuelve a usar en las láminas siguientes.
 - **Lo que se mueve, se ve andando.** Si lo que decidís es un arrastre, una transición o un hover, cada opción se
@@ -82,9 +83,8 @@ una sola opción):
    formularios, landing pages, pantallas de app).
 3. Arma 4 opciones (hasta 6 en la cadena completa) con el mismo contenido, cada una con su rótulo y su fuente. Si no
    hay de dónde sacar una, van menos opciones.
-4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo (y `abrir` otra vez: no te la
-   abre si queda un problema), y el resto, un agente revisor con la lista de la skill (`abrir` no abre sin su
-   revisión).
+4. Saca una captura y controla lo medible (`foto`, y `abrir` otra vez: no te la abre si queda un problema); el resto lo
+   revisa un agente aparte, con la lámina ya abierta (`abrir --sin-revisar`).
 5. Te pasa el link y espera tu elección. Además de elegir (una opción, partes de varias o «Ninguna me sirve»),
    podés tocar **«Iterar»**: no elegís nada, le pedís otra vuelta partiendo de una opción (el botón de la barra de
    abajo, con lo que escribas en su campo) o de todo lo marcado (el del panel, con tus notas y los «Cambios generales»).
@@ -93,7 +93,7 @@ una sola opción):
 **Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Sonnet arma las 4 opciones con
 las piezas de tu producto (y, si hace falta algo de afuera, con el **banco de referencias**, `laminas.mjs banco`: lo ya
 capturado queda guardado con su nombre y fuente y se reusa) y otro Sonnet las revisa mirando cada opción (una sola
-revisión). La cadena completa (investigar, 4 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Las correcciones van a un agente
+revisión, en paralelo). La cadena completa (investigar, 4 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Las correcciones van a un agente
 nuevo y es una lámina por chat. Detalle en [`pasos/rapido.md`](skills/design-selector/pasos/rapido.md).
 
 La zona donde se ve el diseño se agranda y se achica (botones + y −, **Ctrl o ⌘ con la rueda**, pellizco en la pantalla táctil, teclas + y −; el porcentaje lleva a tamaño real y «ajustar», o la tecla 0, a la vista entera) y se mueve libre en las dos direcciones: rueda o trackpad, barras de desplazamiento, o arrastrando con la **barra espaciadora** apretada o el botón del medio. El panel de la derecha no se mueve.
@@ -105,7 +105,7 @@ node <skill>/scripts/laminas.mjs nueva paginacion A 4      # laminas/paginacion/
 node <skill>/scripts/laminas.mjs investigar paginacion     # capturas de las referencias → referencias/hoja.png
 node <skill>/scripts/laminas.mjs fotos paginacion "bread"  # fotos libres de Wikimedia, con autor y licencia
 node <skill>/scripts/laminas.mjs foto paginacion           # captura de la parte visible + revisión
-node <skill>/scripts/laminas.mjs abrir paginacion          # la abre en el navegador
+node <skill>/scripts/laminas.mjs abrir paginacion          # la abre en el navegador (--sin-revisar: antes de la revisión)
 node <skill>/scripts/laminas.mjs leer paginacion           # qué elegiste
 node <skill>/scripts/laminas.mjs estetica estetica         # la estética elegida pasa a todas las láminas
 ```
@@ -193,11 +193,12 @@ or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The board won't o
 captured references for whatever comes from outside (options built from your product's own pieces need none), and no
 dead links.
 
-Every option is reviewed before you see it, with nothing else to install: the `foto` command checks each one at its
+Every option is reviewed, with nothing else to install: the `foto` command checks each one at its
 real width for overflow, clipped text, text contrast (WCAG), tap targets (24 px, 44 on phones), icon-only buttons
 without a name, and images or fonts that fail to load, and `abrir` runs the same checks again and won't open the board
 while a problem remains; the rest (hierarchy, no filler, plain copy) a separate reviewer agent checks against a short
-10-point list, each point with its source, and the board won't open without that review. Every option and every
+short list, each point with its source, while you're already looking: the page says it's in review and updates itself
+with the fixes, keeping what you ticked. Every option and every
 feature has a «Discard» button: it's saved with your choice and Claude won't reuse it in the next boards.
 
 If your project has no visual style yet, Claude first asks one or two questions (what it is and how it should feel)

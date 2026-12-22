@@ -11,17 +11,18 @@ opción «propia» o sin origen, un link de `fuente`
 o `fundamentos` que no existe (404 o dominio que no resuelve), o si falta la recomendada, una fuente, el rótulo, los
 cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son largos: completar y volver a abrir. Los links
 se comprueban solos (quedan en `referencias/enlaces.json` una semana); los que no se pudieron comprobar (403, bloqueo,
-sin respuesta) no frenan, pero `abrir` los lista y hay que avisarle al usuario. **Se niega (código 6)** si falta la
-revisión del agente revisor (`revision.md` con `## <id>` por opción, `## Referencias`, `## Distintas` y `## Aplicado`, ver `pasos/revisar.md`): no
-tiene salida, ni con `--igual`. Después **revisa cada opción** como
+sin respuesta) no frenan, pero `abrir` los lista y hay que avisarle al usuario. **`--sin-revisar` es lo normal al
+mostrar:** abre antes de que termine el revisor y la página dice que se está revisando; sin esa opción **se niega
+(código 6)** si falta `revision.md` (`pasos/revisar.md`), y `--igual` no vale. Después **revisa cada opción** como
 `foto` y **se niega (código 5)** si queda un problema: arreglarlo y volver a abrir (`--igual` solo si es a propósito, y
-se le dice al usuario). Si sale bien, la lámina ya responde: no hace falta comprobarla (ni con curl).
+se le dice al usuario). Si sale bien, la lámina ya responde: no hace falta comprobarla (ni con curl). `abrir` **abre el
+navegador**, que es parte de mostrar: `--sin-navegador` solo si el usuario pidió que no se le abra nada.
 
 Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat van el link y una
 línea de qué se decide. Cuando el usuario elige, el aviso llega solo: aplicar sus notas. Si eligió antes de que
 arranque `esperar`, sale al toque con esa elección; «sin elección nueva» al vencer el tope quiere decir que la última
 ya se leyó, no que nunca eligió. Si Claude cambia un archivo de la lámina, la página se recarga sola, sin perder lo
-que el usuario escribió o marcó.
+que el usuario escribió o marcó (lo marcado en un renglón que se reescribió pasa a la nota de su opción).
 
 ### Sesión: varias láminas de un mismo pedido
 
