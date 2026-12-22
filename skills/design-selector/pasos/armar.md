@@ -3,10 +3,10 @@
 **Leé:** este archivo, la `lamina.json` que dejó `nueva`, el `armar.mjs` que dejó `nueva` y la `estilo.css` de la lámina (el CSS de la base ya viene copiado: no lo releas).
 **No cargues:** otras láminas del proyecto, el código del proyecto, `<base>/lamina.mjs` (el resumen de sus helpers está acá), `investigar.md` y los demás pasos.
 
-## Las opciones (apuntar a 6, mínimo 2)
+## Las opciones (3 en el modo rápido; 4 a 6 en la cadena completa; mínimo 2)
 
-- **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Si para llegar a
-  6 hay que inventar algo inútil o distinto solo por ser distinto, van menos: nunca relleno.
+- **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Si para tener
+  más opciones hay que inventar algo inútil o distinto solo por ser distinto, van menos: nunca relleno.
 - El mismo contenido real en todas. Cambia solo lo que se está decidiendo.
 - Cada `rotulo` es **corto (hasta 70 letras)** y dice qué la distingue de las otras, en lo que se ve
   («Flechas abajo a la izquierda, puntos a la derecha»), sin nombres internos ni de librerías.

@@ -90,7 +90,7 @@ test("abrir se niega (código 7) si una lámina animada tiene una opción sin de
   fs.writeFileSync(path.join(d, "referencias", "sitio-tres.png"), PNG);
   fs.writeFileSync(path.join(d, "T1.html"), `<button>x</button><script data-demo-opcion></script>`);
   fs.writeFileSync(path.join(d, "T2.html"), `<button>x</button>`);
-  fs.writeFileSync(path.join(d, "revision.md"), "# Revisión\n\n## T1\nNada.\n\n## T2\nNada.\n\n## Referencias\nSe ven.\n\n## Aplicado\nNada.\n");
+  fs.writeFileSync(path.join(d, "revision.md"), "# Revisión\n\n## T1\nNada.\n\n## T2\nNada.\n\n## Referencias\nSe ven.\n\n## Distintas\nSí.\n\n## Aplicado\nNada.\n");
   const r = correr("abrir", "anim", "--sin-navegador");
   assert.equal(r.status, 7, r.stderr);
   assert.match(r.stderr, /no tienen demo[\s\S]*T2/);

@@ -15,6 +15,9 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs abrir [nombre] [--igual]     con revision.md del revisor, revisa cada opción y, si no hay problemas, abre la lámina (o la sesión) en el navegador
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (en una sesión, cuando decide la sesión; código 2 si vence el tope)
   node laminas.mjs leer <nombre>                muestra la elección guardada (con lo descartado); en una sesión, la decisión y lo elegido en cada lámina
+  node laminas.mjs banco [palabras…]            las referencias ya capturadas del proyecto (el banco), con su nombre, fuente y lo que muestran
+  node laminas.mjs banco guardar <lámina> [--piezas "a,b"]   pasa al banco las referencias completas de la lámina
+  node laminas.mjs banco usar <lámina> <ref…>   trae del banco esas referencias a la lámina, sin volver a capturar
   node laminas.mjs descartes                    lo que el usuario descartó en todas las láminas (no reusar)
   node laminas.mjs estetica <nombre> [opcion]  la opción elegida (o la indicada) pasa a ser la estética de todas las láminas
   node laminas.mjs parar                        apaga el servidor de este proyecto (después de cambiar la configuración)
@@ -35,6 +38,7 @@ import { docOpcion, docLamina, docIndice, docSesion } from "./pagina.mjs";
 import { investigar, cargarPlaywright, lanzar, preparar, UA } from "./investigar.mjs";
 import { fotos } from "./fotos.mjs";
 import { cuadrosDeOpcion } from "./movimiento.mjs";
+import { guardar as guardarBanco, buscar as buscarBanco, usar as usarBanco, lineaDe as lineaBanco } from "./banco.mjs";
 
 let BASE = `http://127.0.0.1:${PUERTO}`;
 
@@ -493,6 +497,23 @@ try {
     if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (pasos/estetica.md).");
     const ds = descartesDelProyecto();
     if (ds.length) console.log(`Descartado por el usuario en láminas anteriores (no lo vuelvas a ofrecer):${ds.slice(0, 30).map(x => `\n- ${x}`).join("")}${ds.length > 30 ? `\n… y ${ds.length - 30} más: comando descartes` : ""}`);
+  } else if (cmd === "banco") {
+    const sub = libres[0];
+    if (sub === "guardar") {
+      if (!libres[1]) { console.error('uso: banco guardar <lámina> [--piezas "filtros,tabla"]'); process.exit(1); }
+      const r = guardarBanco(libres[1], { piezas: String(opt("piezas", "")).split(",").map(x => x.trim()).filter(Boolean) });
+      console.log(r.guardadas.length ? `Guardadas en el banco: ${r.guardadas.join(", ")}` : "No se guardó ninguna.");
+      if (r.saltadas.length) console.log("No entraron (completalas en lamina.json y repetí):\n- " + r.saltadas.join("\n- "));
+    } else if (sub === "usar") {
+      if (!libres[1] || libres.length < 3) { console.error("uso: banco usar <lámina> <referencia> [referencia…]"); process.exit(1); }
+      const r = usarBanco(libres[1], libres.slice(2));
+      if (r.puestas.length) console.log(`Puestas en «${libres[1]}» (sin capturar): ${r.puestas.join(", ")}. Falta decir en "toma" qué se copia de cada una y citarla en la "fuente" de su opción.`);
+      if (r.faltan.length) { console.error(`No están en el banco: ${r.faltan.join(", ")}. Falta investigarlas (cadena completa).`); process.exit(2); }
+    } else {
+      const hay = buscarBanco(libres);
+      console.log(hay.length ? hay.map(lineaBanco).join("\n") : libres.length ? `El banco no tiene nada de «${libres.join(" ")}»: falta esa referencia, o sea cadena completa (pasos/investigar.md).` : "El banco está vacío.");
+      if (libres.length && !hay.length) process.exit(2);
+    }
   } else if (cmd === "descartes") {
     const ds = descartesDelProyecto();
     console.log(ds.length ? `Descartado por el usuario (no reusar):${ds.map(x => `\n- ${x}`).join("")}` : "No descartó nada todavía.");

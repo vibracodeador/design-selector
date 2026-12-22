@@ -14,7 +14,7 @@ let raiz, url;
 const correr = (...a) => spawnSync(process.execPath, [S, ...a], { cwd: raiz, encoding: "utf8", timeout: 60000, env: { ...process.env, LAMINAS_SIN_RED: "1", LAMINAS_RAIZ: raiz } });
 const dir = n => path.join(raiz, "laminas", n);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
-const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Referencias\nSe ven.\n\n## Aplicado\nNada que arreglar.\n";
+const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Referencias\nSe ven.\n\n## Distintas\nSí.\n\n## Aplicado\nNada que arreglar.\n";
 
 // Una lámina lista para abrir (investigada y revisada), con su título
 function lamina(n, titulo) {

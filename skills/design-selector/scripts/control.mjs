@@ -39,7 +39,7 @@ export const textoDeCambio = c => String(c && typeof c === "object" ? c.texto ??
 export const marcaDeCambio = c => (c && typeof c === "object" && typeof c.marca === "string" && c.marca.trim() ? c.marca.trim() : null);
 
 // Revisión de diseño por agente (pasos/revisar.md): `abrir` no muestra una lámina sin ella. La deja un revisor aparte
-// en revision.md, con una sección por opción («## A1», «## A2»…) y al final «## Aplicado»: lo que se arregló y lo que
+// en revision.md, con una sección por opción («## A1», «## A2»…) «## Distintas» (si las opciones son distintas entre sí y ninguna genérica o inventada) y al final «## Aplicado»: lo que se arregló y lo que
 // quedó, con su razón. texto: el contenido de revision.md (null si no está). Devuelve lo que falta (vacío = está).
 export const ARCHIVO_REVISION = "revision.md";
 export function controlarRevision(l, texto) {
@@ -49,6 +49,8 @@ export function controlarRevision(l, texto) {
   const r = [];
   if (faltan.length) r.push(`${ARCHIVO_REVISION} no revisa ${faltan.join(", ")} (una sección «## ${faltan[0]}» por opción)`);
   if ((l.referencias || []).length && !l.confirmacion && !/^#{2,3}\s*Referencias\b/im.test(texto)) r.push(`${ARCHIVO_REVISION} no dice si cada captura muestra lo que su referencia dice (sección «## Referencias»)`);
+  // Varias opciones: el revisor dice si de verdad son distintas entre sí y ninguna genérica o inventada.
+  if ((l.opciones || []).length > 1 && !l.confirmacion && !/^#{2,3}\s*Distintas\b/im.test(texto)) r.push(`${ARCHIVO_REVISION} no dice si las opciones son distintas entre sí y ninguna genérica o inventada (sección «## Distintas»)`);
   if (!/^#{2,3}\s*Aplicado\b/im.test(texto)) r.push(`${ARCHIVO_REVISION} no dice qué se aplicó (sección «## Aplicado»: lo arreglado y lo que quedó, con su razón)`);
   return r;
 }

@@ -12,7 +12,7 @@ o `fundamentos` que no existe (404 o dominio que no resuelve), o si falta la rec
 cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son largos: completar y volver a abrir. Los links
 se comprueban solos (quedan en `referencias/enlaces.json` una semana); los que no se pudieron comprobar (403, bloqueo,
 sin respuesta) no frenan, pero `abrir` los lista y hay que avisarle al usuario. **Se niega (código 6)** si falta la
-revisión del agente revisor (`revision.md` con `## <id>` por opción y `## Aplicado`, ver `pasos/revisar.md`): no
+revisión del agente revisor (`revision.md` con `## <id>` por opción, `## Referencias`, `## Distintas` y `## Aplicado`, ver `pasos/revisar.md`): no
 tiene salida, ni con `--igual`. Después **revisa cada opción** como
 `foto` y **se niega (código 5)** si queda un problema: arreglarlo y volver a abrir (`--igual` solo si es a propósito, y
 se le dice al usuario). Si sale bien, la lámina ya responde: no hace falta comprobarla (ni con curl).

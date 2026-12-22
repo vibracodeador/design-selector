@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const S = fileURLToPath(new URL("../skills/design-selector/scripts/laminas.mjs", import.meta.url));
 const esperar = ms => new Promise(r => setTimeout(r, ms));
-const REVISION = "# Revisión\n\n## C1\nNada.\n\n## C2\nNada.\n\n## Referencias\nSe ven.\n\n## Aplicado\nNada que arreglar.\n";
+const REVISION = "# Revisión\n\n## C1\nNada.\n\n## C2\nNada.\n\n## Referencias\nSe ven.\n\n## Distintas\nSí.\n\n## Aplicado\nNada que arreglar.\n";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
 
 test("sesión de 5 láminas: recorrer las pestañas en orden y la última se ve, hace zoom y cambia con las flechas", async t => {

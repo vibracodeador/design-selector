@@ -3,11 +3,15 @@
 **Leé:** este archivo y la salida de `foto <nombre>` (la revisión agrupada y UNA captura, la parte visible).
 **No cargues:** capturas de página entera (`--entera` solo si el recorte no alcanza), `foto` repetido para confirmar arreglos (`abrir` ya revisa), `armar.md` y los demás pasos.
 
-La skill trae su propia revisión; si el usuario ya tiene una de diseño, se usa también (último punto). **Toda lámina
-pasa además por un agente revisor** (abajo): el chat que la armó no ve sus propios errores (un play grande suelto sobre
-el mapa, mirado solo con la captura, pasó derecho). Sin su `revision.md`, `abrir` no abre (código 6).
+Esta es **la única revisión** de la lámina: lo que se mide por script (`foto`, y los detectores de la skill de revisión
+de diseño del usuario si la tiene) más **un agente revisor** (abajo). El que armó la lámina no ve sus propios errores (un
+play grande suelto sobre el mapa, mirado solo con la captura, pasó derecho), por eso revisa otro agente, nunca el
+armador ni el chat principal. Sin su `revision.md`, `abrir` no abre (código 6). No se suma otra revisión de otra skill
+sobre la misma lámina (la de `/revision-diseno` en particular: sus detectores por script los corre el armador y su
+revisor de agente no se vuelve a lanzar).
 
-Orden: `foto` → arreglar lo que marca → **agente revisor** → aplicar → `abrir`.
+Orden: `foto` y detectores → el armador arregla lo que marcan → **agente revisor** → si marca algo, **vuelve al
+armador** antes de mostrarse → `abrir`.
 
 - **Una** `foto <nombre>`: saca la captura de todas las opciones juntas y **revisa sola cada una** a su ancho real: lo
   que se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, los botones de solo ícono sin
@@ -61,15 +65,18 @@ Orden: `foto` → arreglar lo que marca → **agente revisor** → aplicar → `
   No se aprueba una opción que se mueve sin demo (`abrir` la frena con código 7 en las animadas). El agente revisor
   recibe la ruta de cada `cuadros-<id>.png` y los 17 puntos, y escribe en su sección lo que ve **cuadro por cuadro**.
 - **La revisión del usuario, si tiene una:** mirar en la lista de skills si hay una de revisión de diseño (dice
-  «revisión de diseño», «design review» o parecido). Si la hay, se corre sobre la lámina después de `foto`; si su
-  lista ya incluye estos 11 puntos, se mira la captura con la suya y no dos veces. `foto` y `abrir` revisan igual.
-  Otras skills de diseño sueltas (`impeccable`, `hallmark`, `emil-design-eng`…) suman una segunda mirada, pero no
-  reemplazan esta lista. Nunca se le pide que instale nada.
+  «revisión de diseño», «design review» o parecido). Si la hay, **solo sus detectores por script** se corren sobre la
+  lámina después de `foto` (y se arreglan sus problemas); su revisión de agente no se repite: la hace este revisor, con
+  la lista de reglas de esa skill si el pedido se la pasa. `foto` y `abrir` revisan igual. Otras skills de diseño
+  sueltas (`impeccable`, `hallmark`, `emil-design-eng`…) no se suman como otra pasada. Nunca se le pide que instale nada.
 
 ## El agente revisor (obligatorio, en cada lámina)
 
-Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer plano, con un modelo de revisión, p. ej.
-`model: "sonnet"`) revisa cada opción. No la hace el chat que armó la lámina. Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
+Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer plano, `model: "sonnet"`) revisa cada
+opción mirando **la captura de cada una** (no solo el HTML) contra las referencias y las reglas del sistema. No la hace
+quien armó la lámina ni el chat principal. Además de la lista, comprueba que **las opciones sean distintas entre sí**
+(no la misma con otro color) y que **ninguna sea genérica ni inventada** (cada parte sale de una captura que la
+muestra); si falla, la lámina vuelve al armador antes de mostrarse. Brief (el pedido de abajo ya incluye esto): Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
 
 > Revisá la lámina `<carpeta de la lámina>` (opciones `<A1…An>`: `<A1>.html`…, `estilo.css`, `armar.mjs`, y en
 > `lamina.json` qué propone cada una). Para verlas: `node <S> foto <nombre> --opcion <id> --salida <carpeta>/revision-<id>.png`,
@@ -81,7 +88,9 @@ Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer p
 > raras, textos cortados, áreas de toque, contraste sobre fotos o mapas, y si entre opciones cambia solo lo que se
 > decide. Abrí también cada captura de `<carpeta>/referencias/` (no `hoja.png`) y comprobá que se vea lo que dice su `"muestra"`
 > en `lamina.json` y lo que dice su `"toma"` (punto 11), y que la opción que la cita use de verdad ese patrón y no atribuya
-> a la referencia cambios que ahí no están: va en una sección `## Referencias`, un renglón por referencia («sí» o qué falta). No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
+> a la referencia cambios que ahí no están: va en una sección `## Referencias`, un renglón por referencia («sí» o qué falta).
+> Sección `## Distintas`: ¿las opciones son distintas entre sí (qué las separa, a la vista) y ninguna es genérica o
+> inventada, es decir, sin captura que muestre lo que propone? Un renglón por opción. No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
 > por opción (lo que está mal, con medida y selector o función a cambiar, y el número de punto de la lista) y
 > respondé en ≤ 15 renglones con los arreglos.
 
@@ -89,5 +98,5 @@ Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer p
   agrega **`## Aplicado`**: lo arreglado y lo que quedó, con su razón (p. ej. un texto que el usuario dictó exacto).
   Lo que choca con algo que el usuario ya eligió no se cambia solo: se le cuenta al mostrar.
 - `abrir` no abre (código 6, sin `--igual` que valga) si falta `revision.md`, si una opción no tiene su sección o si
-  falta `## Referencias` o `## Aplicado`. Si después se agrega o rehace una opción, vuelve a pasar por el revisor.
+  falta `## Referencias`, `## Distintas` (con 2 o más opciones) o `## Aplicado`. Si después se agrega o rehace una opción, vuelve a pasar por el revisor.
 - Al mostrar, una línea con lo que marcó el revisor y qué se arregló por eso.

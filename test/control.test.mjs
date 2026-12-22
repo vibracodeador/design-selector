@@ -128,7 +128,8 @@ test("la misma página con www, barra final o ancla; otra del mismo sitio, no", 
 test("la revisión dice si cada captura muestra lo que promete", () => {
   const l = { ...buena(), referencias: refs() }, texto = "## A1\n## A2\n## A3\n## Aplicado\n";
   assert.match(controlarRevision(l, texto).join("\n"), /## Referencias/);
-  assert.deepEqual(controlarRevision(l, "## Referencias\n- uno: sí\n" + texto), []);
+  assert.match(controlarRevision(l, "## Referencias\n- uno: sí\n" + texto).join("\n"), /## Distintas/);
+  assert.deepEqual(controlarRevision(l, "## Referencias\n- uno: sí\n## Distintas\nsí\n" + texto), []);
 });
 
 test("sin capturas no abre", () => {

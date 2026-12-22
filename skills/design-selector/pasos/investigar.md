@@ -5,6 +5,14 @@
 
 Nunca se inventan opciones sin mirar cómo se resuelve hoy.
 
+**Primero el banco:** `node S banco <palabras de la pieza>` dice qué referencias ya están capturadas (con su nombre,
+fuente y lo que muestran); las que sirven se traen con `banco usar <lámina> <nombres>` y no se capturan de nuevo. Este
+paso completo (agente Explore, capturas nuevas) es la **cadena completa** y va solo si es una página o un estilo nuevo,
+una pieza fuera del sistema, **falta alguna referencia en el banco** o el usuario pidió «más a fondo»
+(`pasos/rapido.md`). Las capturas nuevas las saca un agente `haiku` (mecánico: sin elegir ni escribir `muestra`/`toma`);
+mirarlas y escribirlas lo hace el armador. Cuando una referencia nueva está mirada y completa:
+`banco guardar <lámina> --piezas "<pieza>"`.
+
 ## 2a. Lo que el proyecto ya tiene: lo explora UN agente, no el chat principal
 
 Para saber qué hay en el código del proyecto (pantallas, componentes, textos, estados reales, scripts de QA, láminas

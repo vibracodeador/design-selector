@@ -11,13 +11,20 @@ real. El usuario elige una opción entera, marca cambios sueltos de varias (cada
 «Ninguna me sirve» o «Iterar» (otra vuelta partiendo de lo que marcó), y la elección queda en un archivo que Claude
 lee. A Figma o al código pasa solo la elegida.
 
+## Modo rápido (por defecto en las láminas) y cadena completa
+
+**El chat principal solo coordina; las láminas las arman y revisan agentes, con 3 opciones, una revisión y una lámina
+por chat.** Quién hace qué y con qué `model` (Haiku captura y mide sin juicio de diseño; Sonnet arma y otro Sonnet
+revisa; el chat principal no arma HTML ni lee imágenes), cuándo se pasa a la cadena completa y cómo van las
+correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe cada paso y lo ejecutan esos agentes.
+
 ## Dos modos
 
 - **Directo (el normal):** la skill diseña sola y muestra **una propuesta** (una lámina de una sola opción) con de
   dónde sale cada parte; el usuario la aplica o marca una parte para ver opciones de esa. Pregunta como mucho 2
   cosas que cualquiera puede contestar mirando (una app o página que le guste; el estilo, si el proyecto no tiene),
   nunca detalle de diseño (tamaños, bordes, espacios, letras). Leé `pasos/directo.md`.
-- **Opciones:** solo cuando el usuario quiere elegir («mostrame opciones», «dame alternativas», «comparemos», «¿cómo
+- **Opciones:** (rápido, 3 opciones, o cadena completa, 4 a 6) solo cuando el usuario quiere elegir («mostrame opciones», «dame alternativas», «comparemos», «¿cómo
   podría ser…?»), cuando marca partes de una propuesta para ver opciones, o para la estética. Es el camino de abajo.
 
 En los dos, lo mismo: nada inventado, referencias capturadas, revisor y `abrir` que controla.
@@ -37,6 +44,9 @@ node S investigar <nombre> [ref…]                       # captura las "referen
 node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera]   # captura de la parte visible + revisión automática
 node S foto <nombre> --opcion A1 --cuadros 6 --cada 400   # una tira de cuadros de lo que se mueve (después de que arranca su demo)
+node S banco [palabras…]                                 # el banco de referencias del proyecto: las ya capturadas, con nombre, fuente y lo que muestran (sin palabras: todas; nada que coincida = falta esa referencia, código 2)
+node S banco usar <nombre> <ref…>                        # trae esas referencias del banco a la lámina (archivos y lamina.json), sin capturar de nuevo
+node S banco guardar <nombre> [--piezas "a,b"]           # pasa al banco las referencias completas de la lámina (captura, tipo, muestra) para reusarlas
 node S sesion <nombre> <lámina> <lámina>… [--titulo "…"]   # junta láminas de una decisión cada una en pestañas; al final decide la sesión entera
 node S abrir <nombre>                                    # exige revision.md del revisor, revisa, levanta el servidor y la abre (lámina o sesión); imprime el link
 node S preparar                                          # instala Playwright y Chromium, una sola vez por máquina
@@ -81,7 +91,8 @@ node S parar                                             # apaga el servidor (de
   (mirada de verdad) y la referencia dice en `toma` (≤ 60 letras) qué se copió de ahí; la página lo pone junto a la
   captura y las pastillas dicen el origen real («Idea tuya», «Del sistema actual», «De <sitio>»), nunca «Con
   referencias». `abrir` no abre si falta (código 4).
-- **Opciones:** apuntar a 6, mínimo 2, todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
+- **Opciones:** **3 en el modo rápido** (una idea con duda del usuario cuenta como una de las 3); 4 a 6 solo en la cadena
+  completa (mínimo 2); todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
   ≤ 70 letras; `cambios` 2 a 6 renglones de ≤ 90, cada uno con sentido suelto; `pregunta` ≤ 220; ≥ 1 `fundamentos` con
   link por opción; todas con el link de su diseño real en `fuente`; una sola `recomendada`;
   nunca colores inventados ni emojis ni íconos de adorno.
@@ -96,11 +107,21 @@ node S parar                                             # apaga el servidor (de
   proponer otra fuente; nunca seguir como si nada. Los links que `abrir` no pudo comprobar también se le avisan.
 - **Mirar las capturas poco:** una `foto` (la parte visible, ~1440 × 900; la página entera solo con `--entera`, a
   pedido) y una mirada con la lista de revisión; cada captura mirada suma un paso entero al gasto.
-- **Revisar antes de mostrar, con un agente revisor:** toda lámina pasa por una revisión de diseño hecha por un
-  agente aparte (no por el chat que la armó), que deja `revision.md`; se aplica lo que marca. Cada problema de la
+- **Revisar antes de mostrar, UNA sola vez:** los detectores por script (los de la skill y, si el usuario tiene una de
+  revisión de diseño, los suyos, que corre el armador) más **un** agente revisor aparte (no el que armó la lámina,
+  nunca el chat principal), que mira la captura de cada opción contra las referencias y las reglas, comprueba que las
+  opciones sean distintas entre sí y ninguna genérica o inventada, y deja `revision.md`. Si marca algo, la lámina vuelve
+  al armador antes de mostrarse. No se suma una segunda revisión de otra skill sobre la misma lámina. Cada problema de la
   revisión automática también se arregla; un «aviso», salvo razón (y se le dice al usuario por qué). `abrir` se niega
-  con código 4 (lámina no investigada), 6 (falta la revisión del agente: sin salida, ni con `--igual`), 5 (problema
+  con código 4 (lámina no investigada), 6 (falta la revisión del agente, con sus secciones `## <id>`, `## Referencias`, `## Distintas` y `## Aplicado`: sin salida, ni con `--igual`), 5 (problema
   sin arreglar; `--igual` solo si es a propósito, y se le dice al usuario) o 7 (lámina animada con una opción sin `demo()`).
+- **Banco de referencias:** cada captura mirada queda guardada con su nombre, fuente y lo que muestra
+  (`banco guardar`) y se reusa en las láminas siguientes (`banco usar`): no se vuelve a investigar lo que ya está.
+  **La cadena completa** (Explore investiga, capturas nuevas, 4 a 6 opciones) va **solo si** es una página o un estilo
+  nuevo, una pieza fuera del sistema, **falta alguna referencia en el banco** o el usuario pide «más a fondo». Una falta
+  en el banco no se clasifica como «retoque» para evitar investigar.
+- **Una lámina por chat; las correcciones del usuario van a un agente nuevo** con la lámina anterior y el pedido, no al
+  chat principal (`pasos/rapido.md`).
 - **Lo descartado no vuelve:** lo que el usuario descartó (opción entera o característica) no se reusa en ninguna
   lámina siguiente, ni junto ni por separado. `leer` y `esperar` lo listan («DESCARTÓ»), `nueva` recuerda lo de las
   láminas anteriores y `descartes` lo lista todo.
@@ -111,10 +132,11 @@ node S parar                                             # apaga el servidor (de
 ## Camino de una decisión
 
 0. **¿Qué modo?** Si el usuario no pidió elegir, el directo: `pasos/directo.md` dice qué preguntar y sigue por estos
-   mismos pasos con una propuesta en lugar de opciones.
+   mismos pasos con una propuesta en lugar de opciones. Si pidió elegir: rápido (`pasos/rapido.md`) o, si cae en un
+   caso de la regla del banco, cadena completa. En ambos, cada paso de abajo lo hacen los agentes de `rapido.md`.
 1. **¿Hace falta una lámina?** (regla dura de arriba). Si el proyecto no tiene sistema de diseño ni `tokens` (`nueva`
    lo avisa) o el usuario pide cambiar cómo se ve, primero va la lámina de estética: leé `pasos/estetica.md`.
-2. **Investigar.** Leé `pasos/investigar.md`: lanzar UN agente `Explore` con `model: "sonnet"` y un pedido que
+2. **Investigar** (cadena completa, o lo que falta en el banco; en rápido: `banco` primero). Leé `pasos/investigar.md`: lanzar UN agente `Explore` con `model: "sonnet"` y un pedido que
    devuelva un inventario de ≤ 2k tokens del código del proyecto (archivos con línea, qué muestra cada uno, textos y
    estados reales, láminas anteriores); el chat principal solo abre un archivo puntual, por rango, si no alcanza. Después
    los diseños reales de afuera, productos conocidos y piezas de diseñadores (`fuentes.md`, `investigar`), y el

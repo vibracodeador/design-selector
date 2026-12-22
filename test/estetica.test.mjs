@@ -27,7 +27,7 @@ function armar(n) {
     fs.writeFileSync(path.join(d, "letras", `x-${o.id}.woff2`), "letra " + o.id);
   }
   // La revisión de diseño por agente que `abrir` exige
-  fs.writeFileSync(path.join(d, "revision.md"), "## E1\nnada\n## E2\nnada\n## Aplicado\nnada\n");
+  fs.writeFileSync(path.join(d, "revision.md"), "## E1\nnada\n## E2\nnada\n## Distintas\nsí\n## Aplicado\nnada\n");
   return d;
 }
 

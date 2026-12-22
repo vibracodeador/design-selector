@@ -79,7 +79,7 @@ una sola opción):
 2. Busca y captura diseños reales: productos conocidos y piezas de diseñadores en galerías con curaduría, más las
    guías para el comportamiento. Arranca por [`fuentes.md`](skills/design-selector/fuentes.md), ordenadas según lo
    que se decide (componentes, dashboards, formularios, landing pages, pantallas de app).
-3. Arma hasta 6 opciones con el mismo contenido, cada una con su rótulo y su fuente: el diseño real del que sale
+3. Arma 3 opciones (hasta 6 en la cadena completa) con el mismo contenido, cada una con su rótulo y su fuente: el diseño real del que sale
    (al menos 3 distintos por lámina). Si no hay uno para una opción, van menos opciones.
 4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo (y `abrir` otra vez: no te la
    abre si queda un problema), y el resto, un agente revisor con la lista de la skill (`abrir` no abre sin su
@@ -88,6 +88,13 @@ una sola opción):
    podés tocar **«Iterar»**: no elegís nada, le pedís otra vuelta partiendo de una opción (el botón de la barra de
    abajo, con lo que escribas en su campo) o de todo lo marcado (el del panel, con tus notas y los «Cambios generales»).
 6. Sigue solo con la elegida, o arma la lámina siguiente si pediste iterar.
+
+**Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Sonnet arma las 3 opciones con
+las capturas del **banco de referencias** (`laminas.mjs banco`: lo ya capturado queda guardado con su nombre y fuente y se
+reusa), otro Sonnet las revisa mirando cada opción (una sola revisión, que `abrir` exige) y un Haiku captura lo que
+falte. La cadena completa (investigar, capturas nuevas, 4 a 6 opciones) va solo para una página o un estilo nuevo, una
+pieza fuera del sistema, una referencia que falta en el banco o si pedís «más a fondo». Las correcciones van a un agente
+nuevo y es una lámina por chat. Detalle en [`pasos/rapido.md`](skills/design-selector/pasos/rapido.md).
 
 La zona donde se ve el diseño se agranda y se achica (botones + y −, **Ctrl o ⌘ con la rueda**, pellizco en la pantalla táctil, teclas + y −; el porcentaje lleva a tamaño real y «ajustar», o la tecla 0, a la vista entera) y se mueve libre en las dos direcciones: rueda o trackpad, barras de desplazamiento, o arrastrando con la **barra espaciadora** apretada o el botón del medio. El panel de la derecha no se mueve.
 
