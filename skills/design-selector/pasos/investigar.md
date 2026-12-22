@@ -71,6 +71,13 @@ bloquean: [fuentes.md](../fuentes.md).
   lo des por visto. Mirá la tira: que muestre el movimiento del tema y no el del primer ejemplo. Si la página
   bloquea o un paso no encuentra su selector, la salida lo dice (como con las capturas) y se le avisa al usuario. En la
   página de la lámina, esa referencia se ve como un video chico que se repite, sin sonido.
+  `grabar` también deja `referencias/<nombre>-animaciones.json`: cada animación CSS o Web Animations que corrió
+  (`document.getAnimations()`), con su segundo en el video, duración, demora, curva, repeticiones, keyframes y caja.
+  **La demo sale de esos números, no de estimarlos mirando la tira**; la tira sirve para ver qué elemento es cada una y
+  el orden. Lo que se mueve con JS cuadro a cuadro o en un canvas no aparece (la salida lo dice si no hay ninguna).
+  El video arranca después de la espera (`"espera"`, 2,5 s) y de sacar los carteles: **la entrada de la página queda
+  afuera**. Si la salida dice que hubo animaciones antes de que arranque, o lo que se decide es cómo aparece algo al
+  cargar, sumá `"desde": "carga"`: graba desde que se pide la página.
 - **La captura tiene que mostrar el patrón que se está decidiendo**: la pantalla o el componente, no el texto de un
   artículo ni un cartel de cookies. `investigar` acepta las cookies y saca los carteles (país, descuentos, chat) antes
   de capturar; si justo se estudia un cartel, `"carteles": false` en esa referencia. En notas de ayuda y artículos,

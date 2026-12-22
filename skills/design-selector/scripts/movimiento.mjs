@@ -103,6 +103,80 @@ function cursorEnVideo() {
   if (document.documentElement) poner(); else addEventListener("DOMContentLoaded", poner);
 }
 
+// Las animaciones CSS y Web Animations que corre la página (document.getAnimations(), mirado en cada cuadro): cuándo
+// arranca cada una, su duración, demora, curva, keyframes y dónde está. Son los números reales para la demo, en vez de
+// estimarlos a ojo desde la tira. Lo que se mueve con JS cuadro a cuadro (rAF, GSAP sin WAAPI) o en un canvas no
+// aparece: para eso queda la tira.
+function anotarAnimaciones() {
+  const vistas = new Set(), lista = [];
+  window.__dsAnimaciones = lista;
+  const nombre = el => {
+    if (!el || !el.tagName) return "?";
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += "#" + el.id;
+    if (el.classList?.length) s += "." + [...el.classList].slice(0, 3).join(".");
+    return s;
+  };
+  const corto = v => (typeof v === "string" && v.length > 100 ? v.slice(0, 100) + "…" : v);
+  const mirar = () => {
+    try {
+      for (const a of document.getAnimations()) {
+        const el = a.effect?.target, objetivo = el?.nodeType === 1 ? el : el?.element; // un pseudo-elemento trae .element
+        if (objetivo?.id === "__ds-cursor" || lista.length >= 150) continue;
+        const cual = a.animationName || a.transitionProperty || a.id || "waapi";
+        const clave = [nombre(objetivo), a.effect?.pseudoElement || "", cual, a.startTime ?? a.currentTime].join("|");
+        if (vistas.has(clave)) continue;
+        vistas.add(clave);
+        const tm = a.effect?.getComputedTiming?.() || {};
+        let keyframes = [], curva = tm.easing;
+        try {
+          const kf = a.effect.getKeyframes();
+          // En una animación CSS la curva (animation-timing-function) va en cada keyframe y la del efecto queda
+          // en «linear»: se toma la del primero.
+          if ((!curva || curva === "linear") && kf[0]?.easing) curva = kf[0].easing;
+          keyframes = kf.slice(0, 6).map(k => Object.fromEntries(Object.entries(k)
+            .filter(([p, v]) => p !== "composite" && p !== "computedOffset" && v != null && v !== "")
+            .map(([p, v]) => [p, corto(v)])));
+        } catch {}
+        const r = objetivo?.getBoundingClientRect?.();
+        lista.push({
+          ms: Math.round(typeof a.startTime === "number" ? a.startTime : performance.now()), // desde que empezó a cargar la página
+          tipo: a.animationName ? "css" : a.transitionProperty ? "transicion" : "waapi",
+          nombre: cual, elemento: nombre(objetivo) + (a.effect?.pseudoElement || ""),
+          texto: (objetivo?.innerText || "").trim().replace(/\s+/g, " ").slice(0, 40) || undefined,
+          // Una animación atada al scroll mide en % (un CSSNumericValue, no un número): va como texto, «100%».
+          duracion: typeof tm.duration === "number" ? tm.duration : String(tm.duration ?? ""),
+          scroll: a.timeline && a.timeline !== document.timeline ? true : undefined,
+          demora: typeof tm.delay === "number" ? tm.delay : String(tm.delay ?? ""), curva, repeticiones: tm.iterations, relleno: tm.fill,
+          direccion: tm.direction, caja: r ? [r.x, r.y, r.width, r.height].map(Math.round) : undefined, keyframes,
+        });
+      }
+    } catch {}
+    if (performance.now() < 20000) requestAnimationFrame(mirar);
+  };
+  requestAnimationFrame(mirar);
+}
+
+// Guarda <nombre>-animaciones.json con el segundo de cada animación en el video, y avisa (en `nota`, no es un error) si
+// hubo animaciones que terminaron antes de que arranque: la entrada de la página, que el video no muestra.
+async function guardarAnimaciones(pg, res, dir, nombre, inicioVideo, desdeCarga) {
+  const lista = await pg.evaluate(() => window.__dsAnimaciones || []).catch(() => null);
+  if (!lista) return;
+  for (const a of lista) a.segundo = +((a.ms - inicioVideo) / 1000).toFixed(2);
+  const f = `${nombre}-animaciones.json`;
+  fs.writeFileSync(path.join(dir, f), JSON.stringify({
+    url: res.url, inicioVideoMs: inicioVideo,
+    nota: "ms: desde que empezó a cargar la página; segundo: en el video (negativo = antes de que arranque). repeticiones null = sin fin; scroll = atada al scroll (duración en %). Solo CSS y Web Animations: lo que se mueve con JS cuadro a cuadro o en un canvas no está.",
+    animaciones: lista,
+  }, null, 1));
+  res.animaciones = f;
+  res.cuantasAnimaciones = lista.length;
+  const fin = a => a.ms + (a.demora || 0) + (Number.isFinite(a.duracion * a.repeticiones) ? a.duracion * a.repeticiones : Infinity);
+  const antes = lista.filter(a => fin(a) < inicioVideo).length;
+  if (antes && !desdeCarga) res.nota = `${antes} animaciones terminaron antes de que arranque el video (la entrada de la página): para verlas, "desde": "carga"`;
+  if (!lista.length) res.nota = "sin animaciones CSS ni Web Animations: si se mueve, es con JS o en un canvas; mirá la tira";
+}
+
 const centro = c => ({ x: c.x + c.width / 2, y: c.y + c.height / 2 });
 const nombreDe = p => { const [k] = Object.keys(p); return `${k}: ${typeof p[k] === "object" ? JSON.stringify(p[k]) : p[k]}`; };
 
@@ -154,14 +228,19 @@ async function grabarPagina(b, r, dir, nombre, { UA, sacarCarteles, idioma }) {
   const viewport = { width: r.ancho || 1280, height: r.alto || 800 };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ds-video-"));
   const pasos = r.grabar === true ? [{ esperar: 3000 }] : [].concat(r.grabar);
+  // "desde": "carga" graba desde que se pide la página, sin la espera: la entrada (lo que se anima al cargar) queda en
+  // el video. Sin eso arranca después de la espera y de sacar los carteles, en los pasos.
+  const desdeCarga = r.desde === "carga";
   const ctx = await b.newContext({ viewport, locale: idioma || undefined, userAgent: UA, recordVideo: { dir: tmp, size: viewport } });
   const tCrea = Date.now();
   const pg = await ctx.newPage();
-  let caja = null, tPasos = 0, bruto = null;
+  let caja = null, tPasos = 0, bruto = null, inicioVideo = 0;
   try {
     await ctx.addInitScript(cursorEnVideo);
+    await ctx.addInitScript(anotarAnimaciones);
+    const tCarga = Date.now();
     const resp = await pg.goto(r.url, { waitUntil: "domcontentloaded", timeout: 45000 });
-    await pg.waitForTimeout(r.espera ?? 2500);
+    if (!desdeCarga) await pg.waitForTimeout(r.espera ?? 2500);
     res.titulo = (await pg.title()).slice(0, 120);
     if (resp && resp.status() >= 400) res.aviso = `respondió ${resp.status()}: puede ser un bloqueo, mirá el video`;
     if (r.carteles !== false) {
@@ -179,9 +258,12 @@ async function grabarPagina(b, r, dir, nombre, { UA, sacarCarteles, idioma }) {
         caja = { x, y, w: Math.min(viewport.width - x, c.width + 2 * p), h: Math.min(viewport.height - y, c.height + 2 * p) };
       } catch { res.aviso = `ningún elemento visible con «${r.selector}»: el video es de la pantalla entera`; }
     }
-    tPasos = Date.now();
+    // El video arranca 0,2 s antes de los pasos (o de la carga): el mismo corte, en el reloj de la página.
+    tPasos = desdeCarga ? tCarga : Date.now();
+    inicioVideo = desdeCarga ? -200 : await pg.evaluate(() => performance.now()).then(v => Math.round(v) - 200, () => 0);
     await correrPasos(pg, pasos, tPasos, res);
     await pg.waitForTimeout(400);
+    await guardarAnimaciones(pg, res, dir, nombre, inicioVideo, desdeCarga);
   } catch (e) {
     res.error = "no cargó: " + String(e.message).split("\n")[0].slice(0, 160);
   }

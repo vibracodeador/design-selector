@@ -96,8 +96,9 @@ usá pointer events y dibujá vos lo que sigue al mouse).
    en vez de repetir el error). Con `?quieto=1` no arranca (lo usa `foto` al comparar).
 6. **Mostrar el movimiento que se decide, no el cursor**: la curva, la duración, cómo se corren los demás elementos
    (FLIP), a dónde cae. Si dos opciones se diferencian solo en cómo se mueve (resorte o lineal, 150 ms o 400 ms), la demo
-   de cada una hace **lo mismo** y cambia solo eso. Duraciones de interfaz: 100 a 300 ms para algo chico, hasta 500 para
-   algo grande ([NN/g](https://www.nngroup.com/articles/animation-duration/)); `transform` y `opacity`, no `left` ni `height`.
+   de cada una hace **lo mismo** y cambia solo eso. Si la opción sale de una referencia grabada, duración, demora, curva
+   y orden salen de su `referencias/<nombre>-animaciones.json` (`pasos/investigar.md`), no a ojo. Sin referencia:
+   duraciones de interfaz de 100 a 300 ms para algo chico, hasta 500 para algo grande ([NN/g](https://www.nngroup.com/articles/animation-duration/)); `transform` y `opacity`, no `left` ni `height`.
 
 ## `lamina.json`
 

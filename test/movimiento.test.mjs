@@ -111,11 +111,17 @@ test("grabar y video: la referencia queda en video recortado al elemento, con su
     <script>let q=0;document.getElementById("a").addEventListener("pointerdown",e=>{const el=e.target;el.setPointerCapture(e.pointerId);el.dataset.d=e.clientX});
     document.getElementById("a").addEventListener("pointermove",e=>{const el=e.target;if(el.dataset.d)el.style.left=(e.clientX-el.dataset.d)+"px"});
     document.getElementById("a").addEventListener("pointerup",e=>{delete e.target.dataset.d})</script>`;
+  // Una entrada: la tarjeta aparece al cargar (400 ms con su curva), antes de que una grabación común arranque.
+  const ENTRADA = `<style>@keyframes entra{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+    .tarjeta{margin:40px;width:300px;height:160px;background:#468;animation:entra .4s cubic-bezier(0.22,1,0.36,1) .1s both}</style>
+    <div class="tarjeta">Hola</div>`;
   l.referencias = [
     { nombre: "hover", url: pagina(CAJAS), selector: ".caja", grabar: [{ pasar: ".caja" }, { esperar: 500 }], espera: 200 },
     { nombre: "arrastre", url: pagina(CAJAS), grabar: [{ arrastrar: { de: "#a", a: "#z" } }], espera: 200 },
     { nombre: "largo", url: pagina(CAJAS), grabar: [{ esperar: 4000 }, { esperar: 4000 }], espera: 200 },
     { nombre: "malo", url: pagina(CAJAS), grabar: [{ clic: "#no-existe" }], espera: 200 },
+    { nombre: "entrada", url: pagina(ENTRADA), grabar: [{ esperar: 500 }], espera: 1200 },
+    { nombre: "entrada-carga", url: pagina(ENTRADA), grabar: [{ esperar: 1200 }], desde: "carga" },
   ];
   fs.writeFileSync(f, JSON.stringify(l));
   const r = correr("investigar", "ref");
@@ -125,6 +131,21 @@ test("grabar y video: la referencia queda en video recortado al elemento, con su
   for (const n of ["hover", "arrastre", "largo"]) assert.ok(fs.existsSync(ref(`${n}.webm`)), `${n}.webm`);
   assert.match(r.stdout, /malo:.*no pude hacer «clic: #no-existe»/);
   assert.match(r.stdout, /largo:.*pasan de 6 s/);
+
+  // Las animaciones de la página, con sus números: la transición del hover y la entrada al cargar.
+  const anims = n => JSON.parse(fs.readFileSync(ref(`${n}-animaciones.json`), "utf8")).animaciones;
+  const tr = anims("hover").find(a => a.tipo === "transicion" && a.elemento.startsWith("div.caja"));
+  assert.ok(tr, "anotó la transición del hover");
+  assert.equal(tr.duracion, 500);
+  assert.ok(tr.segundo >= 0, `la transición cae dentro del video (${tr.segundo} s)`);
+  assert.ok(!anims("hover").some(a => a.elemento.includes("__ds-cursor")), "el cursor dibujado no cuenta");
+  const en = anims("entrada").find(a => a.nombre === "entra");
+  assert.deepEqual([en.duracion, en.demora, en.curva], [400, 100, "cubic-bezier(0.22, 1, 0.36, 1)"]);
+  assert.ok(en.segundo < 0, `sin "desde", la entrada pasa antes del video (${en.segundo} s)`);
+  assert.match(r.stdout, /entrada:.*entrada-animaciones\.json \(\d+ animaciones\).*antes de que arranque el video.*"desde": "carga"/);
+  const enCarga = anims("entrada-carga").find(a => a.nombre === "entra");
+  assert.ok(enCarga.segundo >= 0 && enCarga.segundo < 1.5, `con "desde": "carga", la entrada queda en el video (${enCarga.segundo} s)`);
+  assert.doesNotMatch(r.stdout, /entrada-carga:.*antes de que arranque/);
 
   if (hayFfmpeg()) {
     const v = sobreVideo(ref("hover.webm"));

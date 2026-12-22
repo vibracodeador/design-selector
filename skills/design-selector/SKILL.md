@@ -89,7 +89,8 @@ node S parar                                             # apaga el servidor (de
   teclado: cada opción trae su `demo()` (un cursor dibujado lo hace solo, en bucle, con eventos de puntero reales) y se puede
   probar a mano; nunca un cuadro quieto ni el comportamiento nativo del navegador si no es lo que se propone (la «foto»
   del arrastre HTML5). Se arma con `nueva --animada` (`pasos/armar.md`). Las referencias de un movimiento van con
-  video (`"grabar"` o `"video"`, `pasos/investigar.md`) y se miran en su tira de cuadros, no en una captura quieta; y la
+  video (`"grabar"` o `"video"`, `pasos/investigar.md`) y se miran en su tira de cuadros, no en una captura quieta;
+  `grabar` deja además los tiempos y curvas reales de cada animación (`<nombre>-animaciones.json`), y la
   revisión mira la tira de cuadros de cada opción (`foto --cuadros`, `pasos/revisar.md`).
 - **Si una página no se puede leer** (bloqueo, login, 403, captura vacía), decírselo al usuario con el motivo y
   proponer otra fuente; nunca seguir como si nada. Los links que `abrir` no pudo comprobar también se le avisan.

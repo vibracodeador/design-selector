@@ -101,7 +101,8 @@ export async function investigar(l, solo) {
   let siguiente = 0;
   const trabajador = async () => { while (siguiente < refs.length) { const i = siguiente++; resultados[i] = await capturar(b, refs[i], dir); } };
   await Promise.all(Array.from({ length: Math.min(3, refs.length) }, trabajador));
-  for (const res of resultados) console.log(`${res.nombre}: ${res.error || [res.video, ...res.capturas].filter(Boolean).join(", ")}${res.aviso ? ` (${res.aviso})` : ""}`);
+  const anim = res => res.animaciones ? `${res.animaciones} (${res.cuantasAnimaciones} animaciones)` : null;
+  for (const res of resultados) console.log(`${res.nombre}: ${res.error || [res.video, ...res.capturas, anim(res)].filter(Boolean).join(", ")}${res.aviso ? ` (${res.aviso})` : ""}${res.nota ? ` [${res.nota}]` : ""}`);
   return hoja(b, dir, resultados);
 }
 
