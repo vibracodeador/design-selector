@@ -23,11 +23,11 @@ una transición, cómo se abre algo): cada opción se ve andando, en bucle, y se
   misma tarjeta tardó de 4 a 6 minutos (US$ 1,60 a 1,78; detalle en [docs/MEDICIONES.md](docs/MEDICIONES.md)). Rinde más al principio de un chat: en chats que ya venían largos, láminas
   parecidas gastaron de 2 a 5 veces más. Las opciones se arman livianas, para mirar y comparar, y solo la que elegís se
   termina de hacer. Se pueden tocar (flechas, teclado, panel táctil) antes de elegir.
-- **Cada opción sale de un diseño real, nunca inventado.** De la página o app de una marca conocida por su diseño, o
-  de la pieza de un diseñador o estudio con reputación (Dribbble, Behance, Mobbin, Godly, Siteinspire…). Se captura con
-  Playwright mostrando el patrón de verdad y se ve al lado de la opción, con el nombre del autor. Los sistemas de
-  diseño y las guías sostienen el comportamiento, pero de ahí no sale ninguna opción; la única que no viene de afuera
-  es la que traés vos. Una es la **recomendada**. «Estándar» aparece solo cuando un estándar publicado lo fija
+- **Cada opción dice de dónde sale, nunca inventada.** De piezas que tu producto ya tiene, de lo que traés vos o, para
+  una idea que el producto no tiene, de un diseño real: la página o app de una marca conocida por su diseño, o la pieza
+  de un diseñador o estudio con reputación (Dribbble, Behance, Mobbin, Godly, Siteinspire…), capturada con Playwright y
+  a la vista al lado de la opción, con el nombre del autor. Los sistemas de diseño y las guías sostienen el
+  comportamiento, pero de ahí no sale ninguna opción. Una es la **recomendada**. «Estándar» aparece solo cuando un estándar publicado lo fija
   (WAI-ARIA, Material, Apple HIG). Si falta algo de eso, la lámina no se abre.
 - **Con fundamentos.** Cada opción trae al menos un principio de diseño probado que la sostiene (leyes de UX,
   heurísticas de Nielsen, WCAG, Material, Apple HIG), con su link.
@@ -76,11 +76,12 @@ arma una propuesta sola; si querés elegir, «mostrame opciones para la paginaci
 una sola opción):
 
 1. Decide si hace falta preguntar (si una regla ya lo resuelve, no).
-2. Busca y captura diseños reales: productos conocidos y piezas de diseñadores en galerías con curaduría, más las
-   guías para el comportamiento. Arranca por [`fuentes.md`](skills/design-selector/fuentes.md), ordenadas según lo
-   que se decide (componentes, dashboards, formularios, landing pages, pantallas de app).
-3. Arma 4 opciones (hasta 6 en la cadena completa) con el mismo contenido, cada una con su rótulo y su fuente: el diseño real del que sale
-   (al menos 3 distintos por lámina). Si no hay uno para una opción, van menos opciones.
+2. Mira lo que tu producto ya tiene y, solo si una opción trae algo que no está ahí (o es un estilo nuevo, o lo pedís),
+   busca y captura diseños reales, con tope de 3 minutos. Arranca por
+   [`fuentes.md`](skills/design-selector/fuentes.md), ordenadas según lo que se decide (componentes, dashboards,
+   formularios, landing pages, pantallas de app).
+3. Arma 4 opciones (hasta 6 en la cadena completa) con el mismo contenido, cada una con su rótulo y su fuente. Si no
+   hay de dónde sacar una, van menos opciones.
 4. Saca una captura y la revisa antes de mostrártela: lo medible lo controla `foto` solo (y `abrir` otra vez: no te la
    abre si queda un problema), y el resto, un agente revisor con la lista de la skill (`abrir` no abre sin su
    revisión).
@@ -90,10 +91,9 @@ una sola opción):
 6. Sigue solo con la elegida, o arma la lámina siguiente si pediste iterar.
 
 **Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Sonnet arma las 4 opciones con
-las capturas del **banco de referencias** (`laminas.mjs banco`: lo ya capturado queda guardado con su nombre y fuente y se
-reusa), otro Sonnet las revisa mirando cada opción (una sola revisión, que `abrir` exige) y un Haiku captura lo que
-falte. La cadena completa (investigar, capturas nuevas, 4 a 6 opciones) va solo para una página o un estilo nuevo, una
-pieza fuera del sistema, una referencia que falta en el banco o si pedís «más a fondo». Las correcciones van a un agente
+las piezas de tu producto (y, si hace falta algo de afuera, con el **banco de referencias**, `laminas.mjs banco`: lo ya
+capturado queda guardado con su nombre y fuente y se reusa) y otro Sonnet las revisa mirando cada opción (una sola
+revisión). La cadena completa (investigar, 4 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Las correcciones van a un agente
 nuevo y es una lámina por chat. Detalle en [`pasos/rapido.md`](skills/design-selector/pasos/rapido.md).
 
 La zona donde se ve el diseño se agranda y se achica (botones + y −, **Ctrl o ⌘ con la rueda**, pellizco en la pantalla táctil, teclas + y −; el porcentaje lleva a tamaño real y «ajustar», o la tecla 0, a la vista entera) y se mueve libre en las dos direcciones: rueda o trackpad, barras de desplazamiento, o arrastrando con la **barra espaciadora** apretada o el botón del medio. El panel de la derecha no se mueve.
@@ -190,7 +190,8 @@ docs/MEDICIONES.md). Ask for it early in a chat: in chats that were already long
 similar boards cost 2 to 5 times as much. Options are built light, for comparing, and only the chosen one gets finished. Every option must cite the sources it was researched from and at least one proven design
 principle with its link, and one is recommended. An option is marked as the standard only when a published standard
 or platform guideline (WAI-ARIA, Material, Apple HIG) sets it. The board won't open until it's researched: at least two
-captured references, at most two options of Claude's own, most options backed by links, and no dead links.
+captured references for whatever comes from outside (options built from your product's own pieces need none), and no
+dead links.
 
 Every option is reviewed before you see it, with nothing else to install: the `foto` command checks each one at its
 real width for overflow, clipped text, text contrast (WCAG), tap targets (24 px, 44 on phones), icon-only buttons

@@ -1,7 +1,7 @@
 ---
 name: design-selector
 effort: medium
-description: 'Diseña una pantalla, un componente, un texto, una microinteracción o una animación sacando cada decisión de diseños reales con nombre, nunca inventados (la página o app de una marca conocida, o la pieza de un diseñador con reputación de Dribbble, Behance, Mobbin o Godly), capturados con Playwright, a la vista y controlados por un agente revisor. Por defecto diseña sola: pregunta como mucho dos cosas que cualquiera puede contestar (una app o página que le guste, el estilo mirando muestras), nunca tamaños, bordes ni letras, y muestra la propuesta con de dónde sale cada parte para aplicarla o pedir opciones de una parte. Si el usuario quiere elegir, arma láminas en HTML con las opciones lado a lado: elige una entera o marca cambios sueltos de varias, y solo lo elegido pasa a Figma o al código. Lo que se mueve se muestra andando en bucle, con las referencias en video. Usar cuando hay que diseñar o mejorar cómo se ve algo ("diseñá…", "hacelo más lindo", "mejorá el diseño", "que se vea profesional", "con otro estilo"), cuando el usuario quiere elegir ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar en Figma, y cuando hay que decidir cómo se mueve o responde algo ("¿cómo se anima?", "qué hace al pasar el mouse", "la transición", "el feedback al tocar"). En inglés: "design this", "make it look better", "show me options", "what could this look like", "compare designs", "pick a style", "how should it animate", "micro-interaction", "hover state".'
+description: 'Diseña una pantalla, un componente, un texto, una microinteracción o una animación sacando cada decisión de piezas que el producto ya tiene o de diseños reales con nombre, nunca inventados (la página o app de una marca conocida, o la pieza de un diseñador con reputación de Dribbble, Behance, Mobbin o Godly), capturados con Playwright, a la vista y controlados por un agente revisor. Por defecto diseña sola: pregunta como mucho dos cosas que cualquiera puede contestar (una app o página que le guste, el estilo mirando muestras), nunca tamaños, bordes ni letras, y muestra la propuesta con de dónde sale cada parte para aplicarla o pedir opciones de una parte. Si el usuario quiere elegir, arma láminas en HTML con las opciones lado a lado: elige una entera o marca cambios sueltos de varias, y solo lo elegido pasa a Figma o al código. Lo que se mueve se muestra andando en bucle, con las referencias en video. Usar cuando hay que diseñar o mejorar cómo se ve algo ("diseñá…", "hacelo más lindo", "mejorá el diseño", "que se vea profesional", "con otro estilo"), cuando el usuario quiere elegir ("mostrame opciones", "dame alternativas", "¿cómo podría ser…?", "comparemos", "armá variantes"), antes de dibujar en Figma, y cuando hay que decidir cómo se mueve o responde algo ("¿cómo se anima?", "qué hace al pasar el mouse", "la transición", "el feedback al tocar"). En inglés: "design this", "make it look better", "show me options", "what could this look like", "compare designs", "pick a style", "how should it animate", "micro-interaction", "hover state".'
 ---
 
 # design-selector: láminas de opciones en HTML
@@ -27,7 +27,7 @@ correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe c
 - **Opciones:** (rápido, 4 opciones, o cadena completa, 4 a 6) solo cuando el usuario quiere elegir («mostrame opciones», «dame alternativas», «comparemos», «¿cómo
   podría ser…?»), cuando marca partes de una propuesta para ver opciones, o para la estética. Es el camino de abajo.
 
-En los dos, lo mismo: nada inventado, referencias capturadas, revisor y `abrir` que controla.
+En los dos, lo mismo: nada inventado, referencias capturadas de lo que viene de afuera, revisor y `abrir` que controla.
 
 **Cómo se lee esta skill:** este archivo es el núcleo (pasos y reglas duras). El detalle de cada paso está en
 `pasos/` (al lado de este archivo): **leé cada archivo recién al llegar a ese paso**, entero y una sola vez, y no
@@ -81,8 +81,9 @@ node S parar                                             # apaga el servidor (de
   los orígenes: `usuario: …` (lo que trajo), `proyecto: …` (algo que ya existe en el producto: una pieza, un color, un
   componente) y links de diseños reales. Lo que viene de afuera cita al menos una referencia capturada de
   `"tipo": "producto"` (marca conocida por su diseño) o `"diseñador"` (con su `"autor"`); los sistemas, librerías y
-  guías sostienen el comportamiento pero no son de dónde sale una opción. Una opción hecha solo de lo del usuario y lo
-  del proyecto es válida sin referencia externa. **Una referencia se cita solo si su captura muestra lo que distingue a
+  guías sostienen el comportamiento pero no son de dónde sale una opción. **Una opción hecha solo de lo del usuario y lo
+  del proyecto es válida sin referencia externa y es el camino normal** (cuándo se busca afuera: `pasos/rapido.md`).
+  **Una referencia se cita solo si su captura muestra lo que distingue a
   la opción** (la idea principal): un color, un punto o un tamaño sueltos no se citan ni se buscan. «propia» no existe.
   El mínimo de 3 diseños reales por lámina cuenta solo las opciones de afuera (nunca más diseños que opciones de
   afuera). `abrir` lo controla (código 4). Lo del proyecto lo explora **un agente** (no el chat principal).
@@ -91,10 +92,10 @@ node S parar                                             # apaga el servidor (de
   (mirada de verdad) y la referencia dice en `toma` (≤ 60 letras) qué se copió de ahí; la página lo pone junto a la
   captura y las pastillas dicen el origen real («Idea tuya», «Del sistema actual», «De <sitio>»), nunca «Con
   referencias». `abrir` no abre si falta (código 4).
-- **Opciones:** **4 en el modo rápido** (una idea con duda del usuario cuenta como una de las 4); 4 a 6 solo en la cadena
+- **Opciones:** **4 en el modo rápido** (una idea con duda del usuario cuenta como una de las 4); 4 a 6 en la cadena
   completa (mínimo 2); todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
   ≤ 70 letras; `cambios` 2 a 6 renglones de ≤ 90, cada uno con sentido suelto; `pregunta` ≤ 220; ≥ 1 `fundamentos` con
-  link por opción; todas con el link de su diseño real en `fuente`; una sola `recomendada`;
+  link por opción; todas con su origen en `fuente`; una sola `recomendada`;
   nunca colores inventados ni emojis ni íconos de adorno.
 - **Si lo que se decide se mueve, cada opción lo muestra andando.** Arrastrar, abrir y cerrar, una transición, un hover, el
   teclado: cada opción trae su `demo()` (un cursor dibujado lo hace solo, en bucle, con eventos de puntero reales) y se puede
@@ -116,10 +117,8 @@ node S parar                                             # apaga el servidor (de
   con código 4 (lámina no investigada), 6 (falta la revisión del agente, con sus secciones `## <id>`, `## Referencias`, `## Distintas` y `## Aplicado`: sin salida, ni con `--igual`), 5 (problema
   sin arreglar; `--igual` solo si es a propósito, y se le dice al usuario) o 7 (lámina animada con una opción sin `demo()`).
 - **Banco de referencias:** cada captura mirada queda guardada con su nombre, fuente y lo que muestra
-  (`banco guardar`) y se reusa en las láminas siguientes (`banco usar`): no se vuelve a investigar lo que ya está.
-  **La cadena completa** (Explore investiga, capturas nuevas, 4 a 6 opciones) va **solo si** es una página o un estilo
-  nuevo, una pieza fuera del sistema, **falta alguna referencia en el banco** o el usuario pide «más a fondo». Una falta
-  en el banco no se clasifica como «retoque» para evitar investigar.
+  (`banco guardar`) y se reusa en las láminas siguientes (`banco usar`): no se vuelve a capturar lo que ya está. Un
+  banco sin la pieza no obliga a investigar (`pasos/rapido.md`).
 - **Una lámina por chat; las correcciones del usuario van a un agente nuevo** con la lámina anterior y el pedido, no al
   chat principal (`pasos/rapido.md`).
 - **Lo descartado no vuelve:** lo que el usuario descartó (opción entera o característica) no se reusa en ninguna
@@ -132,15 +131,14 @@ node S parar                                             # apaga el servidor (de
 ## Camino de una decisión
 
 0. **¿Qué modo?** Si el usuario no pidió elegir, el directo: `pasos/directo.md` dice qué preguntar y sigue por estos
-   mismos pasos con una propuesta en lugar de opciones. Si pidió elegir: rápido (`pasos/rapido.md`) o, si cae en un
-   caso de la regla del banco, cadena completa. En ambos, cada paso de abajo lo hacen los agentes de `rapido.md`.
+   mismos pasos con una propuesta en lugar de opciones. Si pidió elegir: rápido (`pasos/rapido.md`) o, con un estilo
+   nuevo o si pide «más a fondo», cadena completa. En ambos, cada paso de abajo lo hacen los agentes de `rapido.md`.
 1. **¿Hace falta una lámina?** (regla dura de arriba). Si el proyecto no tiene sistema de diseño ni `tokens` (`nueva`
    lo avisa) o el usuario pide cambiar cómo se ve, primero va la lámina de estética: leé `pasos/estetica.md`.
-2. **Investigar** (cadena completa, o lo que falta en el banco; en rápido: `banco` primero). Leé `pasos/investigar.md`: lanzar UN agente `Explore` con `model: "sonnet"` y un pedido que
-   devuelva un inventario de ≤ 2k tokens del código del proyecto (archivos con línea, qué muestra cada uno, textos y
-   estados reales, láminas anteriores); el chat principal solo abre un archivo puntual, por rango, si no alcanza. Después
-   los diseños reales de afuera, productos conocidos y piezas de diseñadores (`fuentes.md`, `investigar`), y el
-   estándar (paso 3, solo si lo hay de verdad).
+2. **Investigar** (`pasos/investigar.md`): lo que el producto ya tiene (en rápido lo mira el armador; en la cadena
+   completa, un agente `Explore`) y, solo en los casos de `pasos/rapido.md`, los diseños reales de afuera (`banco`
+   primero; productos conocidos y piezas de diseñadores, `fuentes.md`, `investigar`) y el estándar (paso 3, solo si lo
+   hay de verdad).
 3. **Estándar:** `pasos/investigar.md`, al final.
 4. **Armar las opciones y `lamina.json`:** `nueva`, y leé `pasos/armar.md` (la base de lámina, reglas de cada campo, fotos, íconos, formato del
    JSON, `marca`, `ancho`, `columnas`, `confirmacion`). El repo trae un ejemplo en `ejemplo/`.

@@ -1,7 +1,9 @@
 # Paso 4: armar las opciones y `lamina.json`
 
 **Leé:** este archivo, la `lamina.json` que dejó `nueva`, el `armar.mjs` que dejó `nueva` y la `estilo.css` de la lámina (el CSS de la base ya viene copiado: no lo releas).
-**No cargues:** otras láminas del proyecto, el código del proyecto, `<base>/lamina.mjs` (el resumen de sus helpers está acá), `investigar.md` y los demás pasos.
+**No cargues:** otras láminas del proyecto (salvo `armar.mjs` y `estilo.css` de la que sirve de armazón), `<base>/lamina.mjs` (el resumen de sus helpers está acá) ni los demás pasos. Del código del proyecto, solo las piezas que van en las opciones; `investigar.md`, solo si hay que buscar afuera.
+
+**Armazón:** si una lámina anterior del mismo producto ya muestra esa pantalla o pieza, después de `nueva` se traen de ella `DATOS`, `cuerpo()` y lo propio de su `estilo.css`, y se cambia solo lo que se decide ahora.
 
 ## Las opciones (4 en el modo rápido; 4 a 6 en la cadena completa; mínimo 2)
 
@@ -37,7 +39,6 @@
   de qué juego, según la línea «Íconos» de la ficha de la estética ([catálogo](../estilos/README.md#íconos)). Nunca
   emojis ni íconos de adorno (repetir el título con un dibujo no ayuda). Un botón que es solo un ícono lleva
   `aria-label` con lo que hace (`foto` lo controla).
-- **Al menos la mitad** de las opciones con links leídos en su `fuente`. Si no llegás, faltó investigar.
 - **Una sola** lleva `"recomendada": true`: la que Claude elegiría. Su razón tiene que estar en sus `cambios` y sus
   `fundamentos`.
 - La `pregunta` es corta (hasta 220 letras): qué se decide y qué mirar. El detalle de cada opción va en ella.

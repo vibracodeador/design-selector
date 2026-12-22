@@ -293,7 +293,7 @@ const descartesDelProyecto = () => [
 const QUE_SESION = {
   confirmo: "CONFIRMÓ lo elegido en cada lámina: seguí con eso",
   iterar: "ITERAR TODO (no confirmó): otra vuelta de todas las láminas, partiendo de lo que eligió o marcó en cada una",
-  nada: "NADA LE GUSTÓ: descartá esta vuelta entera (no reusar sus opciones) y volvé a investigar",
+  nada: "NADA LE GUSTÓ: descartá esta vuelta entera (no reusar sus opciones) y armá otra por rumbos distintos",
 };
 const noEligio = e => !e || !!e.iterar || (!e.opcion && !e.cambios?.length);
 const resumenSesion = s => {
@@ -533,10 +533,10 @@ try {
       if (!libres[1] || libres.length < 3) { console.error("uso: banco usar <lámina> <referencia> [referencia…]"); process.exit(1); }
       const r = usarBanco(libres[1], libres.slice(2));
       if (r.puestas.length) console.log(`Puestas en «${libres[1]}» (sin capturar): ${r.puestas.join(", ")}. Falta decir en "toma" qué se copia de cada una y citarla en la "fuente" de su opción.`);
-      if (r.faltan.length) { console.error(`No están en el banco: ${r.faltan.join(", ")}. Falta investigarlas (cadena completa).`); process.exit(2); }
+      if (r.faltan.length) { console.error(`No están en el banco: ${r.faltan.join(", ")}. Si hacen falta, se capturan (pasos/investigar.md).`); process.exit(2); }
     } else {
       const hay = buscarBanco(libres);
-      console.log(hay.length ? hay.map(lineaBanco).join("\n") : libres.length ? `El banco no tiene nada de «${libres.join(" ")}»: falta esa referencia, o sea cadena completa (pasos/investigar.md).` : "El banco está vacío.");
+      console.log(hay.length ? hay.map(lineaBanco).join("\n") : libres.length ? `El banco no tiene nada de «${libres.join(" ")}». Si la pieza ya existe en el producto no hace falta; si una opción trae algo que el producto no tiene, se captura (pasos/rapido.md).` : "El banco está vacío.");
       if (libres.length && !hay.length) process.exit(2);
     }
   } else if (cmd === "descartes") {

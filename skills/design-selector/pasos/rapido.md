@@ -14,8 +14,8 @@ contexto limpio.
 | Quién | Modelo | Qué hace | Qué NO hace |
 |---|---|---|---|
 | **Chat principal** | el del usuario | Escribe el pedido (~15 renglones), recibe link + resumen ≤ 10 renglones, corre `abrir` y `esperar`, muestra, aplica lo elegido. Meta: ≤ 20 pasos por lámina | Armar HTML, leer imágenes, investigar, revisar |
-| **Capturador** | `haiku` | Solo si falta una referencia: `investigar` y medir desbordes. Mecánico, **sin juicio de diseño** (no decide qué referencia sirve ni qué muestra) | Elegir, escribir `muestra`/`toma`, opinar |
-| **Armador** | `sonnet` (en cadena completa, `opus` en contexto limpio) | **Mira de verdad** las capturas del banco y las reglas de piezas antes de armar; arma el HTML con **4 opciones**; nombra de qué captura sale cada parte (`fuente`, `muestra`, `toma`); corre `foto` y los detectores por script y se corrige solo | Mostrar al usuario, revisarse a sí mismo |
+| **Capturador** | `haiku` | Solo si hay que capturar algo de afuera: `investigar` y medir desbordes. Mecánico, **sin juicio de diseño** (no decide qué referencia sirve ni qué muestra) | Elegir, escribir `muestra`/`toma`, opinar |
+| **Armador** | `sonnet` (en cadena completa, `opus` en contexto limpio) | **Mira de verdad** las piezas del producto, las capturas que use y las reglas antes de armar; arma el HTML con **4 opciones**; nombra de dónde sale cada parte (`fuente`; `muestra` y `toma` en cada referencia); corre `foto` y los detectores por script y se corrige solo | Mostrar al usuario, revisarse a sí mismo |
 | **Revisor** | `sonnet`, **agente aparte del armador** | Mira la lámina armada (una captura de cada opción) contra las referencias y las reglas; verifica que las 4 opciones sean **distintas entre sí** y ninguna genérica o inventada; escribe `revision.md` | Editar la lámina |
 
 El que arma nunca es el que revisa. **Una sola revisión** (los detectores por script del armador + este revisor):
@@ -23,37 +23,43 @@ reemplaza a la «revisión doble». Si el usuario tiene una skill de revisión d
 sus detectores por script los corre el armador y el resultado va a `revision.md`; su revisor de agente no se vuelve a
 lanzar sobre la misma lámina.
 
-## Cuándo es rápido y cuándo cadena completa
+## De dónde salen las opciones y cuándo se busca afuera
 
-**Rápido (por defecto):** retoques y elecciones dentro de un sistema ya decidido, con las referencias que **ya están
-en el banco** (`node S banco <palabras>`). No se investiga de nuevo: se reusan con `banco usar`.
+**Lo normal es no buscar afuera:** si la pieza ya existe en el producto, la opción se hace con `proyecto: <pieza y
+archivo>` y `usuario: <lo que trajo>`, sin captura. Un banco vacío no cambia nada.
 
-**Cadena completa (Explore investiga → capturas nuevas → 4 a 6 opciones), solo si:**
-- es una **página o un estilo nuevo**, o
-- es una **pieza que está fuera del sistema** de diseño del proyecto, o
-- **falta alguna referencia en el banco** (regla dura: si `banco <pieza>` no devuelve una referencia que muestre esa
-  pieza, es cadena completa; no se clasifica como «retoque» para evitar investigar), o
-- el usuario pide **«más a fondo»**.
+**Se busca afuera solo si:**
+- una opción trae una **idea que el producto no tiene**, o
+- es un **estilo nuevo** (`estetica.md`), o
+- **el usuario lo pide**.
 
-La cadena completa sigue `investigar.md` y `armar.md` tal cual (con el armador en `opus` en contexto limpio si el
-usuario quiere la calidad más alta); lo que cambia es que sus pasos también los hacen agentes, no el chat principal.
+Primero el banco (`node S banco <palabras>`, y `banco usar`); si no está, se captura, **con tope de 3 minutos**. Si en
+ese tiempo no sale, se cambia la opción: nada inventado, y una referencia se cita solo si muestra lo que la distingue.
+
+**Cadena completa** (Explore investiga → 4 a 6 opciones), solo con un **estilo nuevo** o si el usuario pide **«más a
+fondo»**: sigue `investigar.md` y `armar.md` (armador en `opus` en contexto limpio si quiere la calidad más alta), y
+sus pasos también los hacen agentes, no el chat principal.
 
 ## Pasos del chat principal (rápido)
 
-1. `node S banco <palabras de la pieza>` (una línea de salida por referencia; no abre imágenes). Si falta alguna
-   pieza → cadena completa. Si el usuario trajo una idea con duda, cuenta como **una** de las 4 opciones.
+1. `node S banco <palabras de la pieza>` (una línea de salida por referencia; no abre imágenes): dice qué hay ya
+   capturado por si alguna opción lo necesita. Si el usuario trajo una idea con duda, cuenta como **una** de las 4.
 2. Un agente **armador** (`model: "sonnet"`) con este pedido, completando lo de `<…>`:
 
 > Armá una lámina de design-selector de **4 opciones** sobre `<qué se decide>` en `<proyecto, ruta>`. Leé
 > `<carpeta de la skill>/SKILL.md` y los pasos `armar.md` y `revisar.md` (solo esos). Reglas del sistema que aplican:
-> `<rutas de las reglas de piezas o copiadas>`. Referencias del banco a usar: `<nombres>` (`banco usar <lámina> <nombres>`,
-> no las captures de nuevo). **Mirá de verdad** cada captura de esas referencias y las reglas antes de armar: no armes
-> desde el nombre. Cada parte de cada opción nombra la captura de la que sale (`fuente`, `muestra`, `toma`); nada
-> inventado. Las 4 opciones tienen que ser distintas entre sí (no la misma con otro color). Si falta una referencia que
-> necesitás, parás y lo decís: no inventes. Corré `foto` y los detectores por script y corregite. No abras la lámina ni
-> hagas commits. Contenido real: `<textos, datos y estados reales>`. Lo ya elegido, fuera de discusión: `<…>`. Lo
-> descartado (no vuelve): `<salida de descartes>`. Respondé en ≤ 10 renglones: nombre de la lámina, qué trae cada opción
-> y de qué referencia sale, y lo que no pudiste resolver.
+> `<rutas de las reglas de piezas o copiadas>`. Piezas del producto que ya existen (archivo y qué muestran):
+> `<…, o «buscalas vos»>`. Armazón: `<lámina anterior del mismo producto, o «ninguna»>`: después de `nueva`, traé de ella
+> `DATOS`, `cuerpo()` y lo propio de su `estilo.css` en vez de empezar de cero. Cada parte de cada opción dice de dónde
+> sale (`fuente`): lo del producto es `proyecto: <pieza y archivo>` y **no se busca afuera**. Solo para una idea que el
+> producto no tiene (o porque lo pide el usuario), una referencia: del banco (`banco usar`; hay `<nombres o «nada»>`) o
+> capturada en 3 minutos como mucho (`investigar.md`); si no sale, cambiá la opción. **Mirá de verdad** cada pieza y
+> cada captura antes de armar (`muestra`, `toma`); se cita solo si muestra lo que distingue a la opción; nada inventado.
+> Las 4 opciones tienen que ser distintas entre sí (no la misma con otro color). Corré `foto` y los detectores por script
+> y corregite. No abras la lámina ni hagas commits. Contenido real: `<textos, datos y estados reales>`. Lo ya elegido,
+> fuera de discusión: `<…>`. Lo descartado (no vuelve): `<salida de descartes>`. **Tope: 5 minutos (8 si hay que buscar
+> afuera)**: al llegar, entregá lo que esté listo y decí qué faltó. Respondé en ≤ 10 renglones: nombre de la lámina, qué
+> trae cada opción y de dónde sale, y lo que no pudiste resolver.
 
 3. Un agente **revisor** (`model: "sonnet"`, otro agente, nunca el armador) con el pedido de `revisar.md` (mira la
    captura de **cada** opción, no solo el HTML). Si marca algo, **la lámina vuelve al armador** (con `SendMessage`)
@@ -63,7 +69,7 @@ usuario quiere la calidad más alta); lo que cambia es que sus pasos también lo
    usuario: el link y una línea de qué se decide, más lo que marcó el revisor.
 5. Con la elección: `leer`, y se aplica **solo lo elegido** (con lo que ya hay en el código, sin releer láminas).
    Si pasa a Figma o al código, la revisión de diseño de esa pieza ya la hizo la lámina: no se repite.
-6. Si algo de lo elegido merece volver al banco (una referencia nueva, con su `muestra` y `toma`):
+6. Si se capturó una referencia nueva que vale la pena reusar (con su `muestra` y `toma`):
    `node S banco guardar <lámina> --piezas "<pieza>"`.
 
 ## Correcciones del usuario

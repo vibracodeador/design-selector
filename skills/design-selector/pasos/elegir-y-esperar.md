@@ -5,9 +5,9 @@
 
 ## 6. Mostrar y esperar
 
-`abrir <nombre>`. `abrir` **se niega (código 4)** si la lámina no está investigada: menos de 3 diseños reales con captura
-en `referencias/` (correr `investigar`), una referencia sin `tipo` (o de diseñador sin `autor`), una opción «propia» o
-que no cita ningún diseño real capturado, un link de `fuente`
+`abrir <nombre>`. `abrir` **se niega (código 4)** si la lámina no está investigada: opciones de afuera sin sus diseños
+reales capturados en `referencias/` (correr `investigar`), una referencia sin `tipo` (o de diseñador sin `autor`), una
+opción «propia» o sin origen, un link de `fuente`
 o `fundamentos` que no existe (404 o dominio que no resuelve), o si falta la recomendada, una fuente, el rótulo, los
 cambios o los fundamentos, o si el rótulo, un cambio o la pregunta son largos: completar y volver a abrir. Los links
 se comprueban solos (quedan en `referencias/enlaces.json` una semana); los que no se pudieron comprobar (403, bloqueo,
@@ -37,7 +37,7 @@ en cada lámina abajo (el mismo resumen de una lámina suelta):
   se aplica nada; se responde a la nota y se vuelve a mostrar esa lámina.
 - **«ITERAR TODO»**: otra vuelta de todas las láminas, partiendo de lo que eligió o marcó en cada una y del
   comentario general. Se rearman las láminas y se corre `sesion` de nuevo con el mismo nombre.
-- **«NADA LE GUSTÓ»**: ninguna opción de esa vuelta se reusa (`descartes` las lista); volver a investigar.
+- **«NADA LE GUSTÓ»**: ninguna opción de esa vuelta se reusa (`descartes` las lista); la vuelta nueva va por otros rumbos.
 
 Correr `sesion` de nuevo (otra vuelta) arranca de cero: solo cuentan las elecciones hechas desde ese momento; la
 decisión anterior queda en `historial.jsonl`. Si hay una decisión sin leer, se niega hasta `leer`.
@@ -53,9 +53,9 @@ cambios que no pueden ir juntos), se pregunta antes. La lámina queda como regis
 **Si `leer`/`esperar` dicen «ITERAR (no eligió)»** (`iterar: true`), el usuario no eligió: pidió otra vuelta. No se
 pasa nada a Figma ni al código: se arma la **lámina siguiente** (pasos 1 a 6, con otro nombre) partiendo de las
 opciones de `desde`, con sus cambios marcados y notas (`notas`, la `nota` de cada cambio y los `general`) como lo que
-hay que cambiar. Las nuevas opciones **no son la suma de lo marcado en una sola**: se buscan diseños nuevos
-(con referencias) que usen esas piezas, juntas o por separado, en layouts distintos entre sí; juntarlas todas en una
-va como una opción más solo si queda bien. Se investiga lo que falta para eso.
+hay que cambiar. Las nuevas opciones **no son la suma de lo marcado en una sola**: usan esas piezas, juntas o por
+separado, en layouts distintos entre sí (afuera se busca solo en los casos de `rapido.md`); juntarlas todas en una
+va como una opción más solo si queda bien.
 
 **Lo descartado no se reusa**, en ninguna lámina siguiente (ni de iterar ni de otra pregunta): ni la opción entera
 (su layout, su referencia) ni la característica suelta, juntas o por separado. `leer`/`esperar` lo listan bajo

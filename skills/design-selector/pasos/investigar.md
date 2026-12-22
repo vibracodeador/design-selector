@@ -1,21 +1,20 @@
 # Pasos 2 y 3: investigar antes de dibujar
 
-**Leé:** este archivo, `fuentes.md` (por dónde empezar) y el inventario que devuelve el agente Explore.
-**No cargues:** el código del proyecto (lo trae el agente, nunca el chat principal), láminas anteriores enteras (solo su `eleccion.json` si importa lo ya elegido), capturas de página entera, `armar.md` y los demás pasos.
+**Leé:** este archivo y `fuentes.md` (por dónde empezar); en la cadena completa, también el inventario del agente Explore.
+**No cargues:** láminas anteriores enteras (solo su `eleccion.json` si importa lo ya elegido), capturas de página entera ni los demás pasos. El chat principal no lee el código del proyecto.
 
 Nunca se inventan opciones sin mirar cómo se resuelve hoy.
 
 **Primero el banco:** `node S banco <palabras de la pieza>` dice qué referencias ya están capturadas (con su nombre,
-fuente y lo que muestran); las que sirven se traen con `banco usar <lámina> <nombres>` y no se capturan de nuevo. Este
-paso completo (agente Explore, capturas nuevas) es la **cadena completa** y va solo si es una página o un estilo nuevo,
-una pieza fuera del sistema, **falta alguna referencia en el banco** o el usuario pidió «más a fondo»
-(`pasos/rapido.md`). Las capturas nuevas las saca un agente `haiku` (mecánico: sin elegir ni escribir `muestra`/`toma`);
+fuente y lo que muestran); las que sirven se traen con `banco usar <lámina> <nombres>` y no se capturan de nuevo.
+Afuera se busca solo en los casos de `pasos/rapido.md` y **en 3 minutos como mucho**: si no sale, se cambia la opción.
+Las capturas nuevas puede sacarlas un agente `haiku` (mecánico: sin elegir ni escribir `muestra`/`toma`);
 mirarlas y escribirlas lo hace el armador. Cuando una referencia nueva está mirada y completa:
 `banco guardar <lámina> --piezas "<pieza>"`.
 
-## 2a. Lo que el proyecto ya tiene: lo explora UN agente, no el chat principal
+## 2a. Lo que el proyecto ya tiene: lo mira un agente, no el chat principal
 
-Para saber qué hay en el código del proyecto (pantallas, componentes, textos, estados reales, scripts de QA, láminas
+En el modo rápido lo mira el armador (las piezas que van en las opciones). En la cadena completa, para saber qué hay en el código del proyecto (pantallas, componentes, textos, estados reales, scripts de QA, láminas
 anteriores, reglas de diseño) **no leas archivos desde el chat principal** (`sed`, `Read`, `grep` de a uno: en una
 lámina real llegaron a ~55k tokens en 40 llamadas, y cada paso relee todo el chat). Lanzá **un solo** agente `Explore`
 con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`):
@@ -35,12 +34,12 @@ con `model: "sonnet"` y un pedido con este molde (completá lo que va entre `<>`
 
 ## 2b. Cómo lo resuelven afuera: diseños reales con nombre
 
-**Cada opción sale de un diseño real**: la página o app de una marca conocida por su diseño (`"tipo": "producto"`) o
+**Lo que el producto no tiene sale de un diseño real**: la página o app de una marca conocida por su diseño (`"tipo": "producto"`) o
 la pieza de un diseñador o estudio con nombre (`"tipo": "diseñador"`, con `"autor"`), capturada. Nunca de la
 documentación de una librería o un sistema de diseño (`"sistema"`) ni de una guía (`"guia"`): esas sostienen el
 comportamiento y los `fundamentos`, no la forma. **Nada inventado**: si para una opción no hay un diseño real del que
 salga, esa opción no va (van menos opciones). Una opción puede juntar piezas de dos diseños reales, y cita los dos.
-Mínimo por lámina: 3 diseños reales distintos. Dónde buscarlos (galerías de diseñadores, productos por rubro) y cuáles
+Con opciones de afuera, hasta 3 diseños reales distintos (uno por cada una, si son menos de 3). Dónde buscarlos (galerías de diseñadores, productos por rubro) y cuáles
 bloquean: [fuentes.md](../fuentes.md).
 
 - **Primero por pieza, después por rubro.** Partí lo que se decide en sus piezas (un reproductor en vertical, un aviso,
@@ -102,8 +101,8 @@ bloquean: [fuentes.md](../fuentes.md).
   referencia: el detalle es del proyecto (`proyecto: …`) o del usuario (`usuario: …`). Buscar referencias es para lo que
   viene de afuera; una opción hecha de lo del usuario y lo que el producto ya tiene no la necesita.
 - **Cada link de una `fuente` tiene su referencia con captura**, y cada referencia la usa alguna opción: `abrir` no abre
-  si falta (código 4), ni si una opción de afuera no cita ningún diseño real capturado, ni con menos de 3 diseños reales (solo se cuentan
-  las opciones de afuera: sin ninguna, no se pide ninguno). Si la
+  si falta (código 4), ni si una opción de afuera no cita ningún diseño real capturado, ni con menos diseños reales que
+  opciones de afuera (con tope 3; sin ninguna de afuera, no se pide ninguno). Si la
   página no se deja capturar, `"sinCaptura": "<motivo>"`: se muestra «Sin captura» con el motivo, y no cuenta como
   diseño real ni para el mínimo.
 - Si una página no se puede leer (bloqueo, login, 403, captura vacía), **decírselo al usuario** con el motivo y

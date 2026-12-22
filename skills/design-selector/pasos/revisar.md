@@ -76,7 +76,7 @@ Después de `foto` y de arreglar lo que marcó, **un Agent aparte** (en primer p
 opción mirando **la captura de cada una** (no solo el HTML) contra las referencias y las reglas del sistema. No la hace
 quien armó la lámina ni el chat principal. Además de la lista, comprueba que **las opciones sean distintas entre sí**
 (no la misma con otro color) y que **ninguna sea genérica ni inventada** (cada parte sale de una captura que la
-muestra); si falla, la lámina vuelve al armador antes de mostrarse. Brief (el pedido de abajo ya incluye esto): Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
+muestra o de una pieza del producto que existe); si falla, la lámina vuelve al armador antes de mostrarse. Brief (el pedido de abajo ya incluye esto): Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
 
 > Revisá la lámina `<carpeta de la lámina>` (opciones `<A1…An>`: `<A1>.html`…, `estilo.css`, `armar.mjs`, y en
 > `lamina.json` qué propone cada una). Para verlas: `node <S> foto <nombre> --opcion <id> --salida <carpeta>/revision-<id>.png`,
@@ -90,7 +90,8 @@ muestra); si falla, la lámina vuelve al armador antes de mostrarse. Brief (el p
 > en `lamina.json` y lo que dice su `"toma"` (punto 11), y que la opción que la cita use de verdad ese patrón y no atribuya
 > a la referencia cambios que ahí no están: va en una sección `## Referencias`, un renglón por referencia («sí» o qué falta).
 > Sección `## Distintas`: ¿las opciones son distintas entre sí (qué las separa, a la vista) y ninguna es genérica o
-> inventada, es decir, sin captura que muestre lo que propone? Un renglón por opción. No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
+> inventada, es decir, sin captura que muestre lo que propone ni pieza del producto que exista (abrí el archivo que dice
+> su `proyecto:`)? Un renglón por opción. No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
 > por opción (lo que está mal, con medida y selector o función a cambiar, y el número de punto de la lista) y
 > respondé en ≤ 15 renglones con los arreglos.
 

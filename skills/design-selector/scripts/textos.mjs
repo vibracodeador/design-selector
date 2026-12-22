@@ -32,7 +32,7 @@ export const TEXTOS = {
     comentario: "Comentario general", comentarioPh: "Lo que va para toda la sesión (opcional)",
     confirmo: "Confirmo lo elegido", iterarTodo: "Iterar todo", nadaGusto: "Nada me gustó",
     confirmoTitulo: "Claude sigue con lo que elegiste en cada lámina", iterarTodoTitulo: "Claude arma otra vuelta de todas las láminas, partiendo de lo que marcaste en cada una",
-    nadaGustoTitulo: "Claude descarta esta vuelta entera y vuelve a investigar", faltaElegir: "Para confirmar, falta elegir o dejar una nota en",
+    nadaGustoTitulo: "Claude descarta esta vuelta entera y arma otra por rumbos distintos", faltaElegir: "Para confirmar, falta elegir o dejar una nota en",
     confirmaste: "Confirmaste lo elegido", pedisteIterarTodo: "Pediste iterar todo", nadaTeGusto: "Marcaste que nada te gustó",
     siguienteLamina: "Siguiente: ", todasElegidas: "Respondiste en todas: falta decidir la sesión",
     // La propuesta del modo directo: una sola opción, que se aplica o de la que se piden opciones por partes
@@ -71,7 +71,7 @@ export const TEXTOS = {
     comentario: "General comment", comentarioPh: "What applies to the whole session (optional)",
     confirmo: "Confirm what I chose", iterarTodo: "Iterate on everything", nadaGusto: "I liked none of it",
     confirmoTitulo: "Claude goes on with what you chose in each board", iterarTodoTitulo: "Claude builds another round of every board, starting from what you ticked in each",
-    nadaGustoTitulo: "Claude drops this whole round and researches again", faltaElegir: "To confirm, you still have to choose or leave a note in",
+    nadaGustoTitulo: "Claude drops this whole round and builds another in different directions", faltaElegir: "To confirm, you still have to choose or leave a note in",
     confirmaste: "You confirmed your choices", pedisteIterarTodo: "You asked to iterate on everything", nadaTeGusto: "You marked that you liked none of it",
     siguienteLamina: "Next: ", todasElegidas: "You answered in every board: now decide the session",
     directo: { elegir: "Apply", elegida: "Applied", ningunaSirve: "I don't like it", iterarMarcado: "Show options for what's ticked",

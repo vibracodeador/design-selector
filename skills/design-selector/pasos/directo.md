@@ -7,7 +7,7 @@ escribe el pedido, corre `abrir` y `esperar` y aplica; el armador arma la propue
 
 La mayoría de los que piden un diseño no son diseñadores: quieren que se vea bien y les da igual el tamaño de los botones
 o si las esquinas son redondas. Preguntarles eso es pasarles el trabajo. En este modo la skill decide el detalle sola, y
-lo decide igual que en el modo opciones: cada cosa sale de un diseño real capturado, con su fuente y su revisor. Solo
+lo decide igual que en el modo opciones: cada cosa sale de una pieza del producto o de un diseño real capturado, con su fuente y su revisor. Solo
 pregunta lo que alguien que no diseña puede contestar mirando, y que cambia lo que consigue.
 
 ## Qué se pregunta y qué no
@@ -29,15 +29,15 @@ pregunta lo que alguien que no diseña puede contestar mirando, y que cambia lo 
 
 ## El camino
 
-1. **Investigar** (`investigar.md`): el agente del proyecto y los diseños reales de afuera, por pieza, con `investigar`.
-   Mínimo 3 diseños reales distintos, como siempre: la propuesta junta lo mejor de cada uno para cada parte.
+1. **Investigar** (`investigar.md`): lo que el producto ya tiene y, solo en los casos de `rapido.md` (con su tope), los
+   diseños reales de afuera, por pieza: la propuesta junta lo mejor para cada parte.
 2. **Armar la propuesta** con `node S nueva <nombre> <letra> 1 --directo` (`armar.md`): una sola opción, `"directo":
    true`. Diferencias con una opción del modo opciones:
    - `rotulo`: qué es la propuesta («Lista de gastos con el total grande arriba»).
    - `cambios`: **las partes de la propuesta, en palabras del usuario** (2 a 6, ≤ 90 letras), cada una con el diseño
-     del que sale: «El total del mes grande arriba, como en Monzo». Cada renglón es lo que el usuario puede marcar
+     del que sale (o la pieza del producto): «El total del mes grande arriba, como en Monzo». Cada renglón es lo que el usuario puede marcar
      para pedir opciones de esa parte; con `marca` se resalta en la muestra.
-   - `fuente`: los links de todos los diseños reales de los que sale; `fundamentos` como siempre. Sin `recomendada`.
+   - `fuente`: los orígenes de todas las partes (`proyecto: …`, `usuario: …`, links); `fundamentos` como siempre. Sin `recomendada`.
    - `pregunta`: una frase, «Esto es lo que propongo. Aplicalo, o marcá una parte para ver opciones».
 3. **Revisar** (`revisar.md`): `foto` y el agente revisor, iguales. `abrir` controla la propuesta como cualquier
    lámina (referencias capturadas, `muestra`, fuentes, revisión).

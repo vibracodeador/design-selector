@@ -36,12 +36,12 @@ test("guardar pasa al banco solo lo completo; buscar lo encuentra; usar lo trae 
   assert.match(r.stdout, /Sin captura: sin captura/);
   assert.ok(fs.existsSync(path.join(raiz, "laminas", "_banco", "notion-filtros", "notion-filtros.png")));
 
-  // buscar: por pieza y sin tildes; lo que no hay sale con código 2 (falta esa referencia = cadena completa)
+  // buscar: por pieza y sin tildes; lo que no hay sale con código 2 (esa referencia no está capturada)
   r = correr("banco", "FILTROS");
   assert.match(r.stdout, /Notion filtros \[producto\] https:\/\/notion\.so\/x/);
   r = correr("banco", "calendario");
   assert.equal(r.status, 2);
-  assert.match(r.stdout, /cadena completa/);
+  assert.match(r.stdout, /pasos\/rapido\.md/);
 
   // usar en otra lámina: copia el archivo y la referencia, sin capturar
   assert.equal(correr("nueva", "dos", "B", "2").status, 0);
