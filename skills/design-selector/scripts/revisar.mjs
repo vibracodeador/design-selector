@@ -168,6 +168,24 @@ export function revisarPagina() {
   return out;
 }
 
+// Corre dentro de la página de una opción: de los selectores de "marca" (null = renglón sin marca), cuáles no señalan
+// nada que se vea en la muestra quieta.
+export function marcasSinElemento(marcas) {
+  const W = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+  const aLaVista = e => {
+    const r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.right + scrollX > 0 && r.bottom + scrollY > 0 && r.left + scrollX < W &&
+      e.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  };
+  return marcas.flatMap((sel, i) => {
+    if (!sel) return [];
+    let els;
+    try { els = [...document.querySelectorAll(sel)]; } catch { return [{ i, motivo: "no es un selector CSS válido" }]; }
+    if (!els.length) return [{ i, motivo: "no encuentra ningún elemento en la muestra" }];
+    return els.some(aLaVista) ? [] : [{ i, motivo: "solo encuentra elementos que no se ven en la muestra quieta" }];
+  });
+}
+
 // Corre la revisión en cada documento y la arma en texto. `docs`: [{ id, frame }].
 export async function revisar(docs) {
   const res = [];

@@ -1,7 +1,7 @@
 // Pruebas del control de `abrir`: qué lámina se deja mostrar y cuál no.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { controlarFuentes, controlarReferencias, controlarRevision, mismaPagina, juzgar, comprobarEnlaces, enlacesDe } from "../skills/design-selector/scripts/control.mjs";
+import { controlarFuentes, controlarReferencias, controlarRevision, controlarMarcas, mismaPagina, juzgar, comprobarEnlaces, enlacesDe } from "../skills/design-selector/scripts/control.mjs";
 
 const fund = [{ nombre: "Ley de Jakob", texto: "La gente espera que funcione como los sitios que ya usa.", url: "https://lawsofux.com/jakobs-law/" }];
 const op = (id, fuente, extra = {}) => ({ id, rotulo: `Opción ${id}`, fuente, cambios: ["Una cosa que trae", "Otra cosa que trae"], fundamentos: fund, ...extra });
@@ -164,12 +164,12 @@ test("falta la recomendada, o hay dos", () => {
 test("rótulo, cambios, pregunta y fundamentos con sus topes", () => {
   const l = buena();
   l.opciones[0].rotulo = "x".repeat(71);
-  l.opciones[1].cambios = ["uno solo"];
+  l.opciones[1].cambios = ["1", "2", "3", "4", "5", "6", "7"];
   l.opciones[2].fundamentos = [{ nombre: "Sin link", texto: "algo" }];
   l.pregunta = "p".repeat(221);
   const f = controlarFuentes(l, { capturadas: 2 }).join("\n");
   assert.match(f, /A1: el "rotulo" tiene 71/);
-  assert.match(f, /A2: "cambios" lleva de 2 a 6/);
+  assert.match(f, /A2: "cambios" lleva los renglones útiles/);
   assert.match(f, /A3: falta "fundamentos"/);
   assert.match(f, /la "pregunta" tiene 221/);
 });
@@ -180,8 +180,9 @@ test("un cambio puede ser un texto o { texto, marca }: los dos cuentan igual", (
   assert.deepEqual(controlarFuentes(l, { capturadas: 2 }), []);
   l.opciones[0].cambios = [{ texto: "x".repeat(91), marca: ".a" }, { texto: "ok", marca: ".b" }];
   assert.match(controlarFuentes(l, { capturadas: 2 }).join("\n"), /A1: el cambio .* tiene 91 letras/);
+  // Un solo renglón útil vale: no se completa para llegar a un número
   l.opciones[0].cambios = [{ texto: "solo", marca: ".a" }];
-  assert.match(controlarFuentes(l, { capturadas: 2 }).join("\n"), /A1: "cambios" lleva de 2 a 6/);
+  assert.doesNotMatch(controlarFuentes(l, { capturadas: 2 }).join("\n"), /A1: "cambios"/);
 });
 
 test("un link muerto no abre; uno dudoso sí", () => {
@@ -222,4 +223,14 @@ test("comprobarEnlaces usa la cache y pide solo lo que falta", async () => {
 
 test("enlacesDe junta fuentes y fundamentos sin repetir", () => {
   assert.deepEqual(enlacesDe(buena()).sort(), ["https://dribbble.com/shots/1-barra", "https://ejemplo.com/a", "https://lawsofux.com/jakobs-law/", "https://otro.com/b"]);
+});
+
+test("un renglón sin marca se nombra con su opción y su número, también en una confirmación", () => {
+  const o = { id: "A1", cambios: [{ texto: "Con marca", marca: ".a" }, "Sin marca", { texto: "Vacía", marca: " " }] };
+  const f = controlarMarcas({ confirmacion: true, opciones: [o] });
+  assert.equal(f.length, 2);
+  assert.match(f[0], /^A1, renglón 2 \(«Sin marca»\): no tiene "marca"/);
+  assert.match(f[1], /^A1, renglón 3 /);
+  // Ya leída: los textos en "cambios" y los selectores en "marcas"
+  assert.deepEqual(controlarMarcas({ opciones: [{ id: "A1", cambios: ["x"], marcas: [".a"] }] }), []);
 });

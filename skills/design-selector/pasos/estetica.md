@@ -1,6 +1,6 @@
 # Estética
 
-**Leé:** este archivo, `estilos/README.md` (la tabla) y la ficha `.md` + `.tokens.css` de los 4 a 6 estilos que sirven para el rubro.
+**Leé:** este archivo, `estilos/README.md` (la tabla) y la ficha `.md` + `.tokens.css` de los estilos (3, hasta 6) que sirven para el rubro.
 **No cargues:** las fichas de los demás estilos, láminas anteriores, el código del proyecto, otros pasos.
 
 Se lee solo si el proyecto no tiene sistema de diseño (`nueva` lo avisa) o si el usuario quiere cambiar cómo se ve.
@@ -14,7 +14,7 @@ se tiene que ver.
 - **Preguntas (1 o 2, con AskUserQuestion):** qué es y para quién, solo si no sale del proyecto; y **cómo se tiene que
   sentir**, con 3 o 4 opciones sacadas de la tabla de [estilos/README.md](../estilos/README.md) para ese rubro, en
   palabras del usuario («de toda la vida», «moderno y prolijo»), no nombres de estilos. Nada más.
-- **La lámina de estética:** 4 a 6 estilos del [catálogo](../estilos/README.md) que sirvan para ese rubro y esa
+- **La lámina de estética:** 3 estilos (hasta 6 si los 6 sirven) del [catálogo](../estilos/README.md) que sirvan para ese rubro y esa
   sensación (nunca uno de su columna «No va para»), aplicados a **la primera pantalla real del proyecto**: su
   contenido, sus datos y sus fotos, iguales en todas; cambia solo la estética. Cada opción lleva:
   - `<id>.tokens.css`: la plantilla del estilo copiada y **adaptada al proyecto** (el acento con el color de la marca si

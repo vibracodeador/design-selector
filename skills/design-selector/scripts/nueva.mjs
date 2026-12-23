@@ -26,7 +26,7 @@ export function nuevaLamina(n, letra, cant, { ancho = ANCHO, idioma, animada, di
   const iconos = path.join(BASE, "iconos.json");
   if (!fs.existsSync(iconos)) fs.writeFileSync(iconos, "{}\n");
 
-  const opciones = Array.from({ length: +cant }, (_, i) => ({ id: `${letra}${i + 1}`, rotulo: directo ? "La propuesta, en pocas palabras" : "Qué la distingue, en pocas palabras", cambios: directo ? ["Una parte, en palabras del usuario, y de qué diseño sale", "…"] : ["Qué trae que las otras no", "…"], fundamentos: [{ nombre: "", texto: "", url: "" }], fuente: "" }));
+  const opciones = Array.from({ length: +cant }, (_, i) => ({ id: `${letra}${i + 1}`, rotulo: directo ? "La propuesta, en pocas palabras" : "Qué la distingue, en pocas palabras", cambios: [{ texto: directo ? "Una parte, en palabras del usuario, y de qué diseño sale" : "Qué trae que las otras no", marca: "" }], fundamentos: [{ nombre: "", texto: "", url: "" }], fuente: "" }));
   fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify({ titulo: `${letra} · `, pregunta: "", ...(idioma ? { idioma } : {}), ...(animada ? { animada: true } : {}), ...(directo ? { directo: true } : {}), ancho: Number(ancho), referencias: [], opciones }, null, 2));
   for (const o of opciones) fs.writeFileSync(path.join(d, `${o.id}.html`), `<!-- ${o.id}: lo escribe armar.mjs -->\n`);
 

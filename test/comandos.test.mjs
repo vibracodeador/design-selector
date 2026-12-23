@@ -24,8 +24,8 @@ function completar(n, idioma, { revision = REVISION } = {}) {
     titulo: "A · Botón de pagar", pregunta: "¿Dónde va el botón?", idioma,
     referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", toma: "La forma de la barra", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", toma: "La forma de la barra", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", toma: "La forma de la barra", muestra: "La tercera forma, entera" }],
     opciones: [
-      { id: "A1", rotulo: "Botón abajo, ancho completo", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
-      { id: "A2", rotulo: "Botón a la derecha", fuente: "como https://tres.example", cambios: ["A la derecha", "Más chico"], fundamentos: fund },
+      { id: "A1", rotulo: "Botón abajo, ancho completo", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: [{ texto: "Ancho completo", marca: "body > *" }, { texto: "Fijo abajo", marca: "body > *" }], fundamentos: fund },
+      { id: "A2", rotulo: "Botón a la derecha", fuente: "como https://tres.example", cambios: [{ texto: "A la derecha", marca: "body > *" }, { texto: "Más chico", marca: "body > *" }], fundamentos: fund },
     ],
   });
   fs.writeFileSync(f, JSON.stringify(l));

@@ -80,6 +80,8 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 .cambio:has(input[type=checkbox]:checked) .cnota{display:block}
 .cnota::placeholder,.campo input::placeholder{color:var(--t3)}
 @media (hover:hover){.cambio:not(:has(input:checked)):hover{background:var(--l2)}}
+/* El renglón que dejó resaltada su parte de la muestra */
+.cambio.fijo label{box-shadow:inset 0 0 0 2px var(--a)}
 /* Descartar: lo que no le gusta queda tachado y no se puede marcar; Claude no lo vuelve a usar en las láminas siguientes */
 .cambio{position:relative}
 .cambio label{padding-right:40px}
@@ -334,7 +336,7 @@ const cartas = D.opciones.map((o, i) => {
   const e = document.createElement("div"); e.className = "etq";
   escena.append(c, e);
   const medir = () => { const d = f.contentDocument; if (!d || !d.body) return; const h = Math.ceil(d.body.getBoundingClientRect().height); if (h && h !== o.alto) { o.alto = h; f.style.height = h + "px"; c.style.height = h + "px"; acomodar(); } };
-  f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); entradas(f.contentDocument, f); });
+  f.addEventListener("load", () => { medir(); new ResizeObserver(medir).observe(f.contentDocument.body); entradas(f.contentDocument, f); rehacerMarca(f); });
   return { c, e, o };
 });
 // Descartar o recuperar la opción entera: en el panel un botón de texto, en comparar el ícono al lado del rótulo
@@ -500,7 +502,7 @@ function pintar() {
   $("cual").innerHTML = "<b>" + escH(o.id) + "</b> / " + N + (marcaElegida(o) ? " " + marcaElegida(o).replace("pastilla elegida", "pastilla elegida ya-elegida") : "") + (opFuera(o) ? " " + pasDesc(o) : "");
   cartas.forEach(({ c, o: x }) => c.classList.toggle("descartada", opFuera(x)));
   nota.value = notas[o.id] || ""; nota.placeholder = T.cambiosPara + " " + o.id + " " + T.opcional; $("campo-et").textContent = T.cambiosPara + " " + o.id;
-  conFoco(pintarPanel); acomodar();
+  conFoco(pintarPanel); pintarFijo(); acomodar();
 }
 function cambiarVista() {
   const ks = Object.keys(VISTAS); vista = ks[(ks.indexOf(vista) + 1) % ks.length]; mem.set("vista", vista);
@@ -508,8 +510,8 @@ function cambiarVista() {
   zm = 1; escalaFija.set(cartas[actual].o.ancho, 0); if (comparar) verComparar(false); else acomodar();
   avisar(T.vista + ": " + VISTAS[vista]);
 }
-function ir(i) { actual = (i + N) % N; mem.set("actual", actual); sinAnimar(); pintar(); }
-function verComparar(si) { comparar = si; zm = 1; zona.scrollLeft = 0; mem.set("modo", si ? "comparar" : "una"); if (si) { scrollTo({ top: 0 }); zona.scrollTop = 0; } pintar(); }
+function ir(i) { actual = (i + N) % N; mem.set("actual", actual); olvidarMarca(); sinAnimar(); pintar(); }
+function verComparar(si) { olvidarMarca(); comparar = si; zm = 1; zona.scrollLeft = 0; mem.set("modo", si ? "comparar" : "una"); if (si) { scrollTo({ top: 0 }); zona.scrollTop = 0; } pintar(); }
 // Pantalla completa: esconde todo; Escape (o salir de la pantalla completa del navegador) lo vuelve
 function completa(si) {
   document.body.classList.toggle("pc", si);
@@ -706,40 +708,63 @@ if (cambiosLamina) cambiosLamina.onmessage = recargar;
 else addEventListener("message", ev => { if (ev.origin === location.origin && ev.data?.ds === "recargar") recargar(); });
 // Abierta sin revisar: el aviso se va solo cuando el revisor termina y lo suyo quedó aplicado
 if (D.revisando && !FOTO) { const mirar = setInterval(() => fetch("/api/revision/" + encodeURIComponent(D.nombre)).then(r => r.json()).then(r => { if (!r.pendiente) { clearInterval(mirar); $("revisando").hidden = true; } }).catch(() => {}), 3000); }
-// Resaltar en la muestra lo que corresponde a un renglón de «cambios» (los que traen "marca": un selector CSS).
-// Se ve mientras el mouse está encima, el renglón tiene foco por teclado, está apretado o se escribe su nota, y ~2 s
-// después de un clic o un toque. Se dibuja dentro del documento de la opción: un velo que oscurece el resto y un
-// contorno con halo alrededor de cada elemento. Sin "marca" (o sin coincidencias) no pasa nada.
+// Resaltar en la muestra lo que corresponde a un renglón de «cambios» (su "marca": un selector CSS). Se ve mientras el
+// mouse está encima o el renglón tiene foco, y queda fijo al hacer clic o tocar, hasta elegir otro o tocarlo de nuevo.
+// Se dibuja dentro del documento de la opción: un velo que oscurece el resto y un contorno azul, blanco y oscuro (se ve
+// sobre cualquier fondo) que sigue a cada elemento aunque se mueva.
 const REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)");
-const resalte = { hover: null, foco: null, apretado: null, hasta: null, mostrado: null, fila: null };
+const resalte = { hover: null, foco: null, fijo: null, mostrado: null, fila: null };
 const MARCA_CSS = "#__ds-marca{position:absolute;left:0;top:0;pointer-events:none;z-index:2147483647;animation:__ds-ent .16s ease-out}" +
-  "#__ds-marca .velo{position:absolute;left:0;top:0;background:rgba(14,16,40,.42)}" +
-  "#__ds-marca .aro{position:absolute;border-radius:8px;outline:3px solid #5b73ff;outline-offset:0;box-shadow:0 0 0 6px rgba(91,115,255,.28),0 0 28px rgba(91,115,255,.6);animation:__ds-pulso 1.1s ease-in-out infinite}" +
+  "#__ds-marca .velo{position:absolute;left:0;top:0;background:rgba(14,16,40,.45)}" +
+  "#__ds-marca .aro{position:absolute;border-radius:8px;outline:3px solid #4f6bff;box-shadow:0 0 0 5px #fff,0 0 0 7px #10122b,0 0 26px 8px rgba(91,115,255,.6);animation:__ds-pulso 1.1s ease-in-out infinite}" +
   "@keyframes __ds-ent{from{opacity:0}to{opacity:1}}" +
-  "@keyframes __ds-pulso{50%{box-shadow:0 0 0 11px rgba(91,115,255,.14),0 0 36px rgba(91,115,255,.75)}}" +
+  "@keyframes __ds-pulso{50%{box-shadow:0 0 0 5px #fff,0 0 0 7px #10122b,0 0 36px 14px rgba(91,115,255,.85)}}" +
   "@media (prefers-reduced-motion:reduce){#__ds-marca,#__ds-marca .aro{animation:none}}";
+const marcados = (d, sel) => { try { return [...d.querySelectorAll(sel)].filter(e => e.getClientRects().length && (!e.checkVisibility || e.checkVisibility({ visibilityProperty: true }))); } catch { return []; } };
 function quitarMarca() {
   const m = resalte.mostrado; resalte.mostrado = null;
   if (m) try { m.d.getElementById("__ds-marca")?.remove(); } catch {}
 }
+// Pone el velo y los contornos donde están ahora los elementos (una demo los mueve y la opción se puede redibujar)
+function dibujarMarca(m) {
+  const d = m.d, de = d.documentElement, w = d.defaultView;
+  if (!w || !d.body) return;
+  const W = Math.max(d.body.scrollWidth, de.clientWidth), H = Math.max(d.body.scrollHeight, de.clientHeight);
+  // Con 8 px de margen al borde, para que el contorno de algo pegado al costado no quede afuera
+  const cajas = marcados(d, m.sel).map(e => { const r = e.getBoundingClientRect(), x = Math.max(r.left + w.scrollX - 5, 8), y = Math.max(r.top + w.scrollY - 5, 8);
+    return { x, y, w: Math.max(Math.min(r.right + w.scrollX + 5, W - 8) - x, 8), h: Math.max(Math.min(r.bottom + w.scrollY + 5, H - 8) - y, 8) }; });
+  const firma = JSON.stringify([W, H, cajas]);
+  if (firma === m.firma) return;
+  m.firma = firma;
+  let raiz = d.getElementById("__ds-marca");
+  if (!raiz) { raiz = d.createElement("div"); raiz.id = "__ds-marca"; raiz.innerHTML = "<style>" + MARCA_CSS + '</style><div class="velo"></div>'; de.appendChild(raiz); }
+  raiz.style.display = cajas.length ? "" : "none";
+  raiz.style.width = W + "px"; raiz.style.height = H + "px";
+  // El velo cubre todo menos las cajas (agujeros en sentido contrario, así los que se superponen no se vuelven a oscurecer)
+  const velo = raiz.querySelector(".velo"), hoyos = cajas.map(b => "M" + b.x + " " + b.y + "V" + (b.y + b.h) + "H" + (b.x + b.w) + "V" + b.y + "Z").join("");
+  velo.style.width = W + "px"; velo.style.height = H + "px";
+  velo.style.clipPath = "path(nonzero,'M0 0H" + W + "V" + H + "H0Z" + hoyos + "')";
+  const aros = [...raiz.querySelectorAll(".aro")];
+  cajas.forEach((b, i) => { const a = aros[i] || raiz.appendChild(Object.assign(d.createElement("div"), { className: "aro" }));
+    Object.assign(a.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); });
+  aros.slice(cajas.length).forEach(a => a.remove());
+}
 function ponerMarca(k, adrede) {
   quitarMarca();
-  const [id, i] = k.split("|"), o = D.opciones.find(x => x.id === id), sel = o?.marcas?.[+i];
-  const c = cartas[D.opciones.findIndex(x => x.id === id)], f = c?.c.querySelector("iframe"), d = f?.contentDocument;
-  if (!sel || !d || !d.body) return;
-  let els; try { els = [...d.querySelectorAll(sel)].filter(e => e.getClientRects().length); } catch { return; }
-  if (!els.length) return;
-  const de = d.documentElement, W = Math.max(de.scrollWidth, d.body.scrollWidth), H = Math.max(de.scrollHeight, d.body.scrollHeight), sx = f.contentWindow.scrollX, sy = f.contentWindow.scrollY;
-  const cajas = els.map(e => { const r = e.getBoundingClientRect(); return { x: r.left + sx - 5, y: r.top + sy - 5, w: r.width + 10, h: r.height + 10 }; });
-  const raiz = d.createElement("div"); raiz.id = "__ds-marca"; raiz.style.width = W + "px"; raiz.style.height = H + "px";
-  // El velo cubre todo menos las cajas (agujeros en sentido contrario, así los que se superponen no se vuelven a oscurecer)
-  const hoyos = cajas.map(b => "M" + b.x + " " + b.y + "V" + (b.y + b.h) + "H" + (b.x + b.w) + "V" + b.y + "Z").join("");
-  raiz.innerHTML = "<style>" + MARCA_CSS + '</style><div class="velo" style="width:' + W + "px;height:" + H + "px;clip-path:path(nonzero,'M0 0H" + W + "V" + H + "H0Z" + hoyos + "')" + '"></div>' +
-    cajas.map(b => '<div class="aro" style="left:' + b.x + "px;top:" + b.y + "px;width:" + b.w + "px;height:" + b.h + 'px"></div>').join("");
-  de.appendChild(raiz);
-  resalte.mostrado = { k, d };
-  // Si lo marcado no está a la vista, la página se mueve hasta el primero
-  const fr = f.getBoundingClientRect(), z = fr.width / (f.offsetWidth || 1), r0 = els[0].getBoundingClientRect();
+  const [id, i] = k.split("|"), n = D.opciones.findIndex(x => x.id === id), sel = D.opciones[n]?.marcas?.[+i];
+  const f = cartas[n]?.c.querySelector("iframe"), d = f?.contentDocument;
+  if (!sel || !d || !d.body || !marcados(d, sel).length) return;
+  const m = resalte.mostrado = { k, d, f, sel };
+  dibujarMarca(m);
+  const seguir = () => { if (resalte.mostrado !== m) return; dibujarMarca(m); requestAnimationFrame(seguir); };
+  requestAnimationFrame(seguir);
+  traer(adrede);
+}
+// Si lo marcado no está a la vista, la página se mueve hasta el primero
+function traer(adrede) {
+  const m = resalte.mostrado, el = m && marcados(m.d, m.sel)[0];
+  if (!el) return;
+  const f = m.f, fr = f.getBoundingClientRect(), z = fr.width / (f.offsetWidth || 1), r0 = el.getBoundingClientRect();
   const pc = document.body.classList.contains("pc"), zr = zona.getBoundingClientRect(), comp = fija();
   const arriba = fr.top + r0.top * z, abajo = fr.top + r0.bottom * z, izq = fr.left + r0.left * z, der = fr.left + r0.right * z;
   const libre0 = pc ? 0 : 60, libre1 = comp ? zr.bottom - 8 : innerHeight - (pc ? 0 : 96), libreI = comp ? zr.left : 0, libreD = comp ? zr.right : document.documentElement.clientWidth;
@@ -760,26 +785,31 @@ function ponerMarca(k, adrede) {
   if (dx || (dy && comp)) zona.scrollBy({ left: dx, top: comp ? dy : 0, behavior });
   if (dy && !comp) scrollBy({ top: dy, behavior });
 }
-// Apretado gana; después el mouse encima, el foco y, al final, los ~2 s que quedan después de un clic
+const pintarFijo = () => document.querySelectorAll("li.cambio[data-cm]").forEach(li => li.classList.toggle("fijo", li.dataset.cm === resalte.fijo));
+// El mouse encima gana, después el foco y, si no, lo que quedó fijo con un clic o un toque
 function evaluar() {
-  const h = resalte.hasta && resalte.hasta.t > Date.now() ? resalte.hasta.k : null;
-  const k = resalte.apretado || resalte.hover || resalte.foco || h;
+  pintarFijo();
+  const k = resalte.hover || resalte.foco || resalte.fijo;
   if (k === (resalte.mostrado?.k || null)) return;
-  // A propósito: apretado o con foco (no el mouse que pasa ni lo que queda después de un clic)
-  if (k) ponerMarca(k, k === resalte.apretado || (!resalte.hover && k === resalte.foco)); else quitarMarca();
+  if (k) ponerMarca(k, k !== resalte.hover); else quitarMarca();
 }
+// Al pasar a otra opción o vista no queda nada resaltado; si la muestra se recargó, se vuelve a dibujar
+function olvidarMarca() { resalte.hover = resalte.foco = resalte.fijo = null; evaluar(); }
+function rehacerMarca(f) { if (resalte.mostrado?.f === f && resalte.mostrado.d !== f.contentDocument) { resalte.mostrado = null; evaluar(); } }
 // El renglón que se está usando (no se saca de la vista al mostrar lo marcado)
 const cmDe = ev => { const li = ev.target.closest?.("li.cambio[data-cm]"); if (li) resalte.fila = li; return li?.dataset.cm || null; };
 document.addEventListener("mouseover", ev => { const k = cmDe(ev); if (k !== resalte.hover) { resalte.hover = k; evaluar(); } });
 document.documentElement.addEventListener("mouseleave", () => { resalte.hover = null; evaluar(); });
-document.addEventListener("pointerdown", ev => { const k = cmDe(ev); if (k) { resalte.apretado = k; if (ev.pointerType !== "mouse") resalte.hover = k; evaluar(); } });
-const soltar = ev => {
-  if (!resalte.apretado) return;
-  resalte.hasta = { k: resalte.apretado, t: Date.now() + 2000 }; resalte.apretado = null;
-  if (ev.pointerType && ev.pointerType !== "mouse") resalte.hover = null;
-  evaluar(); clearTimeout(soltar.t); soltar.t = setTimeout(evaluar, 2050);
-};
-document.addEventListener("pointerup", soltar); document.addEventListener("pointercancel", soltar);
+// Clic o toque en el renglón (su casilla recibe también los del texto): lo deja fijo, o lo suelta si ya lo estaba.
+// Escribir su nota lo deja fijo.
+document.addEventListener("click", ev => {
+  const k = cmDe(ev), t = ev.target;
+  if (!k || !(t.matches('input[type="checkbox"], .cnota') || t.closest("label")?.querySelector("input:disabled"))) return;
+  if (k === resalte.fijo && !t.matches(".cnota")) return olvidarMarca();
+  resalte.fijo = k; evaluar(); traer(true);
+  // Marcar la casilla puede reacomodar las cartas: se vuelve a mirar cuando terminan de moverse
+  setTimeout(() => { if (resalte.mostrado?.k === resalte.fijo) traer(true); }, 450);
+});
 document.addEventListener("focusin", ev => { const t = ev.target, k = cmDe(ev); if (k && (t.matches(":focus-visible") || t.classList.contains("cnota"))) { resalte.foco = k; evaluar(); } });
 document.addEventListener("focusout", () => { resalte.foco = null; setTimeout(evaluar, 0); });
 // Primera vez sin animar (que no se vea todo volando al cargar)

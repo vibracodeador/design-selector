@@ -7,7 +7,7 @@
 //
 // Lo que hace por vos (y no hay que volver a escribir): escapar texto, íconos SVG desde <base>/iconos.json, copiar
 // fotos y archivos compartidos de <base>/, escribir cada <id>.html con su encabezado y sus <script>, y fallar si una
-// opción de lamina.json no tiene su cuerpo (o al revés). Para lo que se mueve: L.demo(fn) (demo en bucle con cursor).
+// opción de lamina.json no tiene su cuerpo (o al revés). Para lo que se mueve: L.demo(fn) (demo en bucle).
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,7 +66,7 @@ export function lamina(metaUrl) {
     console.log(`${ids.length} opciones escritas en ${dir}`);
   };
 
-  // La demo de una opción que se mueve: `demo(async ({ cursor, ir, pausa, apretar, soltar, clic, tecla, escribir }) => {…},
+  // La demo de una opción que se mueve: `demo(async ({ prender, apagar, cursor, ir, pausa, apretar, soltar, clic, tecla, escribir }) => {…},
   // { espera, entre, reiniciar })` (pasos/armar.md). Devuelve el <script> que va dentro del cuerpo de la opción. La función
   // se copia a la página como texto: no puede usar variables de armar.mjs (los datos van escritos adentro).
   const fnTexto = (f) => String(f).replace(/<\/script/gi, "<\\/script");

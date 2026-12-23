@@ -24,8 +24,8 @@ function lamina(n) {
   Object.assign(l, {
     titulo: "Botón", pregunta: "¿Cuál?", referencias: [],
     opciones: [
-      { id: "A1", rotulo: "Primera", fuente: "proyecto: el botón principal de src/Boton.jsx", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
-      { id: "A2", rotulo: "Segunda", fuente: "proyecto: el botón chico de src/Boton.jsx", cambios: ["Más chico", "A la derecha"], fundamentos: fund },
+      { id: "A1", rotulo: "Primera", fuente: "proyecto: el botón principal de src/Boton.jsx", recomendada: true, cambios: [{ texto: "Ancho completo", marca: "body > *" }, { texto: "Fijo abajo", marca: "body > *" }], fundamentos: fund },
+      { id: "A2", rotulo: "Segunda", fuente: "proyecto: el botón chico de src/Boton.jsx", cambios: [{ texto: "Más chico", marca: "body > *" }, { texto: "A la derecha", marca: "body > *" }], fundamentos: fund },
     ],
   });
   fs.writeFileSync(f, JSON.stringify(l));
@@ -98,7 +98,7 @@ test("la página avisa que se está revisando y se actualiza sin perder lo marca
     await pg.waitForTimeout(2600);
     assert.equal(await pg.evaluate(() => window.__vieja), 1, "no recargó sobre el archivo roto");
     fs.writeFileSync(f, entera);
-    cambiar("boton", l => { l.opciones[0].cambios = ["Ancho completo, más bajo", "Fijo abajo"]; });
+    cambiar("boton", l => { l.opciones[0].cambios = [{ texto: "Ancho completo, más bajo", marca: "body > *" }, { texto: "Fijo abajo", marca: "body > *" }]; });
     await pg.waitForFunction(() => !window.__vieja && document.getElementById("cuerpo")?.textContent.includes("más bajo"));
     await pg.waitForFunction(() => document.activeElement?.id === "nota");
     assert.equal(await pg.evaluate(() => document.activeElement.selectionStart), 3);

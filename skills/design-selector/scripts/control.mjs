@@ -13,7 +13,7 @@
 // "confirmacion": true y no se controla. La propuesta del modo directo ("directo": true) también es una sola opción,
 // pero se controla igual que las demás: sale de diseños reales capturados, con fuente y fundamentos.
 
-export const MAX_ROTULO = 70, MAX_CAMBIO = 90, MAX_PREGUNTA = 220;
+export const MAX_ROTULO = 70, MAX_CAMBIO = 90, MAX_CAMBIOS = 6, MAX_PREGUNTA = 220;
 // Lo mínimo de investigación: referencias capturadas que muestran el patrón y, de ellas, al menos MIN_REALES diseños
 // reales (producto o diseñador). Si no alcanzan para todas las opciones, van menos opciones: nunca se inventa.
 export const MIN_CAPTURADAS = 2, MIN_REALES = 3, MAX_MUESTRA = 140, MIN_TOMA = 8, MAX_TOMA = 60;
@@ -37,6 +37,18 @@ export const enlacesDe = l => [...new Set((l.opciones || []).flatMap(o => [...li
 // se resalta al pasar el mouse por el renglón. Todo lo demás (largos, elección) trabaja con el texto.
 export const textoDeCambio = c => String(c && typeof c === "object" ? c.texto ?? "" : c ?? "");
 export const marcaDeCambio = c => (c && typeof c === "object" && typeof c.marca === "string" && c.marca.trim() ? c.marca.trim() : null);
+
+// Cada renglón de "cambios" tiene que poder señalarse en la muestra: sin "marca" no se sabe a qué parte se refiere.
+// Sirve con la lámina ya leída (cambios como texto y "marcas" aparte) o como está en lamina.json. Vale también para
+// confirmaciones y propuestas. Que el selector encuentre algo a la vista se comprueba con la página abierta (revisar.mjs).
+export const renglon = (id, i, c) => `${id}, renglón ${i + 1} («${c.length > 40 ? c.slice(0, 39) + "…" : c}»)`;
+export function controlarMarcas(l) {
+  const faltan = [];
+  for (const o of l.opciones || []) (Array.isArray(o.cambios) ? o.cambios : []).forEach((c, i) => {
+    if (!(o.marcas?.[i] || marcaDeCambio(c))) faltan.push(`${renglon(o.id, i, textoDeCambio(c).trim())}: no tiene "marca" (un selector CSS de la parte de la muestra que cambia: { "texto": "…", "marca": ".clase" }; si no se ve, como una duración, el del elemento que se mueve)`);
+  });
+  return faltan;
+}
 
 // Revisión de diseño por agente (pasos/revisar.md): `abrir` no muestra una lámina sin ella. La deja un revisor aparte
 // en revision.md, con una sección por opción («## A1», «## A2»…) «## Distintas» (si las opciones son distintas entre sí y ninguna genérica o inventada) y al final «## Aplicado»: lo que se arregló y lo que
@@ -113,7 +125,7 @@ export function controlarFuentes(l, { capturadas = 0, enlaces = {} } = {}) {
     if (!r || /^(Qué cambia y dónde|Qué la distingue)/.test(r)) faltan.push(`${o.id}: falta el "rotulo" (qué la distingue de las otras, en pocas palabras)`);
     else if (r.length > MAX_ROTULO) faltan.push(`${o.id}: el "rotulo" tiene ${r.length} letras; hasta ${MAX_ROTULO} (el detalle va en "cambios")`);
     const c = Array.isArray(o.cambios) ? o.cambios.map(x => textoDeCambio(x).trim()).filter(Boolean) : [];
-    if (c.length < 2 || c.length > 6 || c.some(x => /^…$|^Qué trae/.test(x))) faltan.push(`${o.id}: "cambios" lleva de 2 a 6 renglones con lo que trae esta opción que las otras no (cada uno se puede elegir suelto)`);
+    if (!c.length || c.length > MAX_CAMBIOS || c.some(x => /^…$|^Qué trae|^Una parte, en palabras/.test(x))) faltan.push(`${o.id}: "cambios" lleva los renglones útiles con lo que trae esta opción que las otras no (lo normal 3, hasta ${MAX_CAMBIOS}; ninguno para completar); cada uno se puede elegir suelto`);
     for (const x of c) if (x.length > MAX_CAMBIO) faltan.push(`${o.id}: el cambio «${x.slice(0, 40)}…» tiene ${x.length} letras; hasta ${MAX_CAMBIO}`);
     const fu = Array.isArray(o.fundamentos) ? o.fundamentos.filter(f => f && String(f.nombre || "").trim() && String(f.texto || "").trim() && links(f.url).length) : [];
     if (!fu.length) faltan.push(`${o.id}: falta "fundamentos": al menos un principio de diseño probado que la sostenga, con su link leído ({ "nombre", "texto", "url" })`);

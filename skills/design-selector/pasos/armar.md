@@ -5,16 +5,19 @@
 
 **Armazón:** si una lámina anterior del mismo producto ya muestra esa pantalla o pieza, después de `nueva` se traen de ella `DATOS`, `cuerpo()` y lo propio de su `estilo.css`, y se cambia solo lo que se decide ahora.
 
-## Las opciones (4 en el modo rápido; 4 a 6 en la cadena completa y en los bocetos; mínimo 2)
+## Las opciones (3 por defecto; hasta 6 si las 6 son buenas; mínimo 2)
 
-- **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Si para tener
-  más opciones hay que inventar algo inútil o distinto solo por ser distinto, van menos: nunca relleno.
+- **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Van 3; 4, 5 o 6
+  solo si cada una de más podría ganar. Si para llegar a un número hay que inventar algo inútil o distinto solo por ser
+  distinto, van menos: nunca relleno.
 - El mismo contenido real en todas. Cambia solo lo que se está decidiendo.
 - Cada `rotulo` es **corto (hasta 70 letras)** y dice qué la distingue de las otras, en lo que se ve
   («Flechas abajo a la izquierda, puntos a la derecha»), sin nombres internos ni de librerías.
-- `cambios`: **de 2 a 6 renglones (hasta 90 letras cada uno)** con lo que trae esta opción que las otras no. Cada
-  renglón se puede elegir suelto (el usuario junta partes de varias), así que cada uno tiene que tener sentido solo.
-  Lo que es igual en todas no va. Si se aparta de algo ya decidido en el proyecto, un renglón lo dice.
+- `cambios`: **3 renglones útiles (hasta 90 letras cada uno)** con lo que trae esta opción que las otras no, o hasta 6
+  si de verdad hay 6. Nunca uno para completar un número: si hay 2, van 2. Cada renglón se puede elegir suelto (el
+  usuario junta partes de varias), así que cada uno tiene que tener sentido solo. Lo que es igual en todas no va. Si se
+  aparta de algo ya decidido en el proyecto, un renglón lo dice. **Cada renglón lleva su `marca`** (abajo, en
+  `lamina.json`): sin ella `abrir` no muestra la lámina.
 - `fundamentos`: **al menos uno por opción**, un principio de diseño probado que la sostenga, leído de verdad y con su
   link: leyes de UX (https://lawsofux.com: proximidad, Hick, Fitts, Jakob, región común, semejanza…), heurísticas de
   Nielsen y artículos de NN/g (https://www.nngroup.com), WCAG, Material, Apple HIG, Baymard.
@@ -65,7 +68,7 @@
 ## Bocetos: después de dos rechazos seguidos
 
 Si la misma decisión se rechazó **dos veces seguidas** («Ninguna me sirve», «Nada me gustó», «No me gusta» o dicho en
-el chat), no se arma otra lámina completa: van **4 a 6 bocetos de rumbos distintos en una sola lámina**, para elegir el
+el chat), no se arma otra lámina completa: van **3 bocetos de rumbos distintos en una sola lámina** (hasta 6 si hay 6 rumbos buenos), para elegir el
 rumbo, y recién después la completa.
 
 - **Un boceto lleva:** la estructura (qué va, dónde, qué manda), los textos y datos principales reales y los colores y
@@ -74,8 +77,8 @@ rumbo, y recién después la completa.
 - **No lleva:** fotos (un bloque donde va la imagen), íconos, sombras ni detalle fino, estados, hover, `demo()` ni más
   texto que el que hace falta para entender el rumbo. Si lo que se decide es un movimiento, el rumbo se cuenta en el
   `rotulo` y se muestra andando recién en la completa.
-- **Cómo se arma:** una lámina común (`nueva <nombre> <letra> <4 a 6>`, sin `--animada`), con el armazón de la anterior
-  si sirve; en `lamina.json`, `cambios` de 2 renglones, un `fundamentos` y la `fuente` de siempre (`proyecto:`,
+- **Cómo se arma:** una lámina común (`nueva <nombre> <letra> <3 a 6>`, sin `--animada`), con el armazón de la anterior
+  si sirve; en `lamina.json`, `cambios` de 1 o 2 renglones con su `marca`, un `fundamentos` y la `fuente` de siempre (`proyecto:`,
   `usuario:` o, si el rumbo no está en el producto, su referencia). Lo descartado no vuelve. Tope del armador: 3 minutos
   (6 con búsqueda). Se muestra igual (`abrir --sin-revisar`) y el revisor mira solo si los rumbos son distintos y no
   inventados (deja las secciones que pide `revisar.md`, un renglón cada una).
@@ -83,6 +86,12 @@ rumbo, y recién después la completa.
   rumbo. No se pasa al código ni a Figma desde un boceto.
 
 ## Si lo que se decide se mueve (arrastrar, abrir y cerrar, transición, hover, teclado)
+
+**Hovers y estados (hover, foco, activo, seleccionado, abierto, cargando): se prenden y se apagan en el lugar, todas
+las opciones a la vez, sin cursor dibujado.** La demo usa `prender(destino)`, `pausa`, `apagar()` (o pone y saca una
+clase), así en la vista de comparar se ven juntos los estados de todas. El cursor dibujado queda **solo para
+arrastrar**, donde lo que se decide es cómo sigue a la mano.
+`demo: async ({ prender, apagar, pausa }) => { prender(".boton"); await pausa(1400); apagar(); await pausa(900); }`
 
 Una opción que se mueve **no se muestra quieta**: cada una anda sola, en bucle, y se puede probar a mano. Y no con el
 comportamiento nativo del navegador si no es lo que se propone (el arrastre HTML5 muestra «una foto pegada al mouse»:
@@ -94,7 +103,7 @@ usá pointer events y dibujá vos lo que sigue al mouse).
 2. En `OPCIONES`, cada opción trae su `demo: async ({ … }) => { … }`, y `cuerpo()` la pone con `${L.demo(o.demo, { reiniciar: o.reiniciar })}`.
    La función **se copia a la página como texto**: no puede usar variables de `armar.mjs`; los selectores y los
    números van escritos adentro. Una demo por opción.
-3. Lo que recibe la demo: `cursor(destino)` (lo pone ahí), `ir(destino, ms = 700)` (lo lleva con curva suave mandando
+3. Lo que recibe la demo: `prender(destino)` / `apagar()` (el hover, sin cursor) y, para arrastrar, `cursor(destino)` (lo pone ahí), `ir(destino, ms = 700)` (lo lleva con curva suave mandando
    `pointermove` en cada cuadro), `apretar()` / `soltar()` (pointerdown, mousedown, pointerup, mouseup y el clic),
    `clic(destino, ms)`, `tecla("Enter" | "Escape" | "Tab" | "ArrowDown" | " ", { shift })` (Tab mueve el foco, Enter activa
    el botón con foco), `escribir("texto")` (en el campo con foco), `pausa(ms)`, `posicion()`. `destino` es un selector, un
@@ -139,11 +148,11 @@ usá pointer events y dibujá vos lo que sigue al mouse).
   ],
   "opciones": [
     { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://…; proyecto: los puntos de abajo que ya tiene la galería",
-      "cambios": ["Una flecha a cada lado, encima de las notas", "Sin puntos abajo"],
+      "cambios": [{ "texto": "Una flecha a cada lado, encima de las notas", "marca": ".flecha" }, { "texto": "Sin puntos abajo", "marca": ".galeria-pie" }],
       "fundamentos": [{ "nombre": "Ley de Fitts", "texto": "Un blanco grande y cerca se toca más rápido.", "url": "https://lawsofux.com/fittss-law/" }] },
     { "id": "F2", "rotulo": "…", "fuente": "https://www.w3.org/WAI/ARIA/apg/… y https://… (estándar publicado + un sitio que lo usa)", "estandar": true, "recomendada": true,
-      "cambios": ["…", "…"], "fundamentos": [{ "nombre": "Ley de Jakob", "texto": "…", "url": "https://lawsofux.com/jakobs-law/" }] },
-    { "id": "F3", "rotulo": "…", "fuente": "la pieza de https://dribbble.com/shots/… llevada al celular, con el arrastre de https://linear.app/", "ancho": 390, "cambios": ["…", "…"], "fundamentos": [{ "nombre": "…", "texto": "…", "url": "https://…" }] }
+      "cambios": [{ "texto": "…", "marca": ".clase" }], "fundamentos": [{ "nombre": "Ley de Jakob", "texto": "…", "url": "https://lawsofux.com/jakobs-law/" }] },
+    { "id": "F3", "rotulo": "…", "fuente": "la pieza de https://dribbble.com/shots/… llevada al celular, con el arrastre de https://linear.app/", "ancho": 390, "cambios": [{ "texto": "…", "marca": ".clase" }], "fundamentos": [{ "nombre": "…", "texto": "…", "url": "https://…" }] }
   ]
 }
 ```
@@ -151,13 +160,14 @@ usá pointer events y dibujá vos lo que sigue al mouse).
 - `referencias`: cada una con `"muestra"` (qué se ve en su captura, ≤ 140 letras; en el ejemplo está en la primera, va en
   todas) o `"sinCaptura"` (el motivo), y `"toma"` (qué se copió de ahí, ≤ 60 letras: «La flecha a cada lado de la foto»).
   Detalle en `investigar.md`.
-- `cambios`: cada renglón es un texto (`"Sin puntos abajo"`) o un objeto `{ "texto": "Sin puntos abajo", "marca": ".dots" }`.
-  `marca` es un selector CSS que se busca dentro del HTML de la opción: al pasar el mouse por el renglón (o tener el foco
-  por teclado, apretarlo o escribir su nota) la página oscurece el resto de la muestra y rodea con un contorno con halo
-  todo lo que coincide (y baja hasta el primero si no está a la vista); después de un clic o un toque queda ~2 s. Sirve
-  en una opción y en comparar. Sin `marca` (o si el selector no encuentra nada) no se resalta nada y no hay error; con
-  `prefers-reduced-motion` el halo no late. Usá selectores que existan en el HTML de la opción (clases propias del
-  HTML de la muestra). En `eleccion.json`, `cambio` sigue siendo el texto; el largo máximo (90) cuenta el `texto`.
+- `cambios`: cada renglón es un objeto `{ "texto": "Sin puntos abajo", "marca": ".galeria-pie" }`. `marca` es
+  obligatoria: un selector CSS de la parte de la muestra a la que se refiere el renglón. Al pasar el mouse por él (o con
+  foco, clic o toque, que lo deja fijo hasta elegir otro o tocarlo de nuevo) la página oscurece el resto, rodea todo lo
+  que coincide y baja hasta ahí; sirve en una opción y en comparar. **`abrir` no muestra la lámina (código 4)** si un
+  renglón no la tiene o su selector no encuentra nada a la vista en la muestra quieta de esa opción, y `foto` lo avisa.
+  Señalá lo más chico que se entienda (nunca `body` ni la pantalla entera). Lo que se quitó se señala donde estaba; lo
+  que no se puede ver (una duración, una curva) señala el elemento que se mueve; un estado que solo aparece en la demo,
+  el elemento que lo dispara. En `eleccion.json`, `cambio` sigue siendo el texto; el largo máximo (90) cuenta el `texto`.
 - `ancho`: el ancho real de la muestra en píxeles (una opción puede tener el suyo, por ejemplo un celular a 390).
   De a una, la vista ajustada (por defecto) la muestra entera y centrada si achicarla hasta un 40 % alcanza; si no,
   llena el ancho y se baja. Una opción de hasta 600 de ancho (celular, video vertical) se ve siempre entera. El botón

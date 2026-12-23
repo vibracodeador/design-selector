@@ -28,11 +28,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { controlarFuentes, controlarReferencias, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
+import { controlarFuentes, controlarReferencias, controlarMarcas, renglon, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
 import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe, listar, esSesion, leerSesion, listarSesiones, eleccionEnSesion } from "./config.mjs";
 import { guardarEstetica } from "./estetica.mjs";
 import { nuevaLamina } from "./nueva.mjs";
-import { revisar, textoRevision } from "./revisar.mjs";
+import { revisar, textoRevision, marcasSinElemento } from "./revisar.mjs";
 import { sistemaCss } from "./sistema.mjs";
 import { docOpcion, docLamina, docIndice, docSesion } from "./pagina.mjs";
 import { investigar, cargarPlaywright, lanzar, preparar, UA } from "./investigar.mjs";
@@ -247,7 +247,14 @@ async function revisarLamina(l, o, { ancho = 1440, alto = 900, entera = false, s
     if (salida) await pg.screenshot({ path: salida, fullPage: entera }); // por defecto, solo lo visible: la página entera pesa 3 veces más
     const docs = o ? [{ id: o.id, frame: pg.mainFrame() }]
       : pg.frames().map(fr => ({ id: decodeURIComponent(fr.url().match(/\/o\/([^/?#]+)(?:\?[^#]*)?$/)?.[1] || ""), frame: fr })).filter(d => d.id);
-    return await revisar(docs);
+    const rev = await revisar(docs);
+    // Los selectores de "marca" que no señalan nada: van aparte, porque son de lamina.json y no se saltean con --igual.
+    rev.marcas = [];
+    for (const d of docs) {
+      const op = l.opciones.find(x => x.id === d.id);
+      for (const { i, motivo } of await d.frame.evaluate(marcasSinElemento, op?.marcas || [])) rev.marcas.push(`${renglon(d.id, i, op.cambios[i])}: su "marca" «${op.marcas[i]}» ${motivo}`);
+    }
+    return rev;
   } finally { await b.close(); }
 }
 // Ancho x alto de un PNG (de su encabezado), para decir cuánto pesa mirar la captura.
@@ -383,7 +390,8 @@ try {
           if (sin.length) console.log(pre(l) + 'Referencias capturadas sin abrir el componente (avisale al usuario o corregilas con "clic" y "capturar" en lamina.json):\n' + sin.map(x => `- ${x.nombre}`).join("\n"));
         } catch {}
       }
-      if (faltan.length) { console.error(`No se abre: ${cual(l)} no está investigada.\n- ` + faltan.join("\n- ")); process.exit(4); }
+      const sinMarca = controlarMarcas(l);
+      if (faltan.length || sinMarca.length) { console.error(`No se abre: ${faltan.length ? `${cual(l)} no está investigada` : `a ${cual(l)} le faltan marcas`}.\n- ` + [...faltan, ...sinMarca].join("\n- ")); process.exit(4); }
       // Una lámina de algo que se mueve (animada: true): cada opción lo muestra andando (demo), nunca un cuadro quieto.
       if (l.animada && !args.includes("--igual")) {
         const sinDemo = l.opciones.filter(o => { try { return !fs.readFileSync(path.join(dirDe(l.nombre), o.archivo), "utf8").includes("data-demo-opcion"); } catch { return true; } });
@@ -406,7 +414,8 @@ try {
     for (const l of ls) {
       // Si la revisión misma se cae (una opción que no termina de cargar), se abre igual y se avisa.
       const rev = await revisarLamina(l, null, { opcional: true }).catch(e => (console.log(pre(l) + "La revisión automática falló: " + String(e.message || e).split("\n")[0]), null));
-      if (!rev) console.log(pre(l) + "Sin revisión automática: revisala vos con la lista de pasos/revisar.md.");
+      if (rev?.marcas.length) { console.error(`No se abre: ${pre(l)}hay marcas que no señalan nada.\n- ` + rev.marcas.join("\n- ")); process.exit(4); }
+      if (!rev) console.log(pre(l) + "Sin revisión automática: revisala vos con la lista de pasos/revisar.md, y probá en la página que cada renglón resalte su parte.");
       else if (hayProblemas(rev) && !args.includes("--igual")) {
         console.error(`No se abre: ${pre(l)}` + textoRevision(rev, 4) + "\nArreglalos y volvé a abrir (--igual solo si es a propósito, y decíselo al usuario).");
         process.exit(5);
@@ -526,6 +535,8 @@ try {
     const rev = await revisarLamina(l, o, { ancho: Number(opt("ancho", 1440)), alto: Number(opt("alto", 900)), entera, salida });
     const dim = pngMedidas(salida);
     console.log(`${salida}${dim ? ` (${dim})` : ""}${entera ? "" : ": parte visible; --entera para la página entera"}\n` + textoRevision(rev, 12));
+    const marcas = [...controlarMarcas({ opciones: o ? [o] : l.opciones }), ...rev.marcas];
+    if (marcas.length) console.log(`Marcas (abrir no muestra la lámina así):\n- ${marcas.join("\n- ")}`);
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;
     if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]"); process.exit(1); }

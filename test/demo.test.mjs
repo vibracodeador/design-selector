@@ -140,3 +140,14 @@ test("demo: si el selector no existe, lo dice en vez de repetir el error", async
   await pg.waitForFunction(() => document.documentElement.dataset.demo === "error", null, { timeout: 4000 });
   assert.match(await pg.evaluate(() => document.documentElement.dataset.demoError), /#no-existe/);
 });
+
+test("demo: prender() y apagar() muestran el hover en el lugar, sin cursor dibujado", async t => {
+  const pg = await abrir(t, null, { demoSrc: `async ({ prender, apagar, pausa }) => {
+    const b = document.getElementById("b");
+    prender("#b"); window.prendido = [b.hasAttribute("data-demo-hover"), !!document.querySelector("[data-demo-ui]")];
+    await pausa(100); apagar(); window.apagado = !b.hasAttribute("data-demo-hover"); await pausa(5000); }` });
+  if (!pg) return;
+  await pg.waitForFunction(() => window.apagado !== undefined);
+  assert.deepEqual(await pg.evaluate(() => window.prendido), [true, false], "prendido y sin cursor");
+  assert.equal(await pg.evaluate(() => window.apagado), true);
+});

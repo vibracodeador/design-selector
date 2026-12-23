@@ -25,8 +25,8 @@ function lamina(n, titulo) {
     titulo, pregunta: "¿Cuál?",
     referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", toma: "La forma de la barra", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", toma: "La forma de la barra", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", toma: "La forma de la barra", muestra: "La tercera forma, entera" }],
     opciones: [
-      { id: "A1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: ["Ancho completo", "Fijo abajo"], fundamentos: fund },
-      { id: "A2", rotulo: "Segunda", fuente: "como https://tres.example", cambios: ["Más chico", "A la derecha"], fundamentos: fund },
+      { id: "A1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: [{ texto: "Ancho completo", marca: "button" }, { texto: "Fijo abajo", marca: "button" }], fundamentos: fund },
+      { id: "A2", rotulo: "Segunda", fuente: "como https://tres.example", cambios: [{ texto: "Más chico", marca: "button" }, { texto: "A la derecha", marca: "button" }], fundamentos: fund },
     ],
   });
   fs.writeFileSync(f, JSON.stringify(l));

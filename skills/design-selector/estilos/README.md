@@ -45,7 +45,7 @@ franjas o detalles; nunca para texto chico), `--rule` (filete de separación).
 
 ## Cómo se usa en la lámina de estética
 
-1. Con las respuestas del usuario (qué es y cómo se tiene que sentir), elegir de la tabla **4 a 6 estilos que sirvan**
+1. Con las respuestas del usuario (qué es y cómo se tiene que sentir), elegir de la tabla **3 estilos (hasta 6) que sirvan**
    para ese rubro y esa sensación. Nunca uno de la columna «No va para».
 2. Cada opción: copiar `<estilo>.tokens.css` como `<id>.tokens.css` y **adaptarlo al proyecto**: el acento con el color
    de la marca si tiene uno, y la composición de la ficha. El contenido (textos, fotos, datos) es el real y es el mismo

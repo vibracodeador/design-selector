@@ -19,7 +19,7 @@ const TOK = id => `@font-face{font-family:"X${id}";src:url("letras/x-${id}.woff2
 function armar(n) {
   const d = path.join(raiz, "laminas", n);
   fs.mkdirSync(path.join(d, "letras"), { recursive: true });
-  const opciones = ["E1", "E2"].map(id => ({ id, rotulo: `Estilo ${id}`, fuente: "https://ejemplo.com", cambios: ["a", "b"] }));
+  const opciones = ["E1", "E2"].map(id => ({ id, rotulo: `Estilo ${id}`, fuente: "https://ejemplo.com", cambios: [{ texto: "a", marca: ".hero" }, { texto: "b", marca: ".hero" }] }));
   fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify({ titulo: "E · Estética", confirmacion: true, opciones }));
   for (const o of opciones) {
     fs.writeFileSync(path.join(d, `${o.id}.html`), `<h1 class="hero">Don Rulo</h1>`);

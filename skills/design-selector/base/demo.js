@@ -1,7 +1,9 @@
 // Demo en bucle de una opción que se mueve (design-selector). Lo copia `nueva` a <base>/demo.js y `armar` lo carga solo en
 // las opciones que llaman a L.demo(...). No se edita acá (se pisa en cada `nueva`).
 //
-//   demo(async ({ cursor, ir, pausa, apretar, soltar, clic, tecla, escribir }) => {
+// Hovers y estados, sin cursor dibujado: prender(destino), pausa, apagar(). El cursor es solo para arrastrar.
+//
+//   demo(async ({ cursor, ir, pausa, apretar, soltar, clic, tecla, escribir, prender, apagar }) => {
 //     cursor(".tarjeta");                       // pone el cursor ahí (aparece)
 //     await ir(".tarjeta", 500);                // lo lleva en 500 ms (curva suave), con pointermove reales en el camino
 //     await apretar(); await ir(".columna-2", 900); await soltar();   // arrastrar
@@ -138,6 +140,18 @@
       raf = requestAnimationFrame(paso);
     }),
     pausa: (ms) => esperar(ms),
+    // Prende el hover de un elemento en el lugar, sin cursor dibujado, y apagar() lo saca: para mostrar hovers y estados.
+    prender: (d) => {
+      if (parado) throw PARADO;
+      const el = elemento(d);
+      pos = punto(el);
+      hover(el);
+    },
+    apagar: () => {
+      if (parado) throw PARADO;
+      pos = { x: -1, y: -1 };
+      hover(null);
+    },
     // Aprieta el botón principal donde está el cursor.
     apretar: async () => {
       if (apretado) return;

@@ -1,6 +1,7 @@
 // Arma las opciones de «__NOMBRE__» (lámina de algo que se MUEVE). Igual en todas: DATOS y cuerpo(). Cambia SOLO lo de OPCIONES.
 // Los helpers (esc, ico, copiar, plata, pct, datos, demo) vienen de la base del proyecto: no se reescriben acá.
-// Cada opción trae su demo(): un cursor dibujado hace lo que haría la mano, en bucle, con el mismo código de la opción.
+// Cada opción trae su demo(), en bucle y con el mismo código de la opción. Hovers y estados: prender() y apagar(), sin
+// cursor. El cursor dibujado (cursor, ir, apretar, soltar) es solo para arrastrar.
 // La demo se copia a la página como texto: no puede usar variables de este archivo (los selectores van escritos adentro).
 import { lamina } from "__BASE__/lamina.mjs";
 
@@ -12,7 +13,7 @@ const DATOS = {
   // titulo: "…",
 };
 
-// Lo que distingue a cada opción: un objeto por id de lamina.json. `demo`: lo que hace el cursor en esa opción.
+// Lo que distingue a cada opción: un objeto por id de lamina.json. `demo`: lo que se ve moverse en esa opción.
 const OPCIONES = {
 __OPCIONES__
 };

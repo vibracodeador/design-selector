@@ -13,7 +13,7 @@ lee. A Figma o al código pasa solo la elegida.
 
 ## Modo rápido (por defecto en las láminas) y cadena completa
 
-**El chat principal solo coordina; las láminas las arman y revisan agentes, con 4 opciones, una revisión y una lámina
+**El chat principal solo coordina; las láminas las arman y revisan agentes, con 3 opciones, una revisión y una lámina
 por chat. La lámina se muestra apenas está armada y el revisor trabaja en paralelo.** Quién hace qué y con qué `model` (Haiku captura y mide sin juicio de diseño; Sonnet arma y otro Sonnet
 revisa; el chat principal no arma HTML ni lee imágenes), cuándo se pasa a la cadena completa y cómo van las
 correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe cada paso y lo ejecutan esos agentes.
@@ -24,7 +24,7 @@ correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe c
   dónde sale cada parte; el usuario la aplica o marca una parte para ver opciones de esa. Pregunta como mucho 2
   cosas que cualquiera puede contestar mirando (una app o página que le guste; el estilo, si el proyecto no tiene),
   nunca detalle de diseño (tamaños, bordes, espacios, letras). Leé `pasos/directo.md`.
-- **Opciones:** (rápido, 4 opciones, o cadena completa, 4 a 6) solo cuando el usuario quiere elegir («mostrame opciones», «dame alternativas», «comparemos», «¿cómo
+- **Opciones:** (3, o hasta 6 si las 6 son buenas; en modo rápido o cadena completa) solo cuando el usuario quiere elegir («mostrame opciones», «dame alternativas», «comparemos», «¿cómo
   podría ser…?»), cuando marca partes de una propuesta para ver opciones, o para la estética. Es el camino de abajo.
 
 En los dos, lo mismo: nada inventado, referencias capturadas de lo que viene de afuera, revisor y `abrir` que controla.
@@ -92,14 +92,15 @@ node S parar                                             # apaga el servidor (de
   (mirada de verdad) y la referencia dice en `toma` (≤ 60 letras) qué se copió de ahí; la página lo pone junto a la
   captura y las pastillas dicen el origen real («Idea tuya», «Del sistema actual», «De <sitio>»), nunca «Con
   referencias». `abrir` no abre si falta (código 4).
-- **Opciones:** **4 en el modo rápido** (una idea con duda del usuario cuenta como una de las 4); 4 a 6 en la cadena
-  completa y en los bocetos (mínimo 2); todas útiles (nunca relleno); mismo contenido y mismas fotos en todas; `rotulo`
-  ≤ 70 letras; `cambios` 2 a 6 renglones de ≤ 90, cada uno con sentido suelto; `pregunta` ≤ 220; ≥ 1 `fundamentos` con
+- **Opciones:** **3 por defecto** (una idea con duda del usuario cuenta como una de ellas); hasta 6 si las 6 son
+  buenas (mínimo 2); todas útiles (nunca una para completar un número); mismo contenido y mismas fotos en todas; `rotulo`
+  ≤ 70 letras; `cambios` 3 renglones útiles de ≤ 90 (hasta 6 si los hay; nunca uno de relleno), cada uno con sentido suelto y
+  con la `marca` que lo señala en la muestra (`abrir` lo controla, código 4); `pregunta` ≤ 220; ≥ 1 `fundamentos` con
   link por opción; todas con su origen en `fuente`; una sola `recomendada`;
   nunca colores inventados ni emojis ni íconos de adorno.
 - **Si lo que se decide se mueve, cada opción lo muestra andando.** Arrastrar, abrir y cerrar, una transición, un hover, el
-  teclado: cada opción trae su `demo()` (un cursor dibujado lo hace solo, en bucle, con eventos de puntero reales) y se puede
-  probar a mano; nunca un cuadro quieto ni el comportamiento nativo del navegador si no es lo que se propone (la «foto»
+  teclado: cada opción trae su `demo()` (lo hace sola, en bucle, con eventos de puntero reales; hovers y estados se prenden y
+  apagan en el lugar, sin cursor, que es solo para arrastrar) y se puede probar a mano; nunca un cuadro quieto ni el comportamiento nativo del navegador si no es lo que se propone (la «foto»
   del arrastre HTML5). Se arma con `nueva --animada` (`pasos/armar.md`). Las referencias de un movimiento van con
   video (`"grabar"` o `"video"`, `pasos/investigar.md`) y se miran en su tira de cuadros, no en una captura quieta;
   `grabar` deja además los tiempos y curvas reales de cada animación (`<nombre>-animaciones.json`), y la
@@ -122,7 +123,7 @@ node S parar                                             # apaga el servidor (de
   banco sin la pieza no obliga a investigar (`pasos/rapido.md`).
 - **Una lámina por chat; las correcciones del usuario van a un agente nuevo** con la lámina anterior y el pedido, no al
   chat principal (`pasos/rapido.md`).
-- **Dos rechazos seguidos de la misma decisión → bocetos:** 4 a 6 rumbos simples en una lámina antes de otra completa
+- **Dos rechazos seguidos de la misma decisión → bocetos:** 3 (hasta 6) rumbos simples en una lámina antes de otra completa
   (`pasos/armar.md`).
 - **Lo descartado no vuelve:** lo que el usuario descartó (opción entera o característica) no se reusa en ninguna
   lámina siguiente, ni junto ni por separado. `leer` y `esperar` lo listan («DESCARTÓ»), `nueva` recuerda lo de las

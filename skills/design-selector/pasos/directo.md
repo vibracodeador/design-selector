@@ -34,9 +34,9 @@ pregunta lo que alguien que no diseña puede contestar mirando, y que cambia lo 
 2. **Armar la propuesta** con `node S nueva <nombre> <letra> 1 --directo` (`armar.md`): una sola opción, `"directo":
    true`. Diferencias con una opción del modo opciones:
    - `rotulo`: qué es la propuesta («Lista de gastos con el total grande arriba»).
-   - `cambios`: **las partes de la propuesta, en palabras del usuario** (2 a 6, ≤ 90 letras), cada una con el diseño
+   - `cambios`: **las partes de la propuesta, en palabras del usuario** (3, o hasta 6 si la propuesta tiene tantas; ≤ 90 letras), cada una con el diseño
      del que sale (o la pieza del producto): «El total del mes grande arriba, como en Monzo». Cada renglón es lo que el usuario puede marcar
-     para pedir opciones de esa parte; con `marca` se resalta en la muestra.
+     para pedir opciones de esa parte; su `marca` (obligatoria) la resalta en la muestra.
    - `fuente`: los orígenes de todas las partes (`proyecto: …`, `usuario: …`, links); `fundamentos` como siempre. Sin `recomendada`.
    - `pregunta`: una frase, «Esto es lo que propongo. Aplicalo, o marcá una parte para ver opciones».
 3. **Revisar** (`revisar.md`): `foto` y el agente revisor, iguales. `abrir` controla la propuesta como cualquier

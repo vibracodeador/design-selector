@@ -43,12 +43,12 @@ una transición, cómo se abre algo): cada opción se ve andando, en bucle, y se
 - **Lo que no te gusta no vuelve.** Cada opción y cada característica tiene «Descartar»: queda guardado con tu
   elección y Claude no lo vuelve a usar en las láminas siguientes.
 - **Lo que se mueve, se ve andando.** Si lo que decidís es un arrastre, una transición o un hover, cada opción se
-  reproduce sola en bucle con un cursor dibujado (eventos de puntero reales, la misma lógica que tu mano) y la podés
-  probar; las referencias de movimiento son videos cortos (los graba Playwright, o los baja si la página los publica) y
+  reproduce sola en bucle (eventos de puntero reales, la misma lógica que tu mano; los hovers se prenden y apagan en el
+  lugar y el cursor dibujado queda para arrastrar) y la podés probar; las referencias de movimiento son videos cortos (los graba Playwright, o los baja si la página los publica) y
   Claude los revisa en una tira de cuadros. Sin ffmpeg anda igual, salvo el recorte y la tira de los videos.
 - **Con lo que ya tenés.** Si tu proyecto ya tiene sus colores, medidas y letras, las opciones los usan.
 - **Linda desde la primera lámina.** Si tu proyecto todavía no tiene un estilo, Claude te hace una o dos preguntas
-  (qué es y cómo se tiene que sentir) y te muestra tu primera pantalla en 4 a 6 estéticas distintas. Salen de un
+  (qué es y cómo se tiene que sentir) y te muestra tu primera pantalla en 3 estéticas distintas (hasta 6). Salen de un
   [catálogo de 11 estilos](skills/design-selector/estilos/README.md) armado midiendo sitios reales (letras, colores,
   botones), cada uno con sus referencias y colores que pasan WCAG AA. La que elegís pasa a todas las láminas
   siguientes, y la podés cambiar cuando quieras.
@@ -81,20 +81,21 @@ una sola opción):
    busca y captura diseños reales, con tope de 3 minutos. Arranca por
    [`fuentes.md`](skills/design-selector/fuentes.md), ordenadas según lo que se decide (componentes, dashboards,
    formularios, landing pages, pantallas de app).
-3. Arma 4 opciones (hasta 6 en la cadena completa) con el mismo contenido, cada una con su rótulo y su fuente. Si no
-   hay de dónde sacar una, van menos opciones.
+3. Arma 3 opciones (hasta 6 si las 6 son buenas) con el mismo contenido, cada una con su rótulo, su fuente y 3 cambios
+   (hasta 6); al pasar el mouse o tocar un cambio, se resalta en la muestra la parte a la que se refiere. Nunca hay una
+   opción ni un cambio de relleno.
 4. Saca una captura y controla lo medible (`foto`, y `abrir` otra vez: no te la abre si queda un problema); el resto lo
    revisa un agente aparte, con la lámina ya abierta (`abrir --sin-revisar`).
 5. Te pasa el link y espera tu elección. Además de elegir (una opción, partes de varias o «Ninguna me sirve»),
    podés tocar **«Iterar»**: no elegís nada, le pedís otra vuelta partiendo de una opción (el botón de la barra de
    abajo, con lo que escribas en su campo) o de todo lo marcado (el del panel, con tus notas y los «Cambios generales»).
 6. Sigue solo con la elegida, o arma la lámina siguiente si pediste iterar. Si rechazás dos veces seguidas la misma
-   decisión, antes de otra lámina completa te muestra 4 a 6 bocetos rápidos de rumbos distintos para elegir por dónde ir.
+   decisión, antes de otra lámina completa te muestra 3 a 6 bocetos rápidos de rumbos distintos para elegir por dónde ir.
 
-**Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Sonnet arma las 4 opciones con
+**Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Sonnet arma las opciones con
 las piezas de tu producto (y, si hace falta algo de afuera, con el **banco de referencias**, `laminas.mjs banco`: lo ya
 capturado queda guardado con su nombre y fuente y se reusa) y otro Sonnet las revisa mirando cada opción (una sola
-revisión, en paralelo). La cadena completa (investigar, 4 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Las correcciones van a un agente
+revisión, en paralelo). La cadena completa (investigar, 3 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Las correcciones van a un agente
 nuevo y es una lámina por chat. Detalle en [`pasos/rapido.md`](skills/design-selector/pasos/rapido.md).
 
 La zona donde se ve el diseño se agranda y se achica (botones + y −, **Ctrl o ⌘ con la rueda**, pellizco en la pantalla táctil, teclas + y −; el porcentaje lleva a tamaño real y «ajustar», o la tecla 0, a la vista entera) y se mueve libre en las dos direcciones: rueda o trackpad, barras de desplazamiento, o arrastrando con la **barra espaciadora** apretada o el botón del medio. El panel de la derecha no se mueve.
