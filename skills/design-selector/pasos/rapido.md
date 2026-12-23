@@ -23,6 +23,14 @@ reemplaza a la «revisión doble». Si el usuario tiene una skill de revisión d
 sus detectores por script los corre el armador y el resultado va a `revision.md`; su revisor de agente no se vuelve a
 lanzar sobre la misma lámina.
 
+## Varias láminas: todas a la vez
+
+Con dos o más decisiones para tomar (las del pedido y las que el proyecto tiene pendientes), el chat principal lanza
+**un armador por lámina en un mismo mensaje**, cada uno con su pedido y su carpeta, sin archivos en común. Al volver
+todos, `sesion <nombre> <lámina1> <lámina2>…`, `abrir <nombre>` y un revisor por lámina, también a la vez. Si una se
+atrasa o falla, se abre la sesión con las que están y se dice cuál falta. Una sola lámina solo cuando de verdad no hay
+otra decisión pendiente.
+
 ## De dónde salen las opciones y cuándo se busca afuera
 
 **Lo normal es no buscar afuera:** si la pieza ya existe en el producto, la opción se hace con `proyecto: <pieza y

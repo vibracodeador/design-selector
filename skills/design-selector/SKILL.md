@@ -77,6 +77,10 @@ node S parar                                             # apaga el servidor (de
   ve, cómo se pliega y de dónde sale son tres). Si una regla del proyecto o algo ya decidido resuelve la duda, no se
   pregunta. **Dos o más láminas de un mismo pedido van juntas en una sesión** (`sesion`): el usuario elige en cada
   pestaña y decide todo de una vez (pasos/elegir-y-esperar.md).
+- **Nunca de a una si hay más para decidir.** Antes de armar, juntar todas las decisiones visuales abiertas: las del
+  pedido y las pendientes del proyecto (handoff, lista de tareas). Con dos o más: **un armador por lámina, todos a la
+  vez**, y una sola sesión con todas. No se pregunta cuántos agentes van. De a una, cada decisión le cuesta al usuario
+  una espera entera (`pasos/rapido.md`).
 - **Cada parte de una opción dice su origen real; nada inventado.** Es la razón de ser de la skill. La `fuente` junta
   los orígenes: `usuario: …` (lo que trajo), `proyecto: …` (algo que ya existe en el producto: una pieza, un color, un
   componente) y links de diseños reales. Lo que viene de afuera cita al menos una referencia capturada de
@@ -121,7 +125,7 @@ node S parar                                             # apaga el servidor (de
 - **Banco de referencias:** cada captura mirada queda guardada con su nombre, fuente y lo que muestra
   (`banco guardar`) y se reusa en las láminas siguientes (`banco usar`): no se vuelve a capturar lo que ya está. Un
   banco sin la pieza no obliga a investigar (`pasos/rapido.md`).
-- **Una lámina por chat; las correcciones del usuario van a un agente nuevo** con la lámina anterior y el pedido, no al
+- **Una tanda de láminas por chat; las correcciones del usuario van a un agente nuevo** con la lámina anterior y el pedido, no al
   chat principal (`pasos/rapido.md`).
 - **Dos rechazos seguidos de la misma decisión → bocetos:** 3 (hasta 6) rumbos simples en una lámina antes de otra completa
   (`pasos/armar.md`).
