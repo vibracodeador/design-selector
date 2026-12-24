@@ -27,6 +27,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { controlarFuentes, controlarReferencias, controlarMarcas, renglon, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
 import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe, listar, esSesion, leerSesion, listarSesiones, eleccionEnSesion } from "./config.mjs";
@@ -122,12 +123,17 @@ function servir() {
         res.write(": hola\n\n");
         // Una sesión escucha también las carpetas de sus láminas, todo con UNA conexión: las láminas de sus pestañas no abren
         // la suya (el navegador deja 6 por servidor y con 5 láminas la última no podía cargar su muestra).
-        const vigilar = (dir, aviso) => { let t; return fs.watch(dir, (_, archivo) => {
-          if (!archivo || /^(eleccion|historial|referencias|foto|revision|cuadros)/.test(archivo)) return;
-          clearTimeout(t); t = setTimeout(() => res.write(`data: ${aviso}\n\n`), 400);
+        const AJENO = /^(eleccion|historial|referencias|foto|revision|cuadros)/, dirs = [];
+        // La versión de lo que se vigila: la página que vuelve a escuchar la compara para saber si se perdió un cambio
+        const version = () => dirs.map(d => { try { return fs.readdirSync(d).filter(f => !AJENO.test(f)).map(f => f + fs.statSync(path.join(d, f)).mtimeMs).join(); } catch { return ""; } }).join("|");
+        const mandarVersion = evento => res.write(`event: ${evento}\ndata: ${createHash("sha1").update(version()).digest("hex")}\n\n`);
+        const vigilar = (dir, aviso) => { let t; dirs.push(dir); return fs.watch(dir, (_, archivo) => {
+          if (!archivo || AJENO.test(archivo)) return;
+          clearTimeout(t); t = setTimeout(() => { res.write(`data: ${aviso}\n\n`); mandarVersion("ahora"); }, 400);
         }); };
         const ws = [vigilar(dirDe(m[1]), "cambio")];
         try { if (esSesion(m[1])) for (const n of leerSesion(m[1]).laminas) ws.push(vigilar(dirDe(n), "lamina:" + n)); } catch {}
+        mandarVersion("version");
         const latido = setInterval(() => res.write(": .\n\n"), 25000);
         req.on("close", () => { ws.forEach(w => w.close()); clearInterval(latido); });
         return;

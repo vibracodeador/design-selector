@@ -5,6 +5,29 @@ import path from "node:path";
 import { CONF, FONDO, esc, dirDe, listar, capturasDe, listarSesiones, eleccionEnSesion } from "./config.mjs";
 import { textosDe } from "./textos.mjs";
 
+// Los avisos de «esto cambió» van por una conexión que queda abierta, y el navegador deja 6 por servidor entre TODAS las
+// pestañas: con 6 láminas o sesiones abiertas, elegir quedaba trabado sin decir nada. Por eso solo escucha la pestaña que
+// se ve: al esconderla suelta la conexión y al volver compara la versión, por si algo cambió mientras tanto.
+const ESCUCHAR = `
+function escuchar(nombre, alCambiar) {
+  let es = null, visto = null, fin = false;
+  const cortar = () => { es?.close(); es = null; };
+  const abrir = () => {
+    if (es || fin) return;
+    es = new EventSource("/api/cambios/" + encodeURIComponent(nombre));
+    es.onmessage = alCambiar;
+    es.addEventListener("ahora", ev => { visto = ev.data; });
+    es.addEventListener("version", ev => {
+      const cambio = visto !== null && visto !== ev.data; visto = ev.data;
+      if (document.hidden) cortar();
+      if (cambio) alCambiar({ data: "cambio" });
+    });
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cortar(); else abrir(); });
+  abrir();
+  return { close() { fin = true; cortar(); } };
+}`;
+
 export function docOpcion(l, o) {
   const d = dirDe(l.nombre);
   const cuerpo = fs.readFileSync(path.join(d, o.archivo), "utf8");
@@ -561,7 +584,7 @@ async function elegir(cual, iterar = false) {
   const dsCambios = ds.filter(k => !k.startsWith("op:")).map(k => { const { o, i } = cambioDe(k); return o && i >= 0 ? { opcion: o.id, i } : null; }).filter(Boolean);
   let r;
   try {
-    r = await fetch("/api/elegir", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, soloNotas, descartes: { opciones: dsOp, cambios: dsCambios }, general: ks.length || sueltas.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
+    r = await fetch("/api/elegir", { method: "POST", signal: AbortSignal.timeout(10000), headers: { "content-type": "application/json" }, body: JSON.stringify({ lamina: D.nombre, opcion, iterar, desde, cambios, notas: conNota, soloNotas, descartes: { opciones: dsOp, cambios: dsCambios }, general: ks.length || sueltas.length ? general.trim() : "", nota: opcion ? (notas[opcion] || "").trim() : "" }) });
   } catch { return avisar(T.noGuardo + ": " + T.sinServidor); }
   if (!r.ok) return avisar(T.noGuardo + ": " + (await r.text()));
   // Guardado: lo que venga después ya no es «el servidor no responde» (un error acá no puede hacer que se vuelva a elegir sin las notas)
@@ -703,9 +726,9 @@ function volverAlLugar() {
   const c = l.campo && document.querySelector(l.campo);
   if (c) { c.focus({ preventScroll: true }); c.setSelectionRange(l.desde, l.hasta); }
 }
-const cambiosLamina = SESION ? null : new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
-if (cambiosLamina) cambiosLamina.onmessage = recargar;
-else addEventListener("message", ev => { if (ev.origin === location.origin && ev.data?.ds === "recargar") recargar(); });
+${ESCUCHAR}
+const cambiosLamina = SESION ? null : escuchar(D.nombre, recargar);
+if (SESION) addEventListener("message", ev => { if (ev.origin === location.origin && ev.data?.ds === "recargar") recargar(); });
 // Abierta sin revisar: el aviso se va solo cuando el revisor termina y lo suyo quedó aplicado
 if (D.revisando && !FOTO) { const mirar = setInterval(() => fetch("/api/revision/" + encodeURIComponent(D.nombre)).then(r => r.json()).then(r => { if (!r.pendiente) { clearInterval(mirar); $("revisando").hidden = true; } }).catch(() => {}), 3000); }
 // Resaltar en la muestra lo que corresponde a un renglón de «cambios» (su "marca": un selector CSS). Se ve mientras el
@@ -945,7 +968,7 @@ addEventListener("message", ev => {
 });
 async function decidir(que) {
   try {
-    const r = await fetch("/api/sesion", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sesion: D.nombre, que, nota: comentario.trim() }) });
+    const r = await fetch("/api/sesion", { method: "POST", signal: AbortSignal.timeout(10000), headers: { "content-type": "application/json" }, body: JSON.stringify({ sesion: D.nombre, que, nota: comentario.trim() }) });
     if (!r.ok) return avisar(T.noGuardo + ": " + (await r.text()));
     mem.set("comentario", null); mem.set("actual", null);
     cambiosSrv.close();
@@ -954,12 +977,12 @@ async function decidir(que) {
   } catch { avisar(T.noGuardo + ": " + T.sinServidor); }
 }
 // Si Claude rearma la sesión (otra vuelta), la página se recarga sola
-const cambiosSrv = new EventSource("/api/cambios/" + encodeURIComponent(D.nombre));
+${ESCUCHAR}
 // Una lámina que cambió se recarga sola en su pestaña (si ya se abrió); si cambió la sesión, la página entera
-cambiosSrv.onmessage = ev => {
+const cambiosSrv = escuchar(D.nombre, ev => {
   if (!ev.data.startsWith("lamina:")) return location.reload();
   document.querySelector('.lam[src*="/l/' + encodeURIComponent(ev.data.slice(7)) + '?"]')?.contentWindow.postMessage({ ds: "recargar" }, location.origin);
-};
+});
 ir(actual);
 </script></body></html>`;
 }
