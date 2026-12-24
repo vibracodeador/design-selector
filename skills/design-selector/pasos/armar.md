@@ -80,7 +80,7 @@ rumbo, y recién después la completa.
 - **Cómo se arma:** una lámina común (`nueva <nombre> <letra> <3 a 6>`, sin `--animada`), con el armazón de la anterior
   si sirve; en `lamina.json`, `cambios` de 1 o 2 renglones con su `marca`, un `fundamentos` y la `fuente` de siempre (`proyecto:`,
   `usuario:` o, si el rumbo no está en el producto, su referencia). Lo descartado no vuelve. Tope del armador: 3 minutos
-  (6 con búsqueda). Se muestra igual (`abrir --sin-revisar`) y el revisor mira solo si los rumbos son distintos y no
+  (6 con búsqueda). Antes de abrir, el revisor mira solo si los rumbos son distintos y no
   inventados (deja las secciones que pide `revisar.md`, un renglón cada una).
 - **Después:** la opción elegida es el rumbo, no el diseño terminado: se arma la lámina completa con variantes de ese
   rumbo. No se pasa al código ni a Figma desde un boceto.

@@ -1,4 +1,4 @@
-# Paso 5: revisar (en paralelo, con la lámina ya abierta)
+# Paso 5: revisar (antes de abrirla)
 
 **Leé:** este archivo y la salida de `foto <nombre>` (la revisión agrupada y UNA captura, la parte visible).
 **No cargues:** capturas de página entera (`--entera` solo si el recorte no alcanza), `foto` repetido para confirmar arreglos (`abrir` ya revisa), `armar.md` y los demás pasos.
@@ -10,9 +10,8 @@ armador ni el chat principal. No se suma otra revisión de otra skill
 sobre la misma lámina (la de `/revision-diseno` en particular: sus detectores por script los corre el armador y su
 revisor de agente no se vuelve a lanzar).
 
-Orden: `foto` y detectores → el armador arregla lo que marcan → `abrir --sin-revisar` **y a la vez el agente revisor** →
-si marca algo, vuelve al armador, que corrige la misma lámina (la página abierta se actualiza sola y no pierde lo marcado
-ni lo escrito).
+Orden: `foto` y detectores → el armador arregla lo que marcan → el agente revisor, **con la lámina sin abrir** →
+si marca algo, vuelve al armador, que corrige la misma lámina → recién entonces `abrir`.
 
 - **Una** `foto <nombre>`: saca la captura de todas las opciones juntas y **revisa sola cada una** a su ancho real: lo
   que se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, los botones de solo ícono sin
@@ -99,7 +98,8 @@ muestra o de una pieza del producto que existe); si falla, la lámina vuelve al 
 - Se aplica lo que marca (en `estilo.css` o en `armar.mjs`, no opción por opción) y al final de `revision.md` se
   agrega **`## Aplicado`**: lo arreglado y lo que quedó, con su razón (p. ej. un texto que el usuario dictó exacto);
   después, una `foto` para confirmar. Lo que choca con algo que el usuario ya eligió no se cambia solo: se le cuenta.
-- La página dice «Revisando» (y `abrir` sin `--sin-revisar` no abre, código 6, `--igual` no vale) hasta que `revision.md`
+- `abrir` no abre (código 6, `--igual` no vale; con `--sin-revisar`, solo si el usuario pidió verla ya, la página dice
+  «Revisando») hasta que `revision.md`
   tiene la sección de cada opción, `## Referencias`, `## Distintas` (con 2 o más) y `## Aplicado`.
 - **Una sola pasada.** El revisor vuelve solo si lo corregido fue **estructural**: se agregó o rehízo una opción, cambió
   su armado o de dónde sale. Textos, espacios, tamaños y colores no.

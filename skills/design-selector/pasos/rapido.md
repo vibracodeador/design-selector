@@ -31,8 +31,8 @@ lanzar sobre la misma lámina.
 
 Con dos o más decisiones para tomar (las del pedido y las que el proyecto tiene pendientes), el chat principal lanza
 **un armador por lámina en un mismo mensaje**, cada uno con su pedido y su carpeta, sin archivos en común. Al volver
-todos, `sesion <nombre> <lámina1> <lámina2>…`, `abrir <nombre>` y un revisor por lámina, también a la vez. Si una se
-atrasa o falla, se abre la sesión con las que están y se dice cuál falta. Una sola lámina solo cuando de verdad no hay
+todos, un revisor por lámina, también a la vez; con lo marcado ya corregido, `sesion <nombre> <lámina1> <lámina2>…` y
+`abrir <nombre>`. Si una se atrasa o falla, se abre la sesión con las que están terminadas y se dice cuál falta. Una sola lámina solo cuando de verdad no hay
 otra decisión pendiente.
 
 ## De dónde salen las opciones y cuándo se busca afuera
@@ -74,15 +74,15 @@ sus pasos también los hacen agentes, no el chat principal.
 > afuera)**: al llegar, entregá lo que esté listo y decí qué faltó. Respondé en ≤ 10 renglones: nombre de la lámina, qué
 > trae cada opción y de dónde sale, y lo que no pudiste resolver.
 
-3. **Mostrar ya:** `node S abrir <nombre> --sin-revisar` (abre el navegador; `--sin-navegador` solo si el usuario pidió
-   que no se le abra nada) y `node S esperar <nombre> --tope 300` en segundo plano. Al usuario: el link, una línea de
-   qué se decide y que se está revisando.
-4. A la vez, un agente **revisor** (`model: "opus"`, otro agente, nunca el armador) con el pedido de `revisar.md` (mira
+3. **Revisar, sin abrir nada:** apenas vuelve el armador, un agente **revisor** (`model: "opus"`, otro agente, nunca el armador) con el pedido de `revisar.md` (mira
    la captura de **cada** opción, no solo el HTML). Si marca algo, **la lámina vuelve al armador** (con `SendMessage`),
-   que corrige sobre la misma lámina; la página abierta se actualiza sola. Una sola pasada: el revisor mira de nuevo solo
+   que corrige sobre la misma lámina. Una sola pasada: el revisor mira de nuevo solo
    si lo corregido fue estructural (`revisar.md`).
-5. Con la elección: `leer`, y se aplica **solo lo elegido** (con lo que ya hay en el código, sin releer láminas); si
-   eligió antes de que terminara la revisión, lo que frene se arregla al aplicar y se le dice.
+4. **Mostrar, recién terminada:** `node S abrir <nombre>` (abre el navegador; `--sin-navegador` solo si el usuario pidió
+   que no se le abra nada) y `node S esperar <nombre> --tope 300` en segundo plano. Al usuario: el link y una línea de
+   qué se decide. **Nunca `--sin-revisar` por cuenta propia:** abrirle algo a medio hacer lo hace mirar dos veces; va
+   solo si él pide verla ya.
+5. Con la elección: `leer`, y se aplica **solo lo elegido** (con lo que ya hay en el código, sin releer láminas).
    Si pasa a Figma o al código, la revisión de diseño de esa pieza ya la hizo la lámina: no se repite.
 6. Si se capturó una referencia nueva que vale la pena reusar (con su `muestra` y `toma`):
    `node S banco guardar <lámina> --piezas "<pieza>"`.

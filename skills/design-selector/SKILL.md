@@ -14,7 +14,7 @@ lee. A Figma o al código pasa solo la elegida.
 ## Modo rápido (por defecto en las láminas) y cadena completa
 
 **El chat principal solo coordina; las láminas las arman y revisan agentes, con 5 opciones útiles o más (3 con referencia capturada), una revisión y una lámina
-por chat. La lámina se muestra apenas está armada y el revisor trabaja en paralelo.** Quién hace qué y con qué `model` (lo creativo, siempre Opus: uno arma y otro
+por chat. La lámina se abre recién cuando está revisada y corregida: antes no se abre ni se pasa el link.** Quién hace qué y con qué `model` (lo creativo, siempre Opus: uno arma y otro
 revisa; Haiku o Sonnet solo buscan, capturan y miden; el chat principal no arma HTML ni lee imágenes), cuándo se pasa a la cadena completa y cómo van las
 correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe cada paso y lo ejecutan esos agentes.
 
@@ -113,11 +113,11 @@ node S parar                                             # apaga el servidor (de
   proponer otra fuente; nunca seguir como si nada. Los links que `abrir` no pudo comprobar también se le avisan.
 - **Mirar las capturas poco:** una `foto` (la parte visible, ~1440 × 900; la página entera solo con `--entera`, a
   pedido) y una mirada con la lista de revisión; cada captura mirada suma un paso entero al gasto.
-- **Revisar UNA sola vez, sin demorar el primer vistazo:** los detectores por script (los de la skill y, si el usuario
+- **Revisar UNA sola vez, y antes de abrir:** los detectores por script (los de la skill y, si el usuario
   tiene una de revisión de diseño, los suyos, que corre el armador) van antes de mostrar; **un** agente revisor aparte (no
-  el que armó la lámina, nunca el chat principal) mira **en paralelo**, con la lámina ya abierta (`abrir --sin-revisar`),
+  el que armó la lámina, nunca el chat principal) mira, **con la lámina todavía sin abrir**,
   la captura de cada opción contra las referencias y las reglas, comprueba que las opciones sean distintas entre sí y
-  ninguna genérica o inventada, y deja `revision.md`. Lo que marca se corrige sobre la misma lámina (`pasos/revisar.md`).
+  ninguna genérica o inventada, y deja `revision.md`. Lo que marca se corrige y recién ahí se abre (`pasos/revisar.md`).
   No se suma una segunda revisión de otra skill sobre la misma lámina. Cada problema de la
   revisión automática también se arregla; un «aviso», salvo razón (y se le dice al usuario por qué). `abrir` se niega
   con código 4 (lámina no investigada), 6 (sin `--sin-revisar`, falta `revision.md` con sus secciones `## <id>`, `## Referencias`, `## Distintas` y `## Aplicado`), 5 (problema
@@ -152,6 +152,6 @@ node S parar                                             # apaga el servidor (de
    JSON, `marca`, `ancho`, `columnas`, `confirmacion`). El repo trae un ejemplo en `ejemplo/`.
 5. **Revisar:** leé `pasos/revisar.md` (`foto`, cómo se lee la revisión agrupada, el agente revisor obligatorio con su
    `revision.md`, lista de 11 puntos, revisión del usuario si la tiene).
-6. **Mostrar y esperar** (apenas pasa `foto`, sin aguardar al revisor): leé `pasos/elegir-y-esperar.md` (`abrir`,
+6. **Mostrar y esperar** (recién con la revisión hecha y lo que marcó, corregido): leé `pasos/elegir-y-esperar.md` (`abrir`,
    `esperar`, la página, `eleccion.json`, la sesión).
 7. **Aplicar lo elegido** (mezcla de cambios sueltos, «cambios generales», ITERAR): el mismo archivo.

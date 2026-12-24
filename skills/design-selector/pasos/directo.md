@@ -2,7 +2,7 @@
 
 **Leé:** este archivo y `rapido.md` (quién hace qué). Los pasos de siempre (`investigar.md`, `armar.md`, `revisar.md`,
 `elegir-y-esperar.md`) los leen los agentes de `rapido.md`, igual que en el modo opciones: el chat principal pregunta,
-escribe el pedido, corre `abrir` y `esperar` y aplica; el armador arma la propuesta y otro agente la revisa en paralelo, una sola vez.
+escribe el pedido, corre `abrir` y `esperar` y aplica; el armador arma la propuesta y otro agente la revisa antes de abrirla, una sola vez.
 **No cargues:** láminas anteriores enteras, el código del proyecto ni capturas (los miran los agentes).
 
 La mayoría de los que piden un diseño no son diseñadores: quieren que se vea bien y les da igual el tamaño de los botones
@@ -41,7 +41,7 @@ pregunta lo que alguien que no diseña puede contestar mirando, y que cambia lo 
    - `pregunta`: una frase, «Esto es lo que propongo. Aplicalo, o marcá una parte para ver opciones».
 3. **Revisar** (`revisar.md`): `foto` y el agente revisor, iguales. `abrir` controla la propuesta como cualquier
    lámina (referencias capturadas, `muestra`, fuentes, revisión).
-4. **Mostrar** (`elegir-y-esperar.md`): `abrir --sin-revisar` (el revisor va a la vez) y `esperar` en segundo plano. En la página el botón dice «Aplicar».
+4. **Mostrar** (`elegir-y-esperar.md`): `abrir`, con la revisión hecha y corregida, y `esperar` en segundo plano. En la página el botón dice «Aplicar».
    En el chat, una línea con el link y que también puede contestar «dale» ahí.
 5. **Lo que vuelve:**
    - **Aplicar** (`leer` dice que eligió la opción) o «dale» en el chat: se pasa al código o a Figma, como lo elegido.
