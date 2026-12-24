@@ -13,7 +13,7 @@ lee. A Figma o al código pasa solo la elegida.
 
 ## Modo rápido (por defecto en las láminas) y cadena completa
 
-**El chat principal solo coordina; las láminas las arman y revisan agentes, con 3 opciones, una revisión y una lámina
+**El chat principal solo coordina; las láminas las arman y revisan agentes, con 5 opciones útiles o más (3 con referencia capturada), una revisión y una lámina
 por chat. La lámina se muestra apenas está armada y el revisor trabaja en paralelo.** Quién hace qué y con qué `model` (Haiku captura y mide sin juicio de diseño; Sonnet arma y otro Sonnet
 revisa; el chat principal no arma HTML ni lee imágenes), cuándo se pasa a la cadena completa y cómo van las
 correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe cada paso y lo ejecutan esos agentes.
@@ -24,7 +24,7 @@ correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe c
   dónde sale cada parte; el usuario la aplica o marca una parte para ver opciones de esa. Pregunta como mucho 2
   cosas que cualquiera puede contestar mirando (una app o página que le guste; el estilo, si el proyecto no tiene),
   nunca detalle de diseño (tamaños, bordes, espacios, letras). Leé `pasos/directo.md`.
-- **Opciones:** (3, o hasta 6 si las 6 son buenas; en modo rápido o cadena completa) solo cuando el usuario quiere elegir («mostrame opciones», «dame alternativas», «comparemos», «¿cómo
+- **Opciones:** (5 o 6, todas útiles, y al menos 3 con referencia capturada; en modo rápido o cadena completa) solo cuando el usuario quiere elegir («mostrame opciones», «dame alternativas», «comparemos», «¿cómo
   podría ser…?»), cuando marca partes de una propuesta para ver opciones, o para la estética. Es el camino de abajo.
 
 En los dos, lo mismo: nada inventado, referencias capturadas de lo que viene de afuera, revisor y `abrir` que controla.
@@ -96,8 +96,8 @@ node S parar                                             # apaga el servidor (de
   (mirada de verdad) y la referencia dice en `toma` (≤ 60 letras) qué se copió de ahí; la página lo pone junto a la
   captura y las pastillas dicen el origen real («Idea tuya», «Del sistema actual», «De <sitio>»), nunca «Con
   referencias». `abrir` no abre si falta (código 4).
-- **Opciones:** **3 por defecto** (una idea con duda del usuario cuenta como una de ellas); hasta 6 si las 6 son
-  buenas (mínimo 2); todas útiles (nunca una para completar un número); mismo contenido y mismas fotos en todas; `rotulo`
+- **Opciones:** **mínimo 5, todas útiles, y al menos 3 con referencia real capturada** (una idea con duda del usuario cuenta como una de ellas); hasta 6 si la sexta también
+  sirve (nunca una para completar un número); mismo contenido y mismas fotos en todas; `rotulo`
   ≤ 70 letras; `cambios` 3 renglones útiles de ≤ 90 (hasta 6 si los hay; nunca uno de relleno), cada uno con sentido suelto y
   con la `marca` que lo señala en la muestra (`abrir` lo controla, código 4); `pregunta` ≤ 220; ≥ 1 `fundamentos` con
   link por opción; todas con su origen en `fuente`; una sola `recomendada`;

@@ -5,7 +5,7 @@
 
 **Armazón:** si una lámina anterior del mismo producto ya muestra esa pantalla o pieza, después de `nueva` se traen de ella `DATOS`, `cuerpo()` y lo propio de su `estilo.css`, y se cambia solo lo que se decide ahora.
 
-## Las opciones (3 por defecto; hasta 6 si las 6 son buenas; mínimo 2)
+## Las opciones (3 por defecto; hasta 6 si la sexta también es buenas; mínimo 2)
 
 - **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Van 3; 4, 5 o 6
   solo si cada una de más podría ganar. Si para llegar a un número hay que inventar algo inútil o distinto solo por ser

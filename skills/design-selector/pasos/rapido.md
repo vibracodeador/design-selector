@@ -15,7 +15,7 @@ contexto limpio.
 |---|---|---|---|
 | **Chat principal** | el del usuario | Escribe el pedido (~15 renglones), recibe link + resumen ≤ 10 renglones, corre `abrir` y `esperar`, muestra, aplica lo elegido. Meta: ≤ 20 pasos por lámina | Armar HTML, leer imágenes, investigar, revisar |
 | **Capturador** | `haiku` | Solo si hay que capturar algo de afuera: `investigar` y medir desbordes. Mecánico, **sin juicio de diseño** (no decide qué referencia sirve ni qué muestra) | Elegir, escribir `muestra`/`toma`, opinar |
-| **Armador** | `sonnet` (en cadena completa, `opus` en contexto limpio) | **Mira de verdad** las piezas del producto, las capturas que use y las reglas antes de armar; arma el HTML con **3 opciones** (hasta 6 si las 6 son buenas); nombra de dónde sale cada parte (`fuente`; `muestra` y `toma` en cada referencia); corre `foto` y los detectores por script y se corrige solo | Mostrar al usuario, revisarse a sí mismo |
+| **Armador** | `sonnet` (en cadena completa, `opus` en contexto limpio) | **Mira de verdad** las piezas del producto, las capturas que use y las reglas antes de armar; arma el HTML con **3 opciones** (hasta 6 si la sexta también es buenas); nombra de dónde sale cada parte (`fuente`; `muestra` y `toma` en cada referencia); corre `foto` y los detectores por script y se corrige solo | Mostrar al usuario, revisarse a sí mismo |
 | **Revisor** | `sonnet`, **agente aparte del armador** | Mira la lámina armada (una captura de cada opción) contra las referencias y las reglas; verifica que las opciones sean **distintas entre sí** y ninguna genérica o inventada; escribe `revision.md` | Editar la lámina |
 
 El que arma nunca es el que revisa. **Una sola revisión** (los detectores por script del armador + este revisor):
@@ -54,7 +54,7 @@ sus pasos también los hacen agentes, no el chat principal.
    capturado por si alguna opción lo necesita. Si el usuario trajo una idea con duda, cuenta como **una** de las 3.
 2. Un agente **armador** (`model: "sonnet"`) con este pedido, completando lo de `<…>`:
 
-> Armá una lámina de design-selector de **3 opciones** (hasta 6 solo si las 6 son buenas) sobre `<qué se decide>` en `<proyecto, ruta>`. Leé
+> Armá una lámina de design-selector de **5 opciones útiles** (6 si la sexta también lo es; al menos 3 con referencia capturada) sobre `<qué se decide>` en `<proyecto, ruta>`. Leé
 > `<carpeta de la skill>/SKILL.md` y los pasos `armar.md` y `revisar.md` (solo esos). Reglas del sistema que aplican:
 > `<rutas de las reglas de piezas o copiadas>`. Piezas del producto que ya existen (archivo y qué muestran):
 > `<…, o «buscalas vos»>`. Armazón: `<lámina anterior del mismo producto, o «ninguna»>`: después de `nueva`, traé de ella

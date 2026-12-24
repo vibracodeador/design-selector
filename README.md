@@ -81,7 +81,7 @@ una sola opción):
    busca y captura diseños reales, con tope de 3 minutos. Arranca por
    [`fuentes.md`](skills/design-selector/fuentes.md), ordenadas según lo que se decide (componentes, dashboards,
    formularios, landing pages, pantallas de app).
-3. Arma 3 opciones (hasta 6 si las 6 son buenas) con el mismo contenido, cada una con su rótulo, su fuente y 3 cambios
+3. Arma 3 opciones (hasta 6 si la sexta también es buenas) con el mismo contenido, cada una con su rótulo, su fuente y 3 cambios
    (hasta 6); al pasar el mouse o tocar un cambio, se resalta en la muestra la parte a la que se refiere. Nunca hay una
    opción ni un cambio de relleno.
 4. Saca una captura y controla lo medible (`foto`, y `abrir` otra vez: no te la abre si queda un problema); el resto lo
