@@ -11,12 +11,16 @@ contexto limpio.
 
 ## Quién hace qué
 
+**Lo creativo va siempre en Opus** (`model: "opus"`, el más nuevo): dibujar, armar opciones, corregirlas, bocetar y juzgar
+si están bien. `haiku` o `sonnet` solo buscan, capturan, miden o cuentan. Un armador más barato sale más caro: dibujos
+flojos, opciones parecidas y vueltas de corrección.
+
 | Quién | Modelo | Qué hace | Qué NO hace |
 |---|---|---|---|
 | **Chat principal** | el del usuario | Escribe el pedido (~15 renglones), recibe link + resumen ≤ 10 renglones, corre `abrir` y `esperar`, muestra, aplica lo elegido. Meta: ≤ 20 pasos por lámina | Armar HTML, leer imágenes, investigar, revisar |
-| **Capturador** | `haiku` | Solo si hay que capturar algo de afuera: `investigar` y medir desbordes. Mecánico, **sin juicio de diseño** (no decide qué referencia sirve ni qué muestra) | Elegir, escribir `muestra`/`toma`, opinar |
-| **Armador** | `sonnet` (en cadena completa, `opus` en contexto limpio) | **Mira de verdad** las piezas del producto, las capturas que use y las reglas antes de armar; arma el HTML con **3 opciones** (hasta 6 si la sexta también es buenas); nombra de dónde sale cada parte (`fuente`; `muestra` y `toma` en cada referencia); corre `foto` y los detectores por script y se corrige solo | Mostrar al usuario, revisarse a sí mismo |
-| **Revisor** | `sonnet`, **agente aparte del armador** | Mira la lámina armada (una captura de cada opción) contra las referencias y las reglas; verifica que las opciones sean **distintas entre sí** y ninguna genérica o inventada; escribe `revision.md` | Editar la lámina |
+| **Capturador** | `haiku` (o `sonnet` si hay que buscar la referencia) | Solo si hay que capturar algo de afuera: `investigar` y medir desbordes. Mecánico, **sin juicio de diseño** (no decide qué referencia sirve ni qué muestra) | Elegir, escribir `muestra`/`toma`, opinar |
+| **Armador** | `opus`, en contexto limpio | **Mira de verdad** las piezas del producto, las capturas que use y las reglas antes de armar; arma el HTML con **5 opciones útiles** (6 si la sexta también lo es); nombra de dónde sale cada parte (`fuente`; `muestra` y `toma` en cada referencia); corre `foto` y los detectores por script y se corrige solo | Mostrar al usuario, revisarse a sí mismo |
+| **Revisor** | `opus`, **agente aparte del armador** | Mira la lámina armada (una captura de cada opción) contra las referencias y las reglas; verifica que las opciones sean **distintas entre sí** y ninguna genérica o inventada; escribe `revision.md` | Editar la lámina |
 
 El que arma nunca es el que revisa. **Una sola revisión** (los detectores por script del armador + este revisor):
 reemplaza a la «revisión doble». Si el usuario tiene una skill de revisión de diseño (`/revision-diseno` o parecida),
@@ -45,14 +49,14 @@ Primero el banco (`node S banco <palabras>`, y `banco usar`); si no está, se ca
 ese tiempo no sale, se cambia la opción: nada inventado, y una referencia se cita solo si muestra lo que la distingue.
 
 **Cadena completa** (Explore investiga → 3 a 6 opciones), solo con un **estilo nuevo** o si el usuario pide **«más a
-fondo»**: sigue `investigar.md` y `armar.md` (armador en `opus` en contexto limpio si quiere la calidad más alta), y
+fondo»**: sigue `investigar.md` y `armar.md` (armador en `opus`), y
 sus pasos también los hacen agentes, no el chat principal.
 
 ## Pasos del chat principal (rápido)
 
 1. `node S banco <palabras de la pieza>` (una línea de salida por referencia; no abre imágenes): dice qué hay ya
-   capturado por si alguna opción lo necesita. Si el usuario trajo una idea con duda, cuenta como **una** de las 3.
-2. Un agente **armador** (`model: "sonnet"`) con este pedido, completando lo de `<…>`:
+   capturado por si alguna opción lo necesita. Si el usuario trajo una idea con duda, cuenta como **una** de las 5.
+2. Un agente **armador** (`model: "opus"`) con este pedido, completando lo de `<…>`:
 
 > Armá una lámina de design-selector de **5 opciones útiles** (6 si la sexta también lo es; al menos 3 con referencia capturada) sobre `<qué se decide>` en `<proyecto, ruta>`. Leé
 > `<carpeta de la skill>/SKILL.md` y los pasos `armar.md` y `revisar.md` (solo esos). Reglas del sistema que aplican:
@@ -73,7 +77,7 @@ sus pasos también los hacen agentes, no el chat principal.
 3. **Mostrar ya:** `node S abrir <nombre> --sin-revisar` (abre el navegador; `--sin-navegador` solo si el usuario pidió
    que no se le abra nada) y `node S esperar <nombre> --tope 300` en segundo plano. Al usuario: el link, una línea de
    qué se decide y que se está revisando.
-4. A la vez, un agente **revisor** (`model: "sonnet"`, otro agente, nunca el armador) con el pedido de `revisar.md` (mira
+4. A la vez, un agente **revisor** (`model: "opus"`, otro agente, nunca el armador) con el pedido de `revisar.md` (mira
    la captura de **cada** opción, no solo el HTML). Si marca algo, **la lámina vuelve al armador** (con `SendMessage`),
    que corrige sobre la misma lámina; la página abierta se actualiza sola. Una sola pasada: el revisor mira de nuevo solo
    si lo corregido fue estructural (`revisar.md`).
@@ -86,7 +90,7 @@ sus pasos también los hacen agentes, no el chat principal.
 ## Correcciones del usuario
 
 Una corrección («más chico», «mezclá A1 con B2», «otra vuelta») **no la hace el chat principal**: va a un **agente
-nuevo** (`sonnet`) con la lámina anterior (ruta, `eleccion.json` leído con `leer`) y el pedido literal del usuario, y
+nuevo** (`opus`) con la lámina anterior (ruta, `eleccion.json` leído con `leer`) y el pedido literal del usuario, y
 se muestra y revisa igual (pasos 3 y 4). El chat principal solo reenvía y muestra el link nuevo.
 
 **Al segundo rechazo seguido de la misma decisión** no va otra lámina completa: el agente nuevo arma **bocetos**

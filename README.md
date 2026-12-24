@@ -92,9 +92,9 @@ una sola opción):
 6. Sigue solo con la elegida, o arma la lámina siguiente si pediste iterar. Si rechazás dos veces seguidas la misma
    decisión, antes de otra lámina completa te muestra 3 a 6 bocetos rápidos de rumbos distintos para elegir por dónde ir.
 
-**Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Sonnet arma las opciones con
+**Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Opus arma las opciones con
 las piezas de tu producto (y, si hace falta algo de afuera, con el **banco de referencias**, `laminas.mjs banco`: lo ya
-capturado queda guardado con su nombre y fuente y se reusa) y otro Sonnet las revisa mirando cada opción (una sola
+capturado queda guardado con su nombre y fuente y se reusa) y otro Opus las revisa mirando cada opción (una sola
 revisión, en paralelo). La cadena completa (investigar, 3 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Las correcciones van a un agente
 nuevo y es una lámina por chat. Detalle en [`pasos/rapido.md`](skills/design-selector/pasos/rapido.md).
 

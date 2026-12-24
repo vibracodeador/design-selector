@@ -14,8 +14,8 @@ lee. A Figma o al código pasa solo la elegida.
 ## Modo rápido (por defecto en las láminas) y cadena completa
 
 **El chat principal solo coordina; las láminas las arman y revisan agentes, con 5 opciones útiles o más (3 con referencia capturada), una revisión y una lámina
-por chat. La lámina se muestra apenas está armada y el revisor trabaja en paralelo.** Quién hace qué y con qué `model` (Haiku captura y mide sin juicio de diseño; Sonnet arma y otro Sonnet
-revisa; el chat principal no arma HTML ni lee imágenes), cuándo se pasa a la cadena completa y cómo van las
+por chat. La lámina se muestra apenas está armada y el revisor trabaja en paralelo.** Quién hace qué y con qué `model` (lo creativo, siempre Opus: uno arma y otro
+revisa; Haiku o Sonnet solo buscan, capturan y miden; el chat principal no arma HTML ni lee imágenes), cuándo se pasa a la cadena completa y cómo van las
 correcciones: `pasos/rapido.md`, **que se lee primero**. Lo que sigue describe cada paso y lo ejecutan esos agentes.
 
 ## Dos modos

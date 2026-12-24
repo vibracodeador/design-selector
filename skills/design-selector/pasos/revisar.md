@@ -73,7 +73,7 @@ ni lo escrito).
 
 ## El agente revisor (obligatorio, en cada lámina)
 
-Apenas abierta la lámina, **un Agent aparte** (`model: "sonnet"`) revisa cada
+Apenas abierta la lámina, **un Agent aparte** (`model: "opus"`) revisa cada
 opción mirando **la captura de cada una** (no solo el HTML) contra las referencias y las reglas del sistema. No la hace
 quien armó la lámina ni el chat principal. Además de la lista, comprueba que **las opciones sean distintas entre sí**
 (no la misma con otro color) y que **ninguna sea genérica ni inventada** (cada parte sale de una captura que la
