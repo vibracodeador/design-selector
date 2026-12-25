@@ -14,12 +14,14 @@ algo de afuera. No leas `SKILL.md`, `revisar.md` ni los scripts: lo que hace fal
 
 **Comandos** (desde la raíz del proyecto; `S` = `<carpeta de la skill>/scripts/laminas.mjs`):
 `node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--animada] [--directo]` · `node armar.mjs` (en la carpeta de la
-lámina) · `node S banco [palabras]` · `node S banco usar <nombre> <ref…>` · `node S investigar <nombre> [ref…]` ·
+lámina) · `node S banco [palabras]` · `node S banco usar <nombre> <ref…>` · `node S investigar <nombre> [ref…]` (lo que ya está en el banco no lo captura) ·
 `node S foto <nombre> [--opcion A1] [--cuadros 6 --cada 400]` (captura y revisión automática).
 
 **Reglas que no se negocian:**
 - Nada inventado: cada parte dice en `fuente` de dónde sale (`usuario:`, `proyecto:` o el link de un diseño real
   capturado). Una referencia se cita solo si su captura muestra lo que distingue a la opción.
+- Antes de salir a la web, `banco` con las palabras de la pieza y con un sinónimo. Lo nuevo que captures lleva `muestra`,
+  `toma` y `piezas` (2 a 4 palabras para encontrarlo después).
 - Opciones distintas de verdad, todas útiles, con el mismo contenido real. Una sola `recomendada`.
 - Lo descartado no vuelve, ni entero ni en partes. Lo ya elegido no se discute.
 - Una lámina que se mueve lleva su `demo()` en cada opción.

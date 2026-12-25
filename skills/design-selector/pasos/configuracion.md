@@ -20,6 +20,8 @@ Se lee al preparar la primera lámina de un proyecto o cuando `nueva` avisa que 
   devuelve. De ahí salen las variables con su nombre de código y una clase por estilo de texto
   (`Texto/Meta fuerte` → `.texto-meta-fuerte`).
 - `letras`: la carpeta con los woff2 del proyecto, para que la letra se vea real también en la captura.
+- `banco` (opcional): una carpeta propia para las referencias capturadas de este proyecto. Sin esto van a
+  `~/.design-selector/banco`, común a todos los proyectos de la máquina.
 - Sin `tokens`, las láminas no tienen de dónde sacar cómo se ven: si el proyecto tiene valores reales (colores,
   medidas, letra) en otro lado, copialos al `estilo.css`; si no tiene ninguno, antes de la primera lámina va la de
   estética (`estetica.md`). Nunca uses colores inventados.

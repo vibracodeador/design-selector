@@ -65,8 +65,8 @@ sus pasos también los hacen agentes, no el chat principal.
 
 ## Pasos del chat principal (rápido)
 
-1. `node S banco <palabras de la pieza>` (una línea de salida por referencia; no abre imágenes): dice qué hay ya
-   capturado por si alguna opción lo necesita. Si el usuario trajo una idea con duda, cuenta como **una** de las 5.
+1. `node S banco <palabras de la pieza>` (pocos renglones; no abre imágenes): dice qué hay ya
+   capturado, en este proyecto o en otro, por si alguna opción lo necesita. Si el usuario trajo una idea con duda, cuenta como **una** de las 5.
 2. Un agente **armador** (`design-selector:armador`) con este pedido, completando lo de `<…>`:
 
 > Armá una lámina de design-selector de **5 opciones útiles** (6 si la sexta también lo es; al menos 3 con referencia capturada) sobre `<qué se decide>` en `<proyecto, ruta>`. Carpeta
@@ -76,7 +76,7 @@ sus pasos también los hacen agentes, no el chat principal.
 > `DATOS`, `cuerpo()` y lo propio de su `estilo.css` en vez de empezar de cero. Cada parte de cada opción dice de dónde
 > sale (`fuente`): lo del producto es `proyecto: <pieza y archivo>` y **no se busca afuera**. Solo para una idea que el
 > producto no tiene (o porque lo pide el usuario), una referencia: del banco (`banco usar`; hay `<nombres o «nada»>`) o
-> capturada en 3 minutos como mucho (`investigar.md`); si no sale, cambiá la opción. **Mirá de verdad** cada pieza y
+> capturada en 3 minutos como mucho (`investigar.md`; con sus `piezas`); si no sale, cambiá la opción. **Mirá de verdad** cada pieza y
 > cada captura antes de armar (`muestra`, `toma`); se cita solo si muestra lo que distingue a la opción; nada inventado.
 > Las opciones tienen que ser distintas entre sí (no la misma con otro color). Cada una con 3 renglones de `cambios`
 > útiles (6 si los hay; ninguno para completar), cada renglón con su `marca`. Corré `foto` y los detectores por script
@@ -95,8 +95,7 @@ sus pasos también los hacen agentes, no el chat principal.
    solo si él pide verla ya.
 5. Con la elección: `leer`, y se aplica **solo lo elegido** (con lo que ya hay en el código, sin releer láminas).
    Si pasa a Figma o al código, la revisión de diseño de esa pieza ya la hizo la lámina: no se repite.
-6. Si se capturó una referencia nueva que vale la pena reusar (con su `muestra` y `toma`):
-   `node S banco guardar <lámina> --piezas "<pieza>"`.
+6. Las referencias nuevas ya quedaron en el banco: las guarda `abrir`.
 
 ## Correcciones del usuario
 

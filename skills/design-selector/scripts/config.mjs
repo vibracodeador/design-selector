@@ -1,6 +1,7 @@
 // La configuración del proyecto (laminas.config.json en su raíz) y cómo se leen las láminas. Lo comparten el
 // servidor, la página y los comandos.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { sitio, textoDeCambio, marcaDeCambio } from "./control.mjs";
 
@@ -20,6 +21,11 @@ export const CARPETA = path.resolve(RAIZ, CONF.carpeta || "laminas");
 // "base": la carpeta del proyecto con lo común a todas sus láminas (estilo.css, iconos.json, fotos, archivos
 // compartidos); por defecto <carpeta>/_base. `nueva` la crea y le copia lamina.mjs, el armador de la skill.
 export const BASE = path.resolve(RAIZ, CONF.base || path.join(CONF.carpeta || "laminas", "_base"));
+// Carpeta propia de la skill, una por máquina: Playwright (`preparar`) y el banco de referencias.
+export const CACHE = process.env.DESIGN_SELECTOR_CACHE || path.join(os.homedir(), ".design-selector");
+// El banco es común a todos los proyectos; con "banco": "<carpeta>" en la configuración, un proyecto tiene el suyo
+// aparte. Sin red (las pruebas) queda en la carpeta de las láminas, para no mezclar lo inventado con lo de verdad.
+export const DIR_BANCO = CONF.banco ? path.resolve(RAIZ, CONF.banco) : process.env.LAMINAS_SIN_RED ? path.join(CARPETA, "_banco") : path.join(CACHE, "banco");
 export const LETRAS = CONF.letras ? path.resolve(RAIZ, CONF.letras) : null;
 // "tokens": un archivo o una lista. .css se incluye tal cual (con sus url() relativas); .txt es lo que devuelve
 // leer-figma.js (variables y estilos de texto de un archivo de Figma).

@@ -6,11 +6,13 @@
 Nunca se inventan opciones sin mirar cómo se resuelve hoy.
 
 **Primero el banco:** `node S banco <palabras de la pieza>` dice qué referencias ya están capturadas (con su nombre,
-fuente y lo que muestran); las que sirven se traen con `banco usar <lámina> <nombres>` y no se capturan de nuevo.
+fuente y lo que muestran), de este proyecto y de los demás; las que sirven se traen con `banco usar <lámina> <nombres>`.
+Si no aparece, probá con un sinónimo antes de salir a la web. `investigar` también lo mira: la misma página pedida de la
+misma forma sale del banco, sin capturar (`--de-nuevo` la captura igual).
 Afuera se busca solo en los casos de `pasos/rapido.md` y **en 3 minutos como mucho**: si no sale, se cambia la opción.
 Las capturas nuevas puede sacarlas un agente `haiku` (mecánico: sin elegir ni escribir `muestra`/`toma`);
-mirarlas y escribirlas lo hace el armador. Cuando una referencia nueva está mirada y completa:
-`banco guardar <lámina> --piezas "<pieza>"`.
+mirarlas y escribirlas lo hace el armador. Cada referencia nueva lleva `"piezas"`: las 2 a 4 palabras con que otro la
+buscaría (`["tabla", "filtros"]`). Al abrir la lámina, `abrir` la guarda sola en el banco.
 
 ## 2a. Lo que el proyecto ya tiene: lo mira un agente, no el chat principal
 

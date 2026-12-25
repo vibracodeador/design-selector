@@ -1,18 +1,16 @@
 // investigar: captura las referencias de una lámina con Playwright y arma referencias/hoja.png.
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { CONF, RAIZ, slug, esc, dirDe } from "./config.mjs";
+import { CACHE, CONF, RAIZ, slug, esc, dirDe } from "./config.mjs";
+import { traer } from "./banco.mjs";
 import { sitio } from "./control.mjs";
 import { pideMovimiento, referenciaEnMovimiento } from "./movimiento.mjs";
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-// Carpeta propia de la skill para Playwright: se instala una sola vez por máquina (`preparar`) sin tocar el proyecto
-// ni instalar nada global, y sirve para todos los proyectos.
-export const CACHE = process.env.DESIGN_SELECTOR_CACHE || path.join(os.homedir(), ".design-selector");
+// Playwright se instala en CACHE una sola vez por máquina (`preparar`), sin tocar el proyecto ni instalar nada global.
 const FALTA = `Falta Playwright. Con permiso del usuario, corré una sola vez: node "${path.join(AQUI, "laminas.mjs")}" preparar
 (lo instala en ${CACHE}, sirve para todos los proyectos; si no hay Chromium lo baja, unos 150 MB). No lo busques ni lo instales de otra forma.`;
 
@@ -90,11 +88,20 @@ export function sacarCarteles() {
 // un selector; por defecto diálogos, menús y popovers): para componentes que están detrás de un botón.
 // con "selector", los primeros elementos que se ven (el componente, no la página); con "buscar" (expresión regular),
 // lleva a la vista el primer botón o link cuyo nombre coincide (p. ej. "next|siguiente"); si no, la pantalla.
-export async function investigar(l, solo) {
-  const refs = (l.referencias || []).filter(r => !solo.length || solo.includes(r.nombre));
-  if (!refs.length) { console.error('No hay "referencias" en lamina.json (o ninguna con ese nombre). Formato: [{ "nombre": "swiper-flechas", "url": "https://…", "selector": ".swiper" }]'); process.exit(1); }
+// Lo que ya está en el banco se copia de ahí y no se captura (`deNuevo` lo captura igual).
+export async function investigar(l, solo, { deNuevo } = {}) {
+  const pedidas = (l.referencias || []).filter(r => !solo.length || solo.includes(r.nombre));
+  if (!pedidas.length) { console.error('No hay "referencias" en lamina.json (o ninguna con ese nombre). Formato: [{ "nombre": "swiper-flechas", "url": "https://…", "selector": ".swiper" }]'); process.exit(1); }
   const dir = path.join(dirDe(l.nombre), "referencias");
   fs.mkdirSync(dir, { recursive: true });
+  const { traidas, faltan: refs, delSitio } = deNuevo ? { traidas: [], faltan: pedidas, delSitio: {} } : traer(l, pedidas);
+  for (const t of traidas) console.log(`${t.nombre}: ${[t.video, ...t.capturas].filter(Boolean).join(", ")} (del banco, capturada el ${t.banco}; --de-nuevo la vuelve a capturar)\n    muestra: ${t.muestra}`);
+  for (const [s, ns] of Object.entries(delSitio)) console.log(`De ${s} el banco ya tiene: ${ns.slice(0, 4).join(", ")}${ns.length > 4 ? ` y ${ns.length - 4} más (banco ${s})` : ""}`);
+  if (!refs.length) {
+    juntar(dir, traidas);
+    console.log(`Todo salió del banco, sin capturar nada. Mirá cada captura en ${dir}`);
+    return;
+  }
   const b = await lanzar(cargarPlaywright());
   // De a 3 a la vez: cada sitio tarda 10–20 s en cargar y asentarse, y en fila seis referencias pasaban del minuto.
   const resultados = new Array(refs.length);
@@ -103,7 +110,7 @@ export async function investigar(l, solo) {
   await Promise.all(Array.from({ length: Math.min(3, refs.length) }, trabajador));
   const anim = res => res.animaciones ? `${res.animaciones} (${res.cuantasAnimaciones} animaciones)` : null;
   for (const res of resultados) console.log(`${res.nombre}: ${res.error || [res.video, ...res.capturas, anim(res)].filter(Boolean).join(", ")}${res.aviso ? ` (${res.aviso})` : ""}${res.nota ? ` [${res.nota}]` : ""}`);
-  return hoja(b, dir, resultados);
+  return hoja(b, dir, [...traidas, ...resultados]);
 }
 
 // Corre dentro de la página cuando "buscar" o "selector" no encuentran nada: lo que sí hay, para afinar en un intento
@@ -240,12 +247,17 @@ async function capturar(b, r, dir) {
   return res;
 }
 
-async function hoja(b, dir, resultados) {
-  // Las anteriores que no se repitieron se conservan en resultado.json.
+// resultado.json: lo de esta corrida más las anteriores que no se repitieron.
+function juntar(dir, resultados) {
   const fRes = path.join(dir, "resultado.json");
   const previos = fs.existsSync(fRes) ? JSON.parse(fs.readFileSync(fRes, "utf8")).filter(x => !resultados.some(y => y.nombre === x.nombre)) : [];
   const todos = [...previos, ...resultados];
   fs.writeFileSync(fRes, JSON.stringify(todos, null, 2));
+  return todos;
+}
+
+async function hoja(b, dir, resultados) {
+  const todos = juntar(dir, resultados);
   const celdas = todos.flatMap(x => x.capturas.map(c => ({ archivo: path.join(dir, c), titulo: c.replace(/\.png$/, ""), detalle: sitio(x.url) + (x.video ? " · video" : ""), ancha: c === x.tira })));
   await armarHoja(b, path.join(dir, "hoja.png"), celdas);
   await b.close();

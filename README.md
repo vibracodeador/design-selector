@@ -94,7 +94,8 @@ una sola opción):
 
 **Modo rápido (desde la 0.17).** Por defecto el chat principal solo coordina: un agente Opus arma las opciones con
 las piezas de tu producto (y, si hace falta algo de afuera, con el **banco de referencias**, `laminas.mjs banco`: lo ya
-capturado queda guardado con su nombre y fuente y se reusa) y otro Opus las revisa mirando cada opción (una sola
+capturado queda guardado solo en `~/.design-selector/banco`, con su nombre y fuente, y se reusa en todos tus proyectos
+antes de salir a la web) y otro Opus las revisa mirando cada opción (una sola
 revisión, antes de abrirla). La cadena completa (investigar, 3 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Las correcciones van a un agente
 nuevo y es una lámina por chat. Detalle en [`pasos/rapido.md`](skills/design-selector/pasos/rapido.md).
 

@@ -158,7 +158,8 @@ usá pointer events y dibujá vos lo que sigue al mouse).
 ```
 
 - `referencias`: cada una con `"muestra"` (qué se ve en su captura, ≤ 140 letras; en el ejemplo está en la primera, va en
-  todas) o `"sinCaptura"` (el motivo), y `"toma"` (qué se copió de ahí, ≤ 60 letras: «La flecha a cada lado de la foto»).
+  todas) o `"sinCaptura"` (el motivo), y `"toma"` (qué se copió de ahí, ≤ 60 letras: «La flecha a cada lado de la foto»),
+  y `"piezas"` (lista de 2 a 4 palabras para encontrarla en el banco: `["galería", "flechas"]`).
   Detalle en `investigar.md`.
 - `cambios`: cada renglón es un objeto `{ "texto": "Sin puntos abajo", "marca": ".galeria-pie" }`. `marca` es
   obligatoria: un selector CSS de la parte de la muestra a la que se refiere el renglón. Al pasar el mouse por él (o con

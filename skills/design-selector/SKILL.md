@@ -40,13 +40,14 @@ al cargar la skill). Siempre se corre **desde la raíz del proyecto del usuario*
 
 ```
 node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]   # carpeta laminas/<nombre>/ lista: lamina.json, armar.mjs, estilo.css (con la base); node armar.mjs escribe A1.html…; --animada (al final): lo que se decide se mueve, cada opción con su demo(); --directo: la propuesta del modo directo (una opción)
-node S investigar <nombre> [ref…]                       # captura las "referencias" de lamina.json → referencias/hoja.png (con "grabar" o "video": un video corto y su tira de cuadros)
+node S investigar <nombre> [ref…] [--de-nuevo]          # trae del banco las "referencias" de lamina.json que ya tiene y captura solo las demás → referencias/hoja.png (con "grabar" o "video": un video corto y su tira de cuadros)
 node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera]   # captura de la parte visible + revisión automática
 node S foto <nombre> --opcion A1 --cuadros 6 --cada 400   # una tira de cuadros de lo que se mueve (después de que arranca su demo)
-node S banco [palabras…]                                 # el banco de referencias del proyecto: las ya capturadas, con nombre, fuente y lo que muestran (sin palabras: todas; nada que coincida = falta esa referencia, código 2)
+node S banco <palabras…>                                 # busca en el banco (uno para todos los proyectos): lo ya capturado, con nombre, fuente y lo que muestra (sin palabras: cuántas hay y de qué; código 2: ninguna tiene todas las palabras, y lista las parecidas)
 node S banco usar <nombre> <ref…>                        # trae esas referencias del banco a la lámina (archivos y lamina.json), sin capturar de nuevo
-node S banco guardar <nombre> [--piezas "a,b"]           # pasa al banco las referencias completas de la lámina (captura, tipo, muestra) para reusarlas
+node S banco guardar <nombre> [--piezas "a,b"]           # pasa al banco las referencias completas de la lámina (abrir ya lo hace solo)
+node S banco importar                                    # lo mismo con todas las láminas del proyecto, una vez
 node S sesion <nombre> <lámina> <lámina>… [--titulo "…"]   # junta láminas de una decisión cada una en pestañas; al final decide la sesión entera
 node S abrir <nombre> [--sin-revisar]                    # revisa, levanta el servidor y abre el navegador (lámina o sesión); imprime el link. --sin-revisar: antes de revision.md, con aviso en la página
 node S preparar                                          # instala Playwright y Chromium, una sola vez por máquina
@@ -124,9 +125,10 @@ node S parar                                             # apaga el servidor (de
   revisión automática también se arregla; un «aviso», salvo razón (y se le dice al usuario por qué). `abrir` se niega
   con código 4 (lámina no investigada), 6 (sin `--sin-revisar`, falta `revision.md` con sus secciones `## <id>`, `## Referencias`, `## Distintas` y `## Aplicado`), 5 (problema
   sin arreglar; `--igual` solo si es a propósito, y se le dice al usuario) o 7 (lámina animada con una opción sin `demo()`).
-- **Banco de referencias:** cada captura mirada queda guardada con su nombre, fuente y lo que muestra
-  (`banco guardar`) y se reusa en las láminas siguientes (`banco usar`): no se vuelve a capturar lo que ya está. Un
-  banco sin la pieza no obliga a investigar (`pasos/rapido.md`).
+- **Banco de referencias:** uno por máquina (`~/.design-selector/banco`), para todos los proyectos. Se llena solo:
+  `abrir` guarda las referencias de cada lámina revisada. **Antes de salir a la web se busca ahí** (`banco <palabras>`,
+  `banco usar`), e `investigar` no captura lo que ya está (a los 120 días sí, porque los sitios cambian). Un banco sin
+  la pieza no obliga a investigar (`pasos/rapido.md`).
 - **Una tanda de láminas por chat; las correcciones del usuario van a un agente nuevo** con la lámina anterior y el pedido, no al
   chat principal (`pasos/rapido.md`).
 - **Dos rechazos seguidos de la misma decisión → bocetos:** 3 (hasta 6) rumbos simples en una lámina antes de otra completa

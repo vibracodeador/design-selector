@@ -81,6 +81,25 @@ test("abrir --sin-revisar abre sin revision.md y corre igual los controles; sin 
   assert.equal(correr("abrir", "rota", "--sin-revisar", "--sin-navegador").status, 5, "y la revisión automática");
 });
 
+test("abrir guarda en el banco las referencias de una lámina recién cuando está revisada", () => {
+  lamina("conref");
+  const url = "https://linear.app/docs", ficha = path.join(raiz, "laminas", "_banco", "linear", "ficha.json");
+  cambiar("conref", l => {
+    l.referencias = [{ nombre: "linear", url, tipo: "producto", muestra: "La barra de costado con sus grupos", toma: "Los grupos con su título", piezas: ["barra lateral"] }];
+    l.opciones[1].fuente = `los grupos de ${url}`;
+  });
+  fs.mkdirSync(path.join(dir("conref"), "referencias"), { recursive: true });
+  fs.writeFileSync(path.join(dir("conref"), "referencias", "linear.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64"));
+  let r = correr("abrir", "conref", "--sin-revisar", "--sin-navegador");
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(!fs.existsSync(ficha), "sin revisar no entra");
+  fs.writeFileSync(path.join(dir("conref"), "revision.md"), REVISION.replace("## Distintas", "## Referencias\nBien.\n\n## Distintas"));
+  r = correr("abrir", "conref", "--sin-navegador");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /En el banco: linear/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(ficha, "utf8")).piezas, ["barra lateral"]);
+});
+
 test("la página avisa que se está revisando y se actualiza sin perder lo marcado, lo escrito ni el cursor", async t => {
   await conNavegador(t, async pg => {
     await pg.goto(url);

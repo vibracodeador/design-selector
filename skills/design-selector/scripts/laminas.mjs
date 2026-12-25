@@ -6,7 +6,7 @@
 // Se corre desde la raíz del proyecto. La configuración (opcional) es laminas.config.json en esa raíz.
 const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]   arma la carpeta con lamina.json, armar.mjs y estilo.css (con la base del proyecto)
-  node laminas.mjs investigar <nombre> [ref…]   captura las "referencias" de lamina.json y arma referencias/hoja.png
+  node laminas.mjs investigar <nombre> [ref…] [--de-nuevo]   trae del banco las "referencias" de lamina.json que ya tiene, captura las demás y arma referencias/hoja.png (--de-nuevo captura todas)
   node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
   node laminas.mjs foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera] [--salida x.png]   captura de la parte visible (ancho x alto); --entera, la página entera
@@ -15,8 +15,9 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs abrir [nombre] [--sin-revisar] [--igual] [--sin-navegador]   revisa cada opción y, si no hay problemas, abre la lámina (o la sesión) en el navegador; sin --sin-revisar exige revision.md del revisor; con él, la página avisa que se está revisando
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (en una sesión, cuando decide la sesión; código 2 si vence el tope)
   node laminas.mjs leer <nombre>                muestra la elección guardada (con lo descartado); en una sesión, la decisión y lo elegido en cada lámina
-  node laminas.mjs banco [palabras…]            las referencias ya capturadas del proyecto (el banco), con su nombre, fuente y lo que muestran
-  node laminas.mjs banco guardar <lámina> [--piezas "a,b"]   pasa al banco las referencias completas de la lámina
+  node laminas.mjs banco <palabras…>            busca en el banco: las referencias ya capturadas en todos los proyectos, con su nombre, fuente y lo que muestran (sin palabras, cuántas hay y de qué piezas)
+  node laminas.mjs banco guardar <lámina> [--piezas "a,b"]   pasa al banco las referencias completas de la lámina (abrir ya lo hace solo)
+  node laminas.mjs banco importar               pasa al banco las referencias completas de todas las láminas del proyecto
   node laminas.mjs banco usar <lámina> <ref…>   trae del banco esas referencias a la lámina, sin volver a capturar
   node laminas.mjs descartes                    lo que el usuario descartó en todas las láminas (no reusar)
   node laminas.mjs estetica <nombre> [opcion]  la opción elegida (o la indicada) pasa a ser la estética de todas las láminas
@@ -30,7 +31,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { controlarFuentes, controlarReferencias, controlarMarcas, renglon, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
-import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, dirDe, leerLamina, capturasDe, listar, esSesion, leerSesion, listarSesiones, eleccionEnSesion } from "./config.mjs";
+import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, DIR_BANCO, dirDe, leerLamina, capturasDe, listar, esSesion, leerSesion, listarSesiones, eleccionEnSesion } from "./config.mjs";
 import { guardarEstetica } from "./estetica.mjs";
 import { nuevaLamina } from "./nueva.mjs";
 import { revisar, textoRevision, marcasSinElemento } from "./revisar.mjs";
@@ -39,14 +40,14 @@ import { docOpcion, docLamina, docIndice, docSesion } from "./pagina.mjs";
 import { investigar, cargarPlaywright, lanzar, preparar, UA } from "./investigar.mjs";
 import { fotos } from "./fotos.mjs";
 import { cuadrosDeOpcion } from "./movimiento.mjs";
-import { guardar as guardarBanco, buscar as buscarBanco, usar as usarBanco, lineaDe as lineaBanco } from "./banco.mjs";
+import { guardar as guardarBanco, importar as importarBanco, pasarElViejo, buscar as buscarBanco, resumenBanco, usar as usarBanco, lineaDe as lineaBanco } from "./banco.mjs";
 
 let BASE = `http://127.0.0.1:${PUERTO}`;
 
 const [, , cmd, ...args] = process.argv;
 const opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
 // Los flags sin valor (--animada, --entera, --igual) no se comen el argumento que sigue.
-const SIN_VALOR = new Set(["--animada", "--directo", "--entera", "--igual", "--sin-revisar", "--sin-navegador"]);
+const SIN_VALOR = new Set(["--animada", "--directo", "--entera", "--igual", "--sin-revisar", "--sin-navegador", "--de-nuevo"]);
 const libres = args.filter((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && !SIN_VALOR.has(args[i - 1])));
 const esperarMs = ms => new Promise(r => setTimeout(r, ms));
 
@@ -404,6 +405,10 @@ const resumenSolo = e => {
 };
 
 try {
+  if (["banco", "nueva", "investigar"].includes(cmd)) {
+    const n = pasarElViejo();
+    if (n) console.log(`El banco de este proyecto pasó al común de todos los proyectos: ${n} referencias.`);
+  }
   if (cmd === "servir") servir();
   else if (cmd === "css") process.stdout.write(sistemaCss());
   else if (cmd === "abrir") {
@@ -469,6 +474,12 @@ try {
         console.error(`No se abre: ${pre(l)}` + textoRevision(rev, 4) + "\nArreglalos y volvé a abrir (--igual solo si es a propósito, y decíselo al usuario).");
         process.exit(5);
       } else console.log(pre(l) + textoRevision(rev, 4));
+    }
+    // Lo capturado y ya revisado queda en el banco para las próximas. Si falla, la lámina se abre igual.
+    for (const l of ls) {
+      if (!l.referencias?.length || revisionPendiente(l).length) continue;
+      try { const r = guardarBanco(l.nombre); if (r.guardadas.length) console.log(pre(l) + `En el banco: ${r.guardadas.join(", ")}`); }
+      catch (e) { console.log(pre(l) + "No se pudo guardar en el banco: " + String(e.message || e).split("\n")[0]); }
     }
     if (ses && sinLeer(n, ses.eleccion)) console.log(`Ya hay una decisión de la sesión sin leer (${ses.eleccion.hora}): esperar o leer la devuelve.`);
     else if (!ses && ls[0] && sinLeer(n, ls[0].eleccion)) console.log(`Ya hay una elección sin leer (${ls[0].eleccion.hora}): esperar o leer la devuelve.`);
@@ -543,7 +554,7 @@ try {
     if (p < 0) console.log("No había servidor de este proyecto.");
     else { await fetch(`http://127.0.0.1:${p}/api/parar`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).catch(() => {}); console.log(`Apagado el de ${p}.`); }
   } else if (cmd === "investigar") {
-    await investigar(exigir(libres[0]), libres.slice(1));
+    await investigar(exigir(libres[0]), libres.slice(1), { deNuevo: args.includes("--de-nuevo") });
   } else if (cmd === "preparar") {
     await preparar();
   } else if (cmd === "fotos") {
@@ -595,6 +606,8 @@ try {
     try { r = nuevaLamina(n, letra, cant, { ancho: opt("ancho", ANCHO), idioma: opt("idioma"), animada: args.includes("--animada"), directo: args.includes("--directo") }); } catch (e) { console.error(e.message); process.exit(1); }
     console.log(`${r.dir}\n  lamina.json · ${letra}1.html…${letra}${cant}.html (los escribe armar.mjs) · estilo.css (base de la skill + la del proyecto, y abajo lo propio) · armar.mjs (solo DATOS y OPCIONES)\n  base del proyecto: ${r.base} (estilo.css, iconos.json, fotos y archivos compartidos)`);
     if (!TOKENS.length) console.log("Este proyecto no tiene estética ni tokens: antes de la primera lámina va la de estética (pasos/estetica.md).");
+    const hay = buscarBanco(n.split(/[-_\s]+/)), cerca = [...hay.exactas, ...hay.parecidas].slice(0, 5);
+    if (cerca.length) console.log(`En el banco, parecido a «${n}» (banco <palabras> busca más; banco usar ${n} <ref> la trae):${cerca.map(b => `\n- ${b.nombre}: ${b.muestra}`).join("")}`);
     const ds = descartesDelProyecto();
     if (ds.length) console.log(`Descartado por el usuario en láminas anteriores (no lo vuelvas a ofrecer):${ds.slice(0, 30).map(x => `\n- ${x}`).join("")}${ds.length > 30 ? `\n… y ${ds.length - 30} más: comando descartes` : ""}`);
   } else if (cmd === "banco") {
@@ -609,10 +622,21 @@ try {
       const r = usarBanco(libres[1], libres.slice(2));
       if (r.puestas.length) console.log(`Puestas en «${libres[1]}» (sin capturar): ${r.puestas.join(", ")}. Falta decir en "toma" qué se copia de cada una y citarla en la "fuente" de su opción.`);
       if (r.faltan.length) { console.error(`No están en el banco: ${r.faltan.join(", ")}. Si hacen falta, se capturan (pasos/investigar.md).`); process.exit(2); }
+    } else if (sub === "importar") {
+      const r = importarBanco();
+      console.log(`${r.laminas} láminas miradas: ${r.nuevas} referencias nuevas en el banco (${r.total} en total). ${r.saltadas.length} no entraron por incompletas.`);
+    } else if (!libres.length) {
+      const r = resumenBanco();
+      console.log(r.total ? `El banco tiene ${r.total} referencias (${DIR_BANCO}). Buscá con: banco <palabras>.\nPiezas: ${r.piezas.slice(0, 60).map(([p, n]) => `${p} (${n})`).join(", ")}` : "El banco está vacío.");
     } else {
-      const hay = buscarBanco(libres);
-      console.log(hay.length ? hay.map(lineaBanco).join("\n") : libres.length ? `El banco no tiene nada de «${libres.join(" ")}». Si la pieza ya existe en el producto no hace falta; si una opción trae algo que el producto no tiene, se captura (pasos/rapido.md).` : "El banco está vacío.");
-      if (libres.length && !hay.length) process.exit(2);
+      // Con tope: cada renglón lo relee el chat en todos los pasos que siguen.
+      const { exactas, parecidas } = buscarBanco(libres), van = exactas.slice(0, 12);
+      if (van.length) console.log(van.map(lineaBanco).join("\n") + (exactas.length > van.length ? `\n… y ${exactas.length - van.length} más: sumá una palabra para afinar.` : ""));
+      else {
+        console.log(`El banco no tiene nada de «${libres.join(" ")}». Si la pieza ya existe en el producto no hace falta; si una opción trae algo que el producto no tiene, se captura (pasos/rapido.md).`);
+        if (parecidas.length) console.log("Lo más parecido:\n" + parecidas.slice(0, 5).map(lineaBanco).join("\n"));
+        process.exit(2);
+      }
     }
   } else if (cmd === "descartes") {
     const ds = descartesDelProyecto();
