@@ -82,6 +82,11 @@ const VERSION = (() => { try { return JSON.parse(fs.readFileSync(fileURLToPath(n
 const masViejo = (a, b) => { const x = String(a || "0").split(".").map(Number), y = String(b || "0").split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
 function servir() {
   const permitidos = new Set([`127.0.0.1:${PUERTO}`, `localhost:${PUERTO}`]);
+  // Se apaga solo cuando nadie lo usa: sin una página abierta (`abiertas`) ni un pedido en una hora. `abrir` lo vuelve a
+  // levantar. /api/hola no cuenta como uso: es otro proyecto buscando puerto.
+  const inactivoMs = (Number(process.env.LAMINAS_INACTIVO_MIN) || 60) * 60000;
+  let abiertas = 0, ultimoUso = Date.now();
+  setInterval(() => { if (!abiertas && Date.now() - ultimoUso > inactivoMs) process.exit(0); }, Math.min(60000, inactivoMs)).unref();
   const srv = http.createServer(async (req, res) => {
     try {
       // Solo responde a sí mismo: nada de otras páginas (CSRF) ni de dominios que apunten a 127.0.0.1.
@@ -91,6 +96,7 @@ function servir() {
         if ((origen && !permitidos.has(origen.replace(/^https?:\/\//, ""))) || !/^application\/json/.test(req.headers["content-type"] || "")) { res.writeHead(403); return res.end("pedido de otro origen"); }
       }
       const u = new URL(req.url, BASE), p = decodeURIComponent(u.pathname);
+      if (p !== "/api/hola") ultimoUso = Date.now();
       let m;
       // ¿Sigue sin la revisión del agente? La página abierta con --sin-revisar lo pregunta para sacar el aviso.
       if ((m = p.match(/^\/api\/revision\/([^/]+)$/))) {
@@ -134,8 +140,9 @@ function servir() {
         const ws = [vigilar(dirDe(m[1]), "cambio")];
         try { if (esSesion(m[1])) for (const n of leerSesion(m[1]).laminas) ws.push(vigilar(dirDe(n), "lamina:" + n)); } catch {}
         mandarVersion("version");
+        abiertas++;
         const latido = setInterval(() => res.write(": .\n\n"), 25000);
-        req.on("close", () => { ws.forEach(w => w.close()); clearInterval(latido); });
+        req.on("close", () => { ws.forEach(w => w.close()); clearInterval(latido); abiertas--; ultimoUso = Date.now(); });
         return;
       }
       if (p === "/api/elegir" && req.method === "POST") {
@@ -208,7 +215,10 @@ async function quienAtiende(p) {
     try { return await r.json(); } catch { return {}; }
   } catch (e) { return e?.cause?.code === "ECONNREFUSED" ? null : {}; }
 }
-const esEste = h => h?.app === "design-selector" && path.resolve(h.carpeta) === CARPETA;
+// En Windows la misma carpeta llega como `c:\…` o `C:\…` según quién llame: comparada letra por letra parecía otro
+// proyecto y se levantaba un segundo servidor.
+const mismaRuta = r => process.platform === "win32" ? path.resolve(r).toLowerCase() : path.resolve(r);
+const esEste = h => h?.app === "design-selector" && mismaRuta(h.carpeta) === mismaRuta(CARPETA);
 // Cada proyecto tiene su servidor: si el puerto lo usa otro proyecto u otro programa, prueba el siguiente. Se miran
 // todos antes de elegir uno libre, porque el de este proyecto puede estar después de un hueco (otro se apagó).
 async function buscarServidor() {
