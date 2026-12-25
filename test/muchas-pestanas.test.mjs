@@ -45,6 +45,13 @@ test("con ocho pestañas abiertas se puede elegir, y la que vuelve ve lo que cam
     fs.appendFileSync(path.join(raiz, "laminas", "precios", "estilo.css"), "\n/* otra vuelta */\n");
     await esperar(800);
     await Promise.all([primera.waitForEvent("load", { timeout: 8000 }), esconder(primera, false)]);
+    // Escondida, avisa cada 5 minutos que sigue abierta (si no, el servidor se apagaría y al volver no se podría elegir)
+    const dormida = await c.newPage();
+    await dormida.clock.install();
+    await dormida.goto(`http://127.0.0.1:${puerto}/l/precios`, { timeout: 8000 });
+    await dormida.locator("#nota").waitFor();
+    await esconder(dormida, true);
+    await Promise.all([dormida.waitForRequest(/\/api\/vivo$/, { timeout: 8000 }), dormida.clock.runFor(301000)]);
     const octava = await abrir();
     await octava.locator('#elegir-barra [data-elegir]:not([data-elegir="marcado"]):not([data-elegir=""])').first().click();
     const f = path.join(raiz, "laminas", "precios", "eleccion.json");

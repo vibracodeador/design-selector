@@ -82,11 +82,17 @@ const VERSION = (() => { try { return JSON.parse(fs.readFileSync(fileURLToPath(n
 const masViejo = (a, b) => { const x = String(a || "0").split(".").map(Number), y = String(b || "0").split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); return false; };
 function servir() {
   const permitidos = new Set([`127.0.0.1:${PUERTO}`, `localhost:${PUERTO}`]);
-  // Se apaga solo cuando nadie lo usa: sin una página abierta (`abiertas`) ni un pedido en una hora. `abrir` lo vuelve a
-  // levantar. /api/hola no cuenta como uso: es otro proyecto buscando puerto.
-  const inactivoMs = (Number(process.env.LAMINAS_INACTIVO_MIN) || 60) * 60000;
-  let abiertas = 0, ultimoUso = Date.now();
-  setInterval(() => { if (!abiertas && Date.now() - ultimoUso > inactivoMs) process.exit(0); }, Math.min(60000, inactivoMs)).unref();
+  // Se apaga solo tras 4 horas sin que nadie lo use; `abrir` lo vuelve a levantar. Una página abierta cuenta como uso: la
+  // que se ve deja su conexión (`abiertas`) y la escondida avisa cada 5 minutos (/api/vivo). /api/hola no cuenta: es otro
+  // proyecto buscando puerto. Se suman revisadas y no la hora del reloj: al despertar la compu, el reloj saltó toda la
+  // noche y se apagaría antes de que la página avise.
+  const inactivoMs = (Number(process.env.LAMINAS_INACTIVO_MIN) || 240) * 60000, cadaMs = Math.min(60000, inactivoMs / 3);
+  let abiertas = 0, usado = false, quietoMs = 0;
+  setInterval(() => {
+    quietoMs = abiertas || usado ? 0 : quietoMs + cadaMs;
+    usado = false;
+    if (quietoMs >= inactivoMs) process.exit(0);
+  }, cadaMs).unref();
   const srv = http.createServer(async (req, res) => {
     try {
       // Solo responde a sí mismo: nada de otras páginas (CSRF) ni de dominios que apunten a 127.0.0.1.
@@ -96,7 +102,8 @@ function servir() {
         if ((origen && !permitidos.has(origen.replace(/^https?:\/\//, ""))) || !/^application\/json/.test(req.headers["content-type"] || "")) { res.writeHead(403); return res.end("pedido de otro origen"); }
       }
       const u = new URL(req.url, BASE), p = decodeURIComponent(u.pathname);
-      if (p !== "/api/hola") ultimoUso = Date.now();
+      if (p !== "/api/hola") usado = true;
+      if (p === "/api/vivo") { res.writeHead(204); return res.end(); }
       let m;
       // ¿Sigue sin la revisión del agente? La página abierta con --sin-revisar lo pregunta para sacar el aviso.
       if ((m = p.match(/^\/api\/revision\/([^/]+)$/))) {
@@ -142,7 +149,7 @@ function servir() {
         mandarVersion("version");
         abiertas++;
         const latido = setInterval(() => res.write(": .\n\n"), 25000);
-        req.on("close", () => { ws.forEach(w => w.close()); clearInterval(latido); abiertas--; ultimoUso = Date.now(); });
+        req.on("close", () => { ws.forEach(w => w.close()); clearInterval(latido); abiertas--; usado = true; });
         return;
       }
       if (p === "/api/elegir" && req.method === "POST") {

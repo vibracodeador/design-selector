@@ -8,6 +8,7 @@ import { textosDe } from "./textos.mjs";
 // Los avisos de «esto cambió» van por una conexión que queda abierta, y el navegador deja 6 por servidor entre TODAS las
 // pestañas: con 6 láminas o sesiones abiertas, elegir quedaba trabado sin decir nada. Por eso solo escucha la pestaña que
 // se ve: al esconderla suelta la conexión y al volver compara la versión, por si algo cambió mientras tanto.
+// Escondida avisa igual cada 5 minutos que sigue abierta (/api/vivo): el servidor se apaga solo si nadie lo usa.
 const ESCUCHAR = `
 function escuchar(nombre, alCambiar) {
   let es = null, visto = null, fin = false;
@@ -25,6 +26,7 @@ function escuchar(nombre, alCambiar) {
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden) cortar(); else abrir(); });
   abrir();
+  setInterval(() => { fetch("/api/vivo").catch(() => {}); }, 300000);
   return { close() { fin = true; cortar(); } };
 }`;
 

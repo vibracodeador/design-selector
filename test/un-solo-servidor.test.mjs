@@ -1,5 +1,5 @@
 // Un proyecto tiene un solo servidor, y no queda prendido para siempre: en Windows `c:\` y `C:\` son la misma carpeta
-// (se levantaban dos), y sin una página abierta ni pedidos se apaga solo.
+// (se levantaban dos), y sin una página abierta (aunque esté escondida) ni pedidos se apaga solo.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -52,6 +52,9 @@ test("se apaga solo sin uso, y no mientras hay una página abierta", async () =>
     await esperar(7000);
     assert.equal(srv.exitCode, null, "con la página abierta sigue");
     pagina.abort();
+    // Una pestaña escondida no deja conexión: solo avisa que sigue ahí
+    for (let i = 0; i < 14; i++) { assert.equal((await fetch(`http://127.0.0.1:${puerto}/api/vivo`)).status, 204); await esperar(500); }
+    assert.equal(srv.exitCode, null, "con una página escondida que avisa, sigue");
     // /api/hola no cuenta como uso: aunque otro proyecto pregunte, se apaga igual
     for (let i = 0; i < 150 && srv.exitCode === null; i++) { await atiende(puerto); await esperar(100); }
     assert.equal(srv.exitCode, 0, "sin nadie se apaga");
