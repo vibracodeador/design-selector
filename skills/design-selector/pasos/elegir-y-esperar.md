@@ -15,7 +15,7 @@ sin respuesta) no frenan, pero `abrir` los lista y hay que avisarle al usuario. 
 (código 6)** si falta `revision.md` (`pasos/revisar.md`), y `--igual` no vale: primero se termina la revisión.
 `--sin-revisar` abre antes, con un aviso en la página, y va solo si el usuario pide verla ya. Después **revisa cada opción** como
 `foto` y **se niega (código 5)** si queda un problema: arreglarlo y volver a abrir (`--igual` solo si es a propósito, y
-se le dice al usuario). Si sale bien, la lámina ya responde: no hace falta comprobarla (ni con curl). `abrir` **abre el
+se le dice al usuario). Si sale bien, la lámina ya responde: no hace falta comprobarla (ni con curl). Si nada cambió desde la última `foto` de la lámina entera, usa esa revisión y no prende otro navegador. `abrir` **abre el
 navegador**, que es parte de mostrar: `--sin-navegador` solo si el usuario pidió que no se le abra nada.
 
 Después, `esperar <nombre> --tope 900` en segundo plano (Bash con `run_in_background`). En el chat van el link y una

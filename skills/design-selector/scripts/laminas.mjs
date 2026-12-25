@@ -280,6 +280,30 @@ async function revisarLamina(l, o, { ancho = 1440, alto = 900, entera = false, s
     return rev;
   } finally { await b.close(); }
 }
+// La última revisión automática de la lámina entera, con la huella de lo que se revisó: si nada cambió desde entonces,
+// `abrir` la usa y no prende otro navegador para repetirla (abrir una página ya revisada no tiene que esperar a nadie).
+const fRevAuto = n => path.join(dirDe(n), "revision-automatica.json");
+const NO_SE_VE = /^(eleccion|historial|referencias$|foto[-.]|revision|cuadros-|\.)/;
+function huella(l) {
+  const h = createHash("sha1").update(VERSION + sistemaCss()), base = dirDe(l.nombre);
+  const sumar = dir => {
+    for (const x of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      if (dir === base && NO_SE_VE.test(x.name)) continue;
+      const f = path.join(dir, x.name);
+      if (x.isDirectory()) sumar(f);
+      else h.update(path.relative(base, f)).update(fs.readFileSync(f));
+    }
+  };
+  sumar(base);
+  return h.digest("hex");
+}
+const guardarRevAuto = (l, h, rev) => { if (rev && !rev.some(r => r.problemas.some(p => p.tipo === "error")) && h === huella(l)) fs.writeFileSync(fRevAuto(l.nombre), JSON.stringify({ huella: h, rev, marcas: rev.marcas })); };
+function revAutoVigente(l) {
+  try {
+    const g = JSON.parse(fs.readFileSync(fRevAuto(l.nombre), "utf8"));
+    return g.huella === huella(l) ? Object.assign(g.rev, { marcas: g.marcas }) : null;
+  } catch { return null; }
+}
 // Ancho x alto de un PNG (de su encabezado), para decir cuánto pesa mirar la captura.
 const pngMedidas = f => { try { const b = fs.readFileSync(f); return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`; } catch { return ""; } };
 const hayProblemas = rev => rev.some(r => r.problemas.some(p => !p.aviso));
@@ -436,7 +460,9 @@ try {
     // y después de arreglar no hace falta otra `foto` para confirmar.
     for (const l of ls) {
       // Si la revisión misma se cae (una opción que no termina de cargar), se abre igual y se avisa.
-      const rev = await revisarLamina(l, null, { opcional: true }).catch(e => (console.log(pre(l) + "La revisión automática falló: " + String(e.message || e).split("\n")[0]), null));
+      const antes = revAutoVigente(l), h = antes ? "" : huella(l);
+      const rev = antes || await revisarLamina(l, null, { opcional: true }).catch(e => (console.log(pre(l) + "La revisión automática falló: " + String(e.message || e).split("\n")[0]), null));
+      if (!antes) guardarRevAuto(l, h, rev);
       if (rev?.marcas.length) { console.error(`No se abre: ${pre(l)}hay marcas que no señalan nada.\n- ` + rev.marcas.join("\n- ")); process.exit(4); }
       if (!rev) console.log(pre(l) + "Sin revisión automática: revisala vos con la lista de pasos/revisar.md, y probá en la página que cada renglón resalte su parte.");
       else if (hayProblemas(rev) && !args.includes("--igual")) {
@@ -555,7 +581,9 @@ try {
       } finally { await b.close(); }
       process.exit(0);
     }
+    const h = o ? "" : huella(l);
     const rev = await revisarLamina(l, o, { ancho: Number(opt("ancho", 1440)), alto: Number(opt("alto", 900)), entera, salida });
+    if (!o && !args.includes("--ancho") && !args.includes("--alto")) guardarRevAuto(l, h, rev);
     const dim = pngMedidas(salida);
     console.log(`${salida}${dim ? ` (${dim})` : ""}${entera ? "" : ": parte visible; --entera para la página entera"}\n` + textoRevision(rev, 12));
     const marcas = [...controlarMarcas({ opciones: o ? [o] : l.opciones }), ...rev.marcas];
