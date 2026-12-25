@@ -228,7 +228,7 @@ test("la página en un navegador real: sin errores, en castellano y elige", asyn
     await pg.keyboard.press("ArrowRight");
     assert.ok(await panel.getByText("De tres.example", { exact: true }).isVisible(), "A2 sale de un diseño real");
     await pg.getByRole("button", { name: "Elegir A2" }).last().click();
-    await pg.waitForFunction(() => document.body.textContent.includes("Listo"));
+    await pg.locator("main.fin h1").filter({ hasText: "Listo" }).waitFor(); // el cartel, no el texto de la página: ahí está también el código
     assert.deepEqual(errores, []);
     const e = JSON.parse(fs.readFileSync(path.join(dir("menu"), "eleccion.json"), "utf8"));
     assert.equal(e.opcion, "A2");
@@ -246,7 +246,7 @@ test("la página en un navegador real: sin errores, en castellano y elige", asyn
     await p2.locator("#nota").fill("más grande");
     await p2.locator("#elegir-barra [data-iterar]").focus();
     await p2.keyboard.press("Enter");
-    await p2.waitForFunction(() => document.body.textContent.includes("Listo"));
+    await p2.locator("main.fin h1").filter({ hasText: "Listo" }).waitFor(); // el cartel, no el texto de la página: ahí está también el código
     const i = JSON.parse(fs.readFileSync(path.join(dir("menu"), "eleccion.json"), "utf8"));
     assert.equal(i.iterar, true);
     assert.deepEqual(i.desde, ["A1"]);
@@ -267,7 +267,7 @@ test("la página en un navegador real: sin errores, en castellano y elige", asyn
     assert.ok(await panel3.getByRole("button", { name: "Elegir A2" }).isDisabled(), "una opción descartada no se elige");
     assert.equal(await panel3.locator(".cambio.descartado").count(), 2, "sus cambios van tachados");
     await panel3.getByRole("button", { name: "Ninguna me sirve" }).click();
-    await p3.waitForFunction(() => document.body.textContent.includes("Listo"));
+    await p3.locator("main.fin h1").filter({ hasText: "Listo" }).waitFor(); // el cartel, no el texto de la página: ahí está también el código
     const d = JSON.parse(fs.readFileSync(path.join(dir("menu"), "eleccion.json"), "utf8"));
     assert.deepEqual(d.descartadas, { opciones: [{ opcion: "A2", rotulo: "Botón a la derecha" }], cambios: [{ opcion: "A1", cambio: "Fijo abajo" }] });
     assert.deepEqual(errores, []);
