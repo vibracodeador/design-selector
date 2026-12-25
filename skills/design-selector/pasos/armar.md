@@ -5,11 +5,11 @@
 
 **Armazón:** si una lámina anterior del mismo producto ya muestra esa pantalla o pieza, después de `nueva` se traen de ella `DATOS`, `cuerpo()` y lo propio de su `estilo.css`, y se cambia solo lo que se decide ahora.
 
-## Las opciones (3 por defecto; hasta 6 si la sexta también es buenas; mínimo 2)
+## Las opciones (5; 6 si la sexta también sirve)
 
-- **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Van 3; 4, 5 o 6
-  solo si cada una de más podría ganar. Si para llegar a un número hay que inventar algo inútil o distinto solo por ser
-  distinto, van menos: nunca relleno.
+- **Todas tienen que servir.** Cada una es una forma real de resolver la decisión, que podría ganar. Van 5,
+  al menos 3 con una referencia real capturada, y una sexta solo si también podría ganar. Nunca relleno: si una no
+  sirve, se busca otra idea; si no aparece, van menos y se dice. Si el pedido trae otra cantidad (bocetos, modo directo), manda el pedido.
 - El mismo contenido real en todas. Cambia solo lo que se está decidiendo.
 - Cada `rotulo` es **corto (hasta 70 letras)** y dice qué la distingue de las otras, en lo que se ve
   («Flechas abajo a la izquierda, puntos a la derecha»), sin nombres internos ni de librerías.

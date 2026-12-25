@@ -10,8 +10,9 @@ armador ni el chat principal. No se suma otra revisión de otra skill
 sobre la misma lámina (la de `/revision-diseno` en particular: sus detectores por script los corre el armador y su
 revisor de agente no se vuelve a lanzar).
 
-Orden: `foto` y detectores → el armador arregla lo que marcan → el agente revisor, **con la lámina sin abrir** →
-si marca algo, vuelve al armador, que corrige la misma lámina → recién entonces `abrir`.
+Orden: `foto` y detectores → el armador arregla lo que marcan → el agente revisor, **con la lámina sin abrir**, juzga
+todas las opciones, escribe `revision.md` y corrige lo que marcó → recién entonces `abrir`. Solo lo de estructura (una
+opción inventada, dos iguales, un armado para rehacer) va a un armador nuevo; nunca se despierta al anterior (`rapido.md`).
 
 - **Una** `foto <nombre>`: saca la captura de todas las opciones juntas y **revisa sola cada una** a su ancho real: lo
   que se sale del ancho, el texto cortado, el contraste del texto, las áreas de toque, los botones de solo ícono sin
@@ -72,18 +73,18 @@ si marca algo, vuelve al armador, que corrige la misma lámina → recién enton
 
 ## El agente revisor (obligatorio, en cada lámina)
 
-Apenas abierta la lámina, **un Agent aparte** (`model: "opus"`) revisa cada
+Apenas vuelve el armador, **un Agent aparte** (`design-selector:revisor`) revisa cada
 opción mirando **la captura de cada una** (no solo el HTML) contra las referencias y las reglas del sistema. No la hace
 quien armó la lámina ni el chat principal. Además de la lista, comprueba que **las opciones sean distintas entre sí**
 (no la misma con otro color) y que **ninguna sea genérica ni inventada** (cada parte sale de una captura que la
-muestra o de una pieza del producto que existe); si falla, la lámina vuelve al armador. Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
+muestra o de una pieza del producto que existe); si falla, la rehace un armador nuevo. Brief (completar lo de `<…>`; si la lámina se mueve, sumar: «Las opciones se mueven: mirá `<carpeta>/cuadros-<id>.png` (sacadas con `foto <nombre> --opcion <id> --cuadros 6 --cada 400`) y revisá también los puntos 11 a 16 de la lista»):
 
 > Revisá la lámina `<carpeta de la lámina>` (opciones `<A1…An>`: `<A1>.html`…, `estilo.css`, `armar.mjs`, y en
 > `lamina.json` qué propone cada una). Para verlas: `node <S> foto <nombre> --opcion <id> --salida <carpeta>/revision-<id>.png`,
 > una por opción, y nada más pesado. Leé SOLO esta lista de 11 puntos: `<ruta de pasos/revisar.md>` (y, si el usuario
 > tiene una skill de revisión de diseño, su lista de reglas: `<ruta>`). Lo que pidió el usuario: «<literal>». Ya
 > elegido, fuera de discusión: `<estética, piezas elegidas en láminas anteriores>`. Descartado, que no debe volver:
-> `<salida de descartes, o «nada»>`. La revisión automática dejó sin arreglar: `<renglones o «nada»>`. Juzgá cada
+> `<salida de descartes, o «nada»>`. Carpeta de la skill: `<ruta>`. La revisión automática dejó sin arreglar: `<renglones o «nada»>`. Juzgá cada
 > opción por separado: jerarquía (qué se mira primero), agrupamiento y alineación de los controles, piezas sueltas o
 > raras, textos cortados, áreas de toque, contraste sobre fotos o mapas, y si entre opciones cambia solo lo que se
 > decide. Abrí también cada captura de `<carpeta>/referencias/` (no `hoja.png`) y comprobá que se vea lo que dice su `"muestra"`
@@ -91,11 +92,12 @@ muestra o de una pieza del producto que existe); si falla, la lámina vuelve al 
 > a la referencia cambios que ahí no están: va en una sección `## Referencias`, un renglón por referencia («sí» o qué falta).
 > Sección `## Distintas`: ¿las opciones son distintas entre sí (qué las separa, a la vista) y ninguna es genérica o
 > inventada, es decir, sin captura que muestre lo que propone ni pieza del producto que exista (abrí el archivo que dice
-> su `proyecto:`)? Un renglón por opción. No edites la lámina ni hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
-> por opción (lo que está mal, con medida y selector o función a cambiar, y el número de punto de la lista) y
-> respondé en ≤ 15 renglones con los arreglos.
+> su `proyecto:`)? Un renglón por opción. No hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
+> por opción (lo que está mal, con medida y selector o función a cambiar, y el número de punto de la lista) y,
+> con todas juzgadas, corregí lo que no sea de estructura y sumá `## Aplicado`. Respondé en ≤ 10 renglones: «lista para
+> abrir» o «hay que rehacer <qué>», y lo que corregiste.
 
-- Se aplica lo que marca (en `estilo.css` o en `armar.mjs`, no opción por opción) y al final de `revision.md` se
+- El revisor aplica lo que marcó (en `estilo.css` o en `armar.mjs`, no opción por opción) y al final de `revision.md`
   agrega **`## Aplicado`**: lo arreglado y lo que quedó, con su razón (p. ej. un texto que el usuario dictó exacto);
   después, una `foto` para confirmar. Lo que choca con algo que el usuario ya eligió no se cambia solo: se le cuenta.
 - `abrir` no abre (código 6, `--igual` no vale; con `--sin-revisar`, solo si el usuario pidió verla ya, la página dice

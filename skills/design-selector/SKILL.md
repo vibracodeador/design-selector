@@ -57,6 +57,8 @@ node S estetica <nombre> [opcion]                        # la estética elegida 
 node S parar                                             # apaga el servidor (después de cambiar laminas.config.json)
 ```
 
+- **Los agentes van por su nombre** (`design-selector:armador`, `design-selector:revisor`) y el que ya respondió no se
+  despierta: se lanza uno nuevo (`pasos/rapido.md`, con lo medido).
 - **Rápido:** cada paso relee todo el chat, así que cada paso de más se nota en tiempo y en gasto. No busques fotos,
   letras ni Playwright a mano, ni compruebes links o el servidor con curl: los comandos ya lo hacen. Escribí
   `lamina.json` entero de una vez (lo que arma `nueva` es solo un molde).
@@ -117,7 +119,7 @@ node S parar                                             # apaga el servidor (de
   tiene una de revisión de diseño, los suyos, que corre el armador) van antes de mostrar; **un** agente revisor aparte (no
   el que armó la lámina, nunca el chat principal) mira, **con la lámina todavía sin abrir**,
   la captura de cada opción contra las referencias y las reglas, comprueba que las opciones sean distintas entre sí y
-  ninguna genérica o inventada, y deja `revision.md`. Lo que marca se corrige y recién ahí se abre (`pasos/revisar.md`).
+  ninguna genérica o inventada, deja `revision.md` y corrige lo que marcó; recién ahí se abre (`pasos/revisar.md`).
   No se suma una segunda revisión de otra skill sobre la misma lámina. Cada problema de la
   revisión automática también se arregla; un «aviso», salvo razón (y se le dice al usuario por qué). `abrir` se niega
   con código 4 (lámina no investigada), 6 (sin `--sin-revisar`, falta `revision.md` con sus secciones `## <id>`, `## Referencias`, `## Distintas` y `## Aplicado`), 5 (problema
