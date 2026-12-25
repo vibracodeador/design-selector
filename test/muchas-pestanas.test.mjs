@@ -7,6 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
+import net from "node:net";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +16,8 @@ const EJ = fileURLToPath(new URL("../ejemplo", import.meta.url));
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 const hola = async p => { try { return await (await fetch(`http://127.0.0.1:${p}/api/hola`)).json(); } catch { return null; } };
 const limpiar = async d => { for (let i = 0; i < 40; i++) { try { fs.rmSync(d, { recursive: true, force: true }); return; } catch (e) { if (e.code !== "EBUSY" && e.code !== "EPERM") throw e; await esperar(100); } } };
+// Un puerto libre que da el sistema: sorteado en 5500-5589 podía tocarle el servidor de otra prueba, sin esta lámina
+const libre = () => new Promise((ok, mal) => { const s = net.createServer().once("error", mal); s.listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 const esconder = (pg, si) => pg.evaluate(v => { window.__oculta = v; document.dispatchEvent(new Event("visibilitychange")); }, si);
 
 test("con ocho pestañas abiertas se puede elegir, y la que vuelve ve lo que cambió mientras tanto", async t => {
@@ -22,7 +25,7 @@ test("con ocho pestañas abiertas se puede elegir, y la que vuelve ve lo que cam
   try { pw = createRequire(import.meta.url)("playwright"); } catch { return t.skip("falta Playwright"); }
   const b = await pw.chromium.launch().catch(() => null);
   if (!b) return t.skip("no arrancó Chromium");
-  const puerto = 5500 + Math.floor(Math.random() * 90);
+  const puerto = await libre();
   const raiz = fs.mkdtempSync(path.join(os.tmpdir(), "laminas-pestanas-"));
   fs.cpSync(EJ, raiz, { recursive: true });
   const env = { ...process.env, LAMINAS_SIN_RED: "1", LAMINAS_RAIZ: raiz, LAMINAS_PUERTO: String(puerto) };
