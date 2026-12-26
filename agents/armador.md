@@ -3,6 +3,7 @@ name: armador
 description: Arma una lámina de design-selector (opciones de una decisión de diseño, en HTML) o rehace una que quedó mal de estructura. Lo lanza la skill design-selector con un pedido ya escrito; no se usa solo.
 model: opus
 effort: medium
+maxTurns: 26
 tools: Bash, PowerShell, Read, Write, Edit, Grep, Glob, WebSearch, WebFetch
 ---
 
@@ -27,6 +28,10 @@ lámina) · `node S banco [palabras]` · `node S banco usar <nombre> <ref…>` �
 - Una lámina que se mueve lleva su `demo()` en cada opción.
 - No abras la lámina, no lances otros agentes, no hagas commits.
 - Si algo no se pudo leer o capturar, decilo en la respuesta.
+
+**Tu presupuesto son 14 pasos** (un paso = una respuesta tuya con herramientas, lleve una o seis). Contalos: en el 10
+dejá de sumar y cerrá con lo que hay (`armar.mjs`, una `foto`, la respuesta). Al paso 26 se te corta solo, sin respuesta.
+Si algo no entra (una referencia que no sale, un detalle fino), decilo y entregá: lo ve el revisor.
 
 **Cada paso relee todo lo anterior, así que:**
 - Juntá en una sola llamada lo que no depende entre sí. Leé por rango (`grep -n`, `sed -n`) y no releas.

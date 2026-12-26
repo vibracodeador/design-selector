@@ -111,6 +111,20 @@ test("abrir se niega sin la revisión de diseño por agente (código 6), ni con 
   fs.rmSync(dir("revi"), { recursive: true, force: true });
 });
 
+test("foto avisa los textos largos y las fuentes que abrir frenaría, y con todo en orden no dice nada", () => {
+  correr("nueva", "larga", "A", "2");
+  completar("larga", "es-AR");
+  assert.doesNotMatch(correr("foto", "larga").stdout, /Textos y fuentes/);
+  const f = path.join(dir("larga"), "lamina.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
+  l.opciones[0].rotulo = "x".repeat(71);
+  l.opciones[1].cambios[0].texto = "y".repeat(91);
+  fs.writeFileSync(f, JSON.stringify(l));
+  const r = correr("foto", "larga");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Textos y fuentes \(abrir no muestra la lámina así\)[\s\S]*A1: el "rotulo" tiene 71 letras[\s\S]*A2: el cambio .* tiene 91 letras/);
+  fs.rmSync(dir("larga"), { recursive: true, force: true });
+});
+
 let url;
 test("abrir con todo completo levanta el servidor y da el link", () => {
   completar("pago", "en");

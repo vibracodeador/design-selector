@@ -9,6 +9,16 @@ baja el gasto sin bajar la calidad es que **el chat caro tenga pocos pasos y no 
 trabajo (investigar lo ya investigado, revisar dos veces). Los controles no se sacan: se mueven a agentes con su propio
 contexto limpio.
 
+## Antes: ¿hace falta una lámina?
+
+Una lámina cuesta unos 25 minutos entre armarla y revisarla, y unos 840k de peso (`docs/MEDICIONES.md`). No va cuando:
+
+- **el usuario delegó** («fijate dónde lo pondrías», «hacelo como te parezca»): se decide, se hace y se le muestra;
+- **solo cambia un valor de algo ya elegido** (un color, un tamaño, un espacio): **una sola imagen con las variantes
+  numeradas**, una al lado de la otra sobre la pieza real, que hace el chat principal en un par de pasos; el usuario
+  contesta el número. Opciones que se diferencian en un detalle no se arman como lámina;
+- una regla del proyecto o algo ya elegido lo contesta.
+
 ## Quién hace qué
 
 **Lo creativo va siempre en Opus** (`model: "opus"`, el más nuevo): dibujar, armar opciones, corregirlas, bocetar y juzgar
@@ -63,6 +73,11 @@ ese tiempo no sale, se cambia la opción: nada inventado, y una referencia se ci
 fondo»**: sigue `investigar.md` y `armar.md` (armador en `opus`), y
 sus pasos también los hacen agentes, no el chat principal.
 
+**El tope va en pasos** porque es lo que cuesta: medido en 185 agentes, armar en 11 a 15 pasos
+pesa ~420k; en 21 a 26, ~950k; con más, ~1.400k. Los del plugin traen `maxTurns` y se cortan solos (armador 26, revisor 20). **Si uno vuelve cortado
+o sin terminar, no se lo retoma:** se corre `foto`; si las opciones están, va al revisor con lo que falta anotado; si no,
+un armador nuevo parte de esa carpeta.
+
 ## Pasos del chat principal (rápido)
 
 1. `node S banco <palabras de la pieza>` (pocos renglones; no abre imágenes): dice qué hay ya
@@ -81,8 +96,8 @@ sus pasos también los hacen agentes, no el chat principal.
 > Las opciones tienen que ser distintas entre sí (no la misma con otro color). Cada una con 3 renglones de `cambios`
 > útiles (6 si los hay; ninguno para completar), cada renglón con su `marca`. Corré `foto` y los detectores por script
 > y corregite. No abras la lámina ni hagas commits. Contenido real: `<textos, datos y estados reales>`. Lo ya elegido,
-> fuera de discusión: `<…>`. Lo descartado (no vuelve): `<salida de descartes>`. **Tope: 5 minutos (8 si hay que buscar
-> afuera)**: al llegar, entregá lo que esté listo y decí qué faltó. Respondé en ≤ 10 renglones: nombre de la lámina, qué
+> fuera de discusión: `<…>`. Lo descartado (no vuelve): `<salida de descartes>`. **Tope: 14 pasos**
+> (los minutos no los ves; los pasos sí): al llegar, entregá lo que esté listo y decí qué faltó. Respondé en ≤ 10 renglones: nombre de la lámina, qué
 > trae cada opción y de dónde sale, y lo que no pudiste resolver.
 
 3. **Revisar, sin abrir nada:** apenas vuelve el armador, un agente **revisor** (`design-selector:revisor`, nunca el armador) con el pedido de `revisar.md` (mira
@@ -102,6 +117,10 @@ sus pasos también los hacen agentes, no el chat principal.
 Una corrección («más chico», «mezclá A1 con B2», «otra vuelta») **no la hace el chat principal**: va a un **agente
 nuevo** (`opus`) con la lámina anterior (ruta, `eleccion.json` leído con `leer`) y el pedido literal del usuario, y
 se muestra y revisa igual (pasos 3 y 4). El chat principal solo reenvía y muestra el link nuevo.
+
+**Una segunda vuelta tiene que costar menos que la primera:** el armador copia la carpeta anterior (la muestra ya está
+dibujada y revisada) y cambia solo lo que se decide, sin referencias nuevas salvo que el usuario pida otro rumbo. Si lo
+que pidió es un valor, no hay segunda vuelta: la imagen con variantes de arriba.
 
 **Al segundo rechazo seguido de la misma decisión** no va otra lámina completa: el agente nuevo arma **bocetos**
 (`armar.md`), para elegir el rumbo.

@@ -14,6 +14,9 @@ for (const nombre of ["armador", "revisor"]) {
     const campos = Object.fromEntries(m[1].split(/\r?\n/).map((l) => [l.slice(0, l.indexOf(": ")), l.slice(l.indexOf(": ") + 2)]));
     assert.equal(campos.name, nombre);
     assert.equal(campos.model, "opus");
+    const tope = Number(campos.maxTurns), presupuesto = Number(leer(`agents/${nombre}.md`).match(/presupuesto son (\d+) pasos/)?.[1]);
+    assert.ok(tope > presupuesto && tope <= 30, "sin maxTurns un agente sigue hasta llenar el contexto; el presupuesto que lee va antes del corte");
+    assert.match(leer(`agents/${nombre}.md`), new RegExp(`paso ${tope} se te corta`), "el agente sabe cuándo se lo corta");
     assert.doesNotMatch(campos.description, /: | #/, "la descripción sin comillas rompe el YAML");
     const herramientas = (campos.tools ?? "").split(", ");
     assert.ok(herramientas.includes("Bash") && herramientas.includes("Read"));

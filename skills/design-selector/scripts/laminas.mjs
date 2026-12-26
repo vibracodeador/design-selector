@@ -599,6 +599,12 @@ try {
     console.log(`${salida}${dim ? ` (${dim})` : ""}${entera ? "" : ": parte visible; --entera para la página entera"}\n` + textoRevision(rev, 12));
     const marcas = [...controlarMarcas({ opciones: o ? [o] : l.opciones }), ...rev.marcas];
     if (marcas.length) console.log(`Marcas (abrir no muestra la lámina así):\n- ${marcas.join("\n- ")}`);
+    // Lo mismo que frena `abrir` (largos, fuentes, referencias), sin salir a la red: se arregla ahora y no después de revisada.
+    if (!o && !l.confirmacion) {
+      const refs = capturasDe(l);
+      const faltan = [...controlarFuentes(l, { capturadas: refs.filter(r => r.capturas.length || r.video).length }), ...controlarReferencias(l, refs)];
+      if (faltan.length) console.log(`Textos y fuentes (abrir no muestra la lámina así):\n- ${faltan.join("\n- ")}`);
+    }
   } else if (cmd === "nueva") {
     const [n, letra, cant] = libres;
     if (!n || !letra || !(+cant > 0)) { console.error("uso: nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]"); process.exit(1); }

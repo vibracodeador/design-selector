@@ -68,3 +68,26 @@ responde. El 3/12/2026 se corrieron 2 sesiones más con el mismo pedido y la mis
 Las dos usaron `fotos` y ninguna buscó Playwright ni hizo curl: un 30 % menos de tiempo y de pasos y un 25 % menos de
 gasto. Ojo: para entonces la máquina ya tenía Playwright, que es como queda después del primer `preparar`; la primera
 vez suma ese paso y la descarga.
+
+## El tope, en pasos y no en minutos (0.25.0)
+
+Medido en los registros de 185 agentes del plugin (103 armadores y 82 revisores) de dos días y varios proyectos. «Peso» = tokens
+nuevos + caché escrita × 1,25 + caché leída × 0,1 + salida × 5: sirve para comparar, no es la cuenta del plan.
+
+El pedido ya decía «tope: 5 minutos», pero un agente no ve el reloj y buena parte del tiempo es esperar al navegador: la
+mediana real fue de 13 minutos para armar y 12 para revisar. Lo que sí puede contar son sus pasos, y es lo que cuesta:
+
+| Pasos del armador | Agentes | Peso mediano | Parte del gasto de armar |
+|---|---|---|---|
+| hasta 10 | 11 | 260k | 5 % |
+| 11 a 15 | 52 | 416k | 37 % |
+| 16 a 20 | 17 | 569k | 15 % |
+| 21 a 26 | 12 | 948k | 19 % |
+| más de 26 | 11 | 1.374k | 24 % |
+
+El revisor: mediana de 12 pasos y 371k. Las segundas vueltas (13) pesaron 1.122k de mediana contra 425k de las primeras
+(55): rehacían todo en vez de partir de la lámina anterior.
+
+Desde la 0.25.0 el tope del pedido va en pasos (14 y 10), los agentes traen `maxTurns` (26 y 20) como corte, `foto`
+avisa los textos largos que antes frenaba `abrir` con la lámina ya revisada, y `rapido.md` dice cuándo no va una lámina.
+Cuánto ahorra, todavía sin medir.

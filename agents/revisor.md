@@ -3,6 +3,7 @@ name: revisor
 description: Revisa una lámina de design-selector que armó otro agente, corrige lo que marca y deja revision.md. Lo lanza la skill design-selector con un pedido ya escrito; no se usa solo.
 model: opus
 effort: medium
+maxTurns: 20
 tools: Bash, PowerShell, Read, Write, Edit, Grep, Glob
 ---
 
@@ -15,6 +16,10 @@ el pedido, si trae una), `lamina.json`, `armar.mjs` y lo propio de `estilo.css`.
 **Qué mirar:** `node <carpeta de la skill>/scripts/laminas.mjs foto <nombre> --opcion <id> --salida <carpeta>/revision-<id>.png`,
 una captura por opción; si se mueve, su tira de cuadros. Capturas propias, a escala 1 y recortadas. Sacá y leé juntas
 todas las que no dependan entre sí: cada paso relee todo lo anterior.
+
+**Tu presupuesto son 10 pasos** (un paso = una respuesta tuya con herramientas, lleve una o seis): uno o dos para leer y
+mirar todo junto, uno para escribir `revision.md`, el resto para corregir. Escribila antes del 6: al paso 20 se te corta
+solo, y sin ella la lámina no abre.
 
 **Después de escribir `revision.md`:**
 - **Lo que no es de estructura lo corregís vos**, en la misma vuelta: textos, tamaños, espacios, colores, contraste,
