@@ -11,6 +11,7 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
   node laminas.mjs foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera] [--salida x.png]   captura de la parte visible (ancho x alto); --entera, la página entera
   node laminas.mjs foto <nombre> [--opcion A1] --cuadros 6 --cada 400   una tira de cuadros de la opción en movimiento (después de que arranca su demo)
+  node laminas.mjs variantes <pedido.json> [--salida x.png]   lo chico, sin lámina: la pieza real con cada cambio aplicado, numeradas en una sola imagen
   node laminas.mjs sesion <nombre> <lámina> <lámina>… [--titulo "…"]   junta láminas de una decisión cada una: se eligen en pestañas y al final se decide la sesión entera
   node laminas.mjs abrir [nombre] [--sin-revisar] [--igual] [--sin-navegador]   revisa cada opción y, si no hay problemas, abre la lámina (o la sesión) en el navegador; sin --sin-revisar exige revision.md del revisor; con él, la página avisa que se está revisando
   node laminas.mjs esperar <nombre> [--tope 900]   sale cuando el usuario elige (en una sesión, cuando decide la sesión; código 2 si vence el tope)
@@ -39,6 +40,7 @@ import { sistemaCss } from "./sistema.mjs";
 import { docOpcion, docLamina, docIndice, docSesion } from "./pagina.mjs";
 import { investigar, cargarPlaywright, lanzar, preparar, UA } from "./investigar.mjs";
 import { fotos } from "./fotos.mjs";
+import { variantes, controlarPedido } from "./variantes.mjs";
 import { cuadrosDeOpcion } from "./movimiento.mjs";
 import { guardar as guardarBanco, importar as importarBanco, pasarElViejo, buscar as buscarBanco, resumenBanco, usar as usarBanco, lineaDe as lineaBanco } from "./banco.mjs";
 
@@ -567,6 +569,15 @@ try {
     console.log(r.hoja
       ? `Todas juntas en ${r.hoja}: mirala (una sola lectura) y descartá las que no son del tema.`
       : `Sin hoja (falta Playwright: comando preparar). Descartá por el título las que no son del tema.`);
+  } else if (cmd === "variantes") {
+    const f = libres[0] && path.resolve(libres[0]);
+    if (!f || !fs.existsSync(f)) { console.error("uso: variantes <pedido.json> [--salida x.png]  (qué lleva el pedido: SKILL.md, «Lo chico»)"); process.exit(1); }
+    const p = JSON.parse(fs.readFileSync(f, "utf8")), faltan = controlarPedido(p);
+    if (faltan.length) { console.error("No se puede sacar:\n- " + faltan.join("\n- ")); process.exit(1); }
+    const salida = path.resolve(opt("salida", f.replace(/(\.json)?$/i, ".png")));
+    const r = await variantes(p, { base: path.dirname(f), salida });
+    console.log(`${salida} (${pngMedidas(salida)}): ${r.cuantas} variantes numeradas. Mirala una vez, pasale el link al usuario y que conteste el número.`);
+    if (r.iguales.length) console.log(r.iguales.map(([a, b]) => `La ${a} y la ${b} se ven iguales: el "css" de una no agarra nada, o pierde contra el de la página (probá con !important).`).join("\n"));
   } else if (cmd === "foto") {
     const l = exigir(libres[0]);
     const op = opt("opcion");

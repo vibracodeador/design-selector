@@ -11,6 +11,29 @@ real. El usuario elige una opción entera, marca cambios sueltos de varias (cada
 «Ninguna me sirve» o «Iterar» (otra vuelta partiendo de lo que marcó), y la elección queda en un archivo que Claude
 lee. A Figma o al código pasa solo la elegida.
 
+## Primero: ¿de qué tamaño es el pedido?
+
+Una lámina lleva dos agentes y unos 25 minutos. Se paga solo en una decisión nueva de verdad. En la duda, el camino más chico.
+
+| El pedido | Qué se hace | Cuánto |
+|---|---|---|
+| **Un arreglo:** algo está roto, corrido, cortado o distinto de lo ya elegido, o el usuario dice cómo lo quiere, o delega («fijate», «como te parezca») | Se cambia en el código y se le muestra. Sin lámina, agentes ni referencias | lo que lleve el cambio |
+| **Un valor o un detalle** de algo que ya existe: un color, un tamaño, un espacio, un borde, un ícono, un texto | `variantes`: 3 a 6 numeradas en una imagen. La saca el chat principal, sin agentes, referencias ni `revision.md` | ~4 pasos |
+| **Cómo es** algo que no existe, o se rehace: su forma, su lugar, su armado, cómo se mueve | Una lámina: lo que sigue | dos agentes |
+
+**Lo chico (`variantes`):** un JSON corto en la carpeta de trabajo y `node S variantes <pedido.json>`:
+
+```
+{ "pagina": "http://localhost:3000/ajustes", "parte": ".boton-guardar", "antes": [".abrir-menu"], "sesion": "estado.json",
+  "variantes": [{ "nombre": "Hoy" }, { "nombre": "Verde, 40 de alto", "css": ".boton-guardar{background:#0a7d5a;height:40px}" }] }
+```
+
+`pagina` es la app andando (o un `.html`); `parte`, el selector de lo que se fotografía (con lo que la rodea, si hace falta
+para juzgarla); `antes`, lo que hay que tocar para que se vea (un
+selector, o `tecla:Escape`); `sesion`, el `storageState` de Playwright si pide entrar. Cada
+variante lleva `css`, `html` (lo de adentro) o nada (cómo está hoy). Se mira la imagen una vez, va el link con cuál elegirías y
+por qué, y el usuario contesta el número: ahí se programa. Si ninguna le sirve, recién entonces se piensa en una lámina.
+
 ## Modo rápido (por defecto en las láminas) y cadena completa
 
 **El chat principal solo coordina; las láminas las arman y revisan agentes, con 5 opciones útiles o más (3 con referencia capturada), una revisión y una lámina

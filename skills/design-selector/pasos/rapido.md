@@ -11,13 +11,8 @@ contexto limpio.
 
 ## Antes: ¿hace falta una lámina?
 
-Una lámina cuesta unos 25 minutos entre armarla y revisarla, y unos 840k de peso (`docs/MEDICIONES.md`). No va cuando:
-
-- **el usuario delegó** («fijate dónde lo pondrías», «hacelo como te parezca»): se decide, se hace y se le muestra;
-- **solo cambia un valor de algo ya elegido** (un color, un tamaño, un espacio): **una sola imagen con las variantes
-  numeradas**, una al lado de la otra sobre la pieza real, que hace el chat principal en un par de pasos; el usuario
-  contesta el número. Opciones que se diferencian en un detalle no se arman como lámina;
-- una regla del proyecto o algo ya elegido lo contesta.
+Un arreglo, un valor o un detalle no llegan acá: `SKILL.md`, «¿De qué tamaño es el pedido?». Tampoco lo que contesta una
+regla del proyecto o algo ya elegido. Si las opciones que se te ocurren se diferencian en un detalle, es `variantes`.
 
 ## Quién hace qué
 
@@ -120,7 +115,7 @@ se muestra y revisa igual (pasos 3 y 4). El chat principal solo reenvía y muest
 
 **Una segunda vuelta tiene que costar menos que la primera:** el armador copia la carpeta anterior (la muestra ya está
 dibujada y revisada) y cambia solo lo que se decide, sin referencias nuevas salvo que el usuario pida otro rumbo. Si lo
-que pidió es un valor, no hay segunda vuelta: la imagen con variantes de arriba.
+que pidió es un valor, no hay segunda vuelta: `variantes`.
 
 **Al segundo rechazo seguido de la misma decisión** no va otra lámina completa: el agente nuevo arma **bocetos**
 (`armar.md`), para elegir el rumbo.

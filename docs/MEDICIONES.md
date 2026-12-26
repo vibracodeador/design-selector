@@ -89,5 +89,6 @@ El revisor: mediana de 12 pasos y 371k. Las segundas vueltas (13) pesaron 1.122k
 (55): rehacían todo en vez de partir de la lámina anterior.
 
 Desde la 0.25.0 el tope del pedido va en pasos (14 y 10), los agentes traen `maxTurns` (26 y 20) como corte, `foto`
-avisa los textos largos que antes frenaba `abrir` con la lámina ya revisada, y `rapido.md` dice cuándo no va una lámina.
+avisa los textos largos que antes frenaba `abrir` con la lámina ya revisada. La 0.26.0 separa por tamaño: un arreglo va
+directo al código, y un valor o un detalle, a `variantes` (una imagen numerada, sin agentes).
 Cuánto ahorra, todavía sin medir.
