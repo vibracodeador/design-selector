@@ -96,8 +96,9 @@ una sola opción):
 las piezas de tu producto (y, si hace falta algo de afuera, con el **banco de referencias**, `laminas.mjs banco`: lo ya
 capturado queda guardado solo en `~/.design-selector/banco`, con su nombre y fuente, y se reusa en todos tus proyectos
 antes de salir a la web) y otro Opus las revisa mirando cada opción (una sola
-revisión, antes de abrirla). La cadena completa (investigar, 3 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Las correcciones van a un agente
-nuevo y es una lámina por chat. Detalle en [`pasos/rapido.md`](skills/design-selector/pasos/rapido.md).
+revisión, antes de abrirla). La cadena completa (investigar, 3 a 6 opciones) va solo para un estilo nuevo o si pedís «más a fondo». Una corrección no es
+otra lámina: `laminas.mjs corregir` copia la anterior con solo lo que marcaste y un único agente cambia eso, sin rearmar ni
+revisar todo de nuevo. Es una lámina por chat. Detalle en [`pasos/rapido.md`](skills/design-selector/pasos/rapido.md).
 
 La zona donde se ve el diseño se agranda y se achica (botones + y −, **Ctrl o ⌘ con la rueda**, pellizco en la pantalla táctil, teclas + y −; el porcentaje lleva a tamaño real y «ajustar», o la tecla 0, a la vista entera) y se mueve libre en las dos direcciones: rueda o trackpad, barras de desplazamiento, o arrastrando con la **barra espaciadora** apretada o el botón del medio. El panel de la derecha no se mueve.
 

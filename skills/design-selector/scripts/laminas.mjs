@@ -6,6 +6,7 @@
 // Se corre desde la raíz del proyecto. La configuración (opcional) es laminas.config.json en esa raíz.
 const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]   arma la carpeta con lamina.json, armar.mjs y estilo.css (con la base del proyecto)
+  node laminas.mjs corregir <nueva> <anterior> [--opcion C1,C3]   otra vuelta: copia la anterior con solo lo que el usuario marcó y dice qué pidió y en qué renglones está
   node laminas.mjs investigar <nombre> [ref…] [--de-nuevo]   trae del banco las "referencias" de lamina.json que ya tiene, captura las demás y arma referencias/hoja.png (--de-nuevo captura todas)
   node laminas.mjs fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   fotos libres de Wikimedia Commons en fotos/
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
@@ -35,6 +36,7 @@ import { controlarFuentes, controlarReferencias, controlarMarcas, renglon, compr
 import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, DIR_BANCO, dirDe, leerLamina, capturasDe, listar, esSesion, leerSesion, listarSesiones, eleccionEnSesion } from "./config.mjs";
 import { guardarEstetica } from "./estetica.mjs";
 import { nuevaLamina } from "./nueva.mjs";
+import { corregirLamina, TOPE_CORRECCION } from "./corregir.mjs";
 import { revisar, textoRevision, marcasSinElemento } from "./revisar.mjs";
 import { sistemaCss } from "./sistema.mjs";
 import { docOpcion, docLamina, docIndice, docSesion } from "./pagina.mjs";
@@ -211,10 +213,14 @@ function servir() {
   srv.listen(PUERTO, "127.0.0.1", () => console.log(`Láminas de ${CARPETA} en ${BASE}`));
 }
 
-// Lo que le falta a la revisión del agente (vacío = revisada).
-function revisionPendiente(l) {
+// Lo que le falta a la revisión del agente (vacío = revisada). Una corrección vale con la revisión de la lámina de la que
+// salió: lo que cambia lo pidió el usuario, y la revisión automática corre igual.
+function revisionPendiente(l, vistas = new Set()) {
   const f = path.join(dirDe(l.nombre), ARCHIVO_REVISION);
-  return controlarRevision(l, fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null);
+  const falta = controlarRevision(l, fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null);
+  if (!falta.length || !l.corrige || l.opciones.length > TOPE_CORRECCION || vistas.has(l.nombre)) return falta;
+  const previa = leerLamina(l.corrige);
+  return previa && !revisionPendiente(previa, vistas.add(l.nombre)).length ? [] : falta;
 }
 
 // ---------- comandos ----------
@@ -627,6 +633,15 @@ try {
     if (cerca.length) console.log(`En el banco, parecido a «${n}» (banco <palabras> busca más; banco usar ${n} <ref> la trae):${cerca.map(b => `\n- ${b.nombre}: ${b.muestra}`).join("")}`);
     const ds = descartesDelProyecto();
     if (ds.length) console.log(`Descartado por el usuario en láminas anteriores (no lo vuelvas a ofrecer):${ds.slice(0, 30).map(x => `\n- ${x}`).join("")}${ds.length > 30 ? `\n… y ${ds.length - 30} más: comando descartes` : ""}`);
+  } else if (cmd === "corregir") {
+    const [n, anterior] = libres;
+    if (!n || !anterior) { console.error("uso: corregir <nueva> <anterior> [--opcion C1,C3]"); process.exit(1); }
+    let r;
+    const previa = leerLamina(anterior);
+    try { r = corregirLamina(n, anterior, { eleccion: previa?.eleccion, pedidas: String(opt("opcion", "")).split(",").map(x => x.trim()).filter(Boolean) }); } catch (e) { console.error(e.message); process.exit(1); }
+    console.log(`${r.dir}\nParte de ${r.quedan.join(", ")}${r.salieron.length ? ` (salieron ${r.salieron.join(", ")}; en armar.mjs no hace falta borrarlas)` : ""}.`);
+    console.log(`\nLo que dijo el usuario sobre «${anterior}»:\n${resumen(previa.eleccion)}`);
+    console.log(`\nArchivos (leé por rango, solo lo que cambia) y renglones que nombran ${r.quedan.join(", ")}:${r.archivos.map(a => `\n- ${a.archivo} (${a.renglones} renglones)${a.donde.length ? `: ${a.donde.slice(0, 12).join(", ")}${a.donde.length > 12 ? "…" : ""}` : ""}`).join("")}`);
   } else if (cmd === "banco") {
     const sub = libres[0];
     if (sub === "guardar") {

@@ -63,6 +63,7 @@ al cargar la skill). Siempre se corre **desde la raíz del proyecto del usuario*
 
 ```
 node S nueva <nombre> <letra> <cantidad> [--ancho 960] [--idioma en] [--animada] [--directo]   # carpeta laminas/<nombre>/ lista: lamina.json, armar.mjs, estilo.css (con la base); node armar.mjs escribe A1.html…; --animada (al final): lo que se decide se mueve, cada opción con su demo(); --directo: la propuesta del modo directo (una opción)
+node S corregir <nueva> <anterior> [--opcion C1]        # otra vuelta: copia la anterior con solo lo que el usuario marcó, y dice qué pidió y en qué renglones está
 node S investigar <nombre> [ref…] [--de-nuevo]          # trae del banco las "referencias" de lamina.json que ya tiene y captura solo las demás → referencias/hoja.png (con "grabar" o "video": un video corto y su tira de cuadros)
 node S fotos <nombre> "<búsqueda>" [--cantidad 4] [--forma horizontal|vertical]   # fotos libres de Wikimedia → fotos/
 node S foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera]   # captura de la parte visible + revisión automática
@@ -152,14 +153,17 @@ node S parar                                             # apaga el servidor (de
   `abrir` guarda las referencias de cada lámina revisada. **Antes de salir a la web se busca ahí** (`banco <palabras>`,
   `banco usar`), e `investigar` no captura lo que ya está (a los 120 días sí, porque los sitios cambian). Un banco sin
   la pieza no obliga a investigar (`pasos/rapido.md`).
-- **Una tanda de láminas por chat; las correcciones del usuario van a un agente nuevo** con la lámina anterior y el pedido, no al
-  chat principal (`pasos/rapido.md`).
+- **Una corrección no es otra lámina.** Con «ITERAR»: lo que preguntó o no entendió se contesta por escrito antes de dibujar;
+  después, un solo agente `design-selector:corrector` sobre la copia que deja `corregir`, con **una** opción (2 o 3 solo si
+  algo quedó sin decidir) y sin revisor (`pasos/rapido.md`, «Correcciones del usuario»). Una tanda de láminas por chat.
+- **Qué va se acuerda hablando; la lámina decide cómo se ve.** Un dato, gráfico o parte que el usuario no nombró se le explica
+  en un renglón (qué muestra, de quién habla, para qué sirve) y se dibuja si le sirve.
 - **Dos rechazos seguidos de la misma decisión → bocetos:** 3 (hasta 6) rumbos simples en una lámina antes de otra completa
   (`pasos/armar.md`).
 - **Lo descartado no vuelve:** lo que el usuario descartó (opción entera o característica) no se reusa en ninguna
   lámina siguiente, ni junto ni por separado. `leer` y `esperar` lo listan («DESCARTÓ»), `nueva` recuerda lo de las
   láminas anteriores y `descartes` lo lista todo.
-- **Solo lo elegido sigue** a Figma o al código; con «ITERAR» no se pasa nada: se arma otra lámina.
+- **Solo lo elegido sigue** a Figma o al código; con «ITERAR» no se pasa nada: se corrige la misma (`corregir`).
 - Con la lámina abierta, `esperar` en segundo plano (Bash `run_in_background`); el chat lleva el link y una línea de
   qué se decide.
 

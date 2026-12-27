@@ -26,12 +26,13 @@ flojos, opciones parecidas y vueltas de corrección.
 | **Capturador** | `haiku` (o `sonnet` si hay que buscar la referencia) | Solo si hay que capturar algo de afuera: `investigar` y medir desbordes. Mecánico, **sin juicio de diseño** (no decide qué referencia sirve ni qué muestra) | Elegir, escribir `muestra`/`toma`, opinar |
 | **Armador** (`design-selector:armador`) | `opus`, en contexto limpio | **Mira de verdad** las piezas del producto, las capturas que use y las reglas antes de armar; arma el HTML con **5 opciones útiles** (6 si la sexta también lo es); nombra de dónde sale cada parte (`fuente`; `muestra` y `toma` en cada referencia); corre `foto` y los detectores por script y se corrige solo | Mostrar al usuario, revisarse a sí mismo |
 | **Revisor** (`design-selector:revisor`) | `opus`, **agente aparte del armador** | Mira la lámina armada (una captura de cada opción) contra las referencias y las reglas; verifica que las opciones sean **distintas entre sí** y ninguna genérica o inventada; escribe `revision.md` y **corrige lo que marcó**, salvo lo de estructura | Rehacer una opción, tocar lo ya elegido |
+| **Corrector** (`design-selector:corrector`) | `opus`, en contexto limpio | Otra vuelta de una lámina ya vista: parte de la anterior y cambia solo lo pedido, en 6 pasos y sin revisor («Correcciones del usuario») | Sumar opciones o ideas, releer la lámina entera |
 
-**Los dos vienen con el plugin y se lanzan por su nombre** (`subagent_type: "design-selector:armador"` y
-`"design-selector:revisor"`). Traen solo las herramientas que usan: un `general-purpose` arranca además con la lista de
+**Los tres vienen con el plugin y se lanzan por su nombre** (`subagent_type: "design-selector:armador"`,
+`"design-selector:revisor"` y `"design-selector:corrector"`). Traen solo las herramientas que usan: un `general-purpose` arranca además con la lista de
 todos los conectores y skills del usuario (medido: 60k tokens antes de leer nada, la mitad de eso) y la vuelve a pagar en
 cada paso. Si no están en la lista de agentes (la skill se copió sin el plugin), va `general-purpose` con `model: "opus"`
-y, al principio del pedido, «leé `<carpeta de la skill>/../../agents/armador.md`» (o `revisor.md`) si el archivo existe.
+y, al principio del pedido, «leé `<carpeta de la skill>/../../agents/armador.md`» (o `revisor.md`, `corrector.md`) si el archivo existe.
 
 **Un agente que ya respondió no se despierta** (`SendMessage`): pasados 5 minutos perdió la caché y su contexto entero se
 paga de nuevo (medido: hasta 317k tokens en un solo paso, para corregir cuatro textos). Lo que falte lo corrige el
@@ -107,18 +108,33 @@ un armador nuevo parte de esa carpeta.
    Si pasa a Figma o al código, la revisión de diseño de esa pieza ya la hizo la lámina: no se repite.
 6. Las referencias nuevas ya quedaron en el banco: las guarda `abrir`.
 
-## Correcciones del usuario
+## Correcciones del usuario (ITERAR)
 
-Una corrección («más chico», «mezclá A1 con B2», «otra vuelta») **no la hace el chat principal**: va a un **agente
-nuevo** (`opus`) con la lámina anterior (ruta, `eleccion.json` leído con `leer`) y el pedido literal del usuario, y
-se muestra y revisa igual (pasos 3 y 4). El chat principal solo reenvía y muestra el link nuevo.
+**Una vuelta no es otra lámina.** Medido en 45 agentes: cada vuelta costaba lo mismo que una lámina nueva (~1.900k tokens
+de armador más ~1.300k de revisor), porque se rearmaban varias opciones desde cero y se revisaba todo otra vez. Una decisión
+que pide cinco vueltas casi siempre falló antes: se dibujó algo que no se había hablado.
 
-**Una segunda vuelta tiene que costar menos que la primera:** el armador copia la carpeta anterior (la muestra ya está
-dibujada y revisada) y cambia solo lo que se decide, sin referencias nuevas salvo que el usuario pida otro rumbo. Si lo
-que pidió es un valor, no hay segunda vuelta: `variantes`.
+1. **¿Hay algo que contestar?** Una nota con una pregunta, un «no entiendo» o un «no sé» se responde por escrito **antes** de
+   dibujar nada: qué era eso, si hace falta y qué quedaría. Recién con la respuesta se corrige.
+2. **¿Qué cambia: lo que dice o cómo se ve?** Qué datos, gráficos o partes van se acuerda en el chat, en renglones de texto
+   (qué muestra, de quién habla, para qué sirve). La lámina decide solo cómo se ve. Vale también para la primera.
+3. **¿Es un valor?** (un color, un tamaño, un texto): `variantes`, o directo al código. No hay otra lámina.
+4. **Todo claro:** un agente `design-selector:corrector` con este pedido, y nada más (ni pedidos anteriores, ni reglas que
+   no toquen lo que cambia):
 
-**Al segundo rechazo seguido de la misma decisión** no va otra lámina completa: el agente nuevo arma **bocetos**
-(`armar.md`), para elegir el rumbo.
+> Corregí la lámina `<anterior>`; la nueva es `<nueva>`. Proyecto: `<ruta>`. Carpeta de la skill: `<ruta>`.
+> El usuario dijo: `<literal>`. Queda así: `<cada cambio en un renglón, con sus datos>`. Sale: `<…, o «nada»>`.
+> Opciones: `<una, la corregida | 2 o 3 que cambian solo en <lo que quedó sin decidir>>`.
+> Detectores por script: `<comando, o «ninguno»>`.
+
+5. **Sin revisor:** `abrir` acepta la corrección con la revisión de la lámina de la que salió (`"corrige"` en `lamina.json`)
+   más la automática. Vuelve a pedir revisor si tiene más de 3 opciones o si la anterior no estaba revisada.
+
+**Una sola opción, la corregida, es lo normal.** Dos o tres solo si después de hablarlo quedó algo sin decidir. Si el
+corrector responde «es otra lámina», va un armador con los pasos de arriba.
+
+**Al segundo rechazo seguido de la misma decisión** se frena: se le pregunta en el chat qué le falta o qué sobra, y si el
+problema es el rumbo, van **bocetos** (`armar.md`), nunca otra lámina completa.
 
 ## Una lámina por chat
 

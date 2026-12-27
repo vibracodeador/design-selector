@@ -42,8 +42,8 @@ export function lamina(metaUrl) {
   // Los datos reales de la lámina en un JSON, sin repetir la ruta (si son un .mjs, se importan normal)
   const datos = (archivo) => JSON.parse(fs.readFileSync(path.join(dir, archivo), "utf8"));
 
-  const idsDeLaLamina = () => {
-    try { return JSON.parse(fs.readFileSync(path.join(dir, "lamina.json"), "utf8")).opciones.map((o) => o.id); } catch { return null; }
+  const laLamina = () => {
+    try { const l = JSON.parse(fs.readFileSync(path.join(dir, "lamina.json"), "utf8")); return { ids: l.opciones.map((o) => o.id), corrige: !!l.corrige }; } catch { return {}; }
   };
 
   // Escribe <id>.html: solo el cuerpo (sistema.css y estilo.css ya vienen cargados). `scripts`: archivos .js que
@@ -57,7 +57,9 @@ export function lamina(metaUrl) {
 
   // opciones = { A1: {…lo propio de A1…}, A2: {…} }; cuerpo(id, o) devuelve el HTML. Una opción por id de lamina.json.
   const armar = (opciones, cuerpo, { scripts = [] } = {}) => {
-    const ids = Object.keys(opciones), json = idsDeLaLamina();
+    const { ids: json, corrige } = laLamina();
+    // Una corrección parte de algunas opciones de la anterior: las otras pueden quedar escritas en armar.mjs
+    const ids = Object.keys(opciones).filter((i) => !corrige || json.includes(i));
     if (json) {
       const faltan = json.filter((i) => !ids.includes(i)), sobran = ids.filter((i) => !json.includes(i));
       if (faltan.length || sobran.length) throw new Error(`Las opciones de armar.mjs y las de lamina.json no coinciden (faltan: ${faltan.join(", ") || "-"}; sobran: ${sobran.join(", ") || "-"}).`);

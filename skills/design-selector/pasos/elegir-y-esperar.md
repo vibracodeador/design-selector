@@ -52,11 +52,9 @@ cambios que no pueden ir juntos), se pregunta antes. La lámina queda como regis
 `historial.jsonl`).
 
 **Si `leer`/`esperar` dicen «ITERAR (no eligió)»** (`iterar: true`), el usuario no eligió: pidió otra vuelta. No se
-pasa nada a Figma ni al código: se arma la **lámina siguiente** (pasos 1 a 6, con otro nombre) partiendo de las
-opciones de `desde`, con sus cambios marcados y notas (`notas`, la `nota` de cada cambio y los `general`) como lo que
-hay que cambiar. Las nuevas opciones **no son la suma de lo marcado en una sola**: usan esas piezas, juntas o por
-separado, en layouts distintos entre sí (afuera se busca solo en los casos de `rapido.md`); juntarlas todas en una
-va como una opción más solo si queda bien.
+pasa nada a Figma ni al código, y **tampoco se arma una lámina de cero**: `rapido.md`, «Correcciones del usuario». Primero se
+contesta lo que preguntó; después, el corrector sobre las opciones de `desde`, con las notas (`notas`, la `nota` de cada
+cambio y los `general`) como lo único que cambia. Una sola opción corregida, salvo que haya quedado algo sin decidir.
 
 **Lo descartado no se reusa**, en ninguna lámina siguiente (ni de iterar ni de otra pregunta): ni la opción entera
 (su layout, su referencia) ni la característica suelta, juntas o por separado. `leer`/`esperar` lo listan bajo

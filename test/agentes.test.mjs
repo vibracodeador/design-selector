@@ -7,7 +7,7 @@ import fs from "node:fs";
 const leer = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const PESADAS = ["Skill", "ToolSearch", "Agent", "Task", "*"];
 
-for (const nombre of ["armador", "revisor"]) {
+for (const nombre of ["armador", "revisor", "corrector"]) {
   test(`el agente ${nombre} trae su lista corta de herramientas y va en Opus`, () => {
     const m = leer(`agents/${nombre}.md`).match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
     assert.ok(m, "falta el encabezado entre ---");
