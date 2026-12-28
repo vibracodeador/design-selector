@@ -119,7 +119,8 @@ usá pointer events y dibujá vos lo que sigue al mouse).
    captura `foto`), repite con `{ entre: 900 }` de pausa y se frena **para siempre** en el primer pointerdown, toque o
    tecla del usuario, cortando lo que estaba pasando (si tenía algo apretado, manda `pointercancel`). Si la demo cambia
    el estado de la opción (mueve una tarjeta, abre un panel), pasá `reiniciar: () => { … }`: se llama al terminar cada
-   vuelta y al frenarse, y deja la opción como al principio. Con `prefers-reduced-motion` no arranca sola: aparece un
+   vuelta y deja la opción como al principio. Al frenarla quien mira, la opción queda como está, para no sacarle lo que
+   toca (solo un arrastre a medio hacer vuelve). Con `prefers-reduced-motion` no arranca sola: aparece un
    botón «Ver» (o «Play») que la corre una vez. En `<html data-demo>` queda cómo está: `quieta`, `esperando`,
    `corriendo`, `parada`, `manual` o `error` (con el motivo en `data-demo-error`; un selector que no existe corta la demo
    en vez de repetir el error). Con `?quieto=1` no arranca (lo usa `foto` al comparar).

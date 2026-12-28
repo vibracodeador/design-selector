@@ -15,7 +15,8 @@
 // transform o zoom. Reglas de la demo:
 //  - Arranca sola ~1,5 s después de cargar (antes queda el cuadro quieto: es lo que captura `foto`).
 //  - Se frena para siempre en el primer pointerdown, toque o tecla DEL USUARIO (eventos de verdad, isTrusted): corta lo
-//    que estaba pasando (si tenía algo apretado manda pointercancel), llama a `reiniciar` y saca el cursor.
+//    que estaba pasando (si tenía algo apretado manda pointercancel), saca el cursor y deja la opción como está (solo un
+//    arrastre a medio hacer llama a `reiniciar`). Mientras se escribe en la página de afuera, la demo espera.
 //  - Con prefers-reduced-motion no arranca sola: un botón «Ver» la corre una vez.
 //  - Con ?quieto=1 en la dirección (lo usa `foto` al comparar) no arranca.
 //  - document.documentElement.dataset.demo dice cómo está: quieta | esperando | corriendo | parada | manual | error.
@@ -74,10 +75,19 @@
     return el;
   };
 
+  // Quien mira está en un campo de la página que contiene la opción (la nota de la lámina).
+  const escribenAfuera = () => {
+    try { return window.parent !== window && !!window.parent.document.activeElement?.matches("textarea,select,input:not([type=checkbox]):not([type=radio]),[contenteditable]"); }
+    catch { return false; } // otro origen
+  };
+
   // ---- Esperas que se cortan al frenar ----
   const esperar = (ms) => new Promise((ok, no) => {
     if (parado) return no(PARADO);
-    const t = setTimeout(() => { pendientes.delete(cortar); ok(); }, ms);
+    let t;
+    // Si están escribiendo en la página de afuera, espera a que terminen: un focus() acá adentro les saca el cursor.
+    const seguir = () => { if (escribenAfuera()) return void (t = setTimeout(seguir, 250)); pendientes.delete(cortar); ok(); };
+    t = setTimeout(seguir, ms);
     const cortar = () => { clearTimeout(t); no(PARADO); };
     pendientes.add(cortar);
   });
@@ -227,8 +237,11 @@
     parado = true;
     for (const c of [...pendientes]) c();
     pendientes.clear();
+    const arrastraba = !!capturado;
     limpiar();
-    if (reiniciar) try { reiniciar(); } catch {}
+    // Si la frenó quien mira, la opción queda como está: redibujarla ahora le saca lo que está tocando. Un arrastre a
+    // medio hacer sí vuelve al principio.
+    if (reiniciar && (!porUsuario || arrastraba)) try { reiniciar(); } catch {}
     corriendo = false;
     estado("parada");
   };
@@ -241,6 +254,7 @@
       do {
         await fn(api);
         limpiar();
+        await esperar(0);
         if (reiniciar) reiniciar();
         if (bucle) await esperar(o.entre ?? 900);
       } while (bucle);
