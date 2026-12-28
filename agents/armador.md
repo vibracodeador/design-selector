@@ -24,6 +24,9 @@ lámina) · `node S banco [palabras]` · `node S banco usar <nombre> <ref…>` �
 - Antes de salir a la web, `banco` con las palabras de la pieza y con un sinónimo. Lo nuevo que captures lleva `muestra`,
   `toma` y `piezas` (2 a 4 palabras para encontrarlo después).
 - Opciones distintas de verdad, todas útiles, con el mismo contenido real. Una sola `recomendada`.
+- **Textos: no inventes nombres.** Cada cosa lleva el que ya tiene en el producto. Si no tiene, la palabra general que usaría
+  cualquiera: un sustantivo de una o dos palabras («Demora»), nunca una frase, un verbo ni una explicación («Se le dice al
+  cliente»). Los que no existían van en la respuesta como «Textos nuevos», uno por uno, para que los apruebe el usuario.
 - Lo descartado no vuelve, ni entero ni en partes. Lo ya elegido no se discute.
 - Una lámina que se mueve lleva su `demo()` en cada opción.
 - No abras la lámina, no lances otros agentes, no hagas commits.
@@ -42,4 +45,4 @@ Si algo no entra (una referencia que no sale, un detalle fino), decilo y entreg�
 - La `foto` de todas las opciones juntas se mira una vez; una opción sola, únicamente si ahí no se lee bien.
 
 Terminado = `foto` sin problemas y cada aviso arreglado o con su razón. Respondé en 10 renglones o menos: nombre de la
-lámina, qué trae cada opción y de dónde sale, y lo que no pudiste resolver.
+lámina, qué trae cada opción y de dónde sale, los textos nuevos y lo que no pudiste resolver.
