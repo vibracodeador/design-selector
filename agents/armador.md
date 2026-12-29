@@ -26,7 +26,9 @@ lámina) · `node S banco [palabras]` · `node S banco usar <nombre> <ref…>` �
 - Opciones distintas de verdad, todas útiles, con el mismo contenido real. Una sola `recomendada`.
 - **Textos: no inventes nombres.** Cada cosa lleva el que ya tiene en el producto. Si no tiene, la palabra general que usaría
   cualquiera: un sustantivo de una o dos palabras («Demora»), nunca una frase, un verbo ni una explicación («Se le dice al
-  cliente»). Los que no existían van en la respuesta como «Textos nuevos», uno por uno, para que los apruebe el usuario.
+  cliente»). Tampoco recortes hasta que no se entienda solo. Si existe `~/.claude/skills/ux-copy/SKILL.md`, son las reglas de
+  textos del usuario: leela antes de escribir uno, y manda sobre esto. En la respuesta van como «Textos en duda» solo los
+  nuevos que no cierran (dos nombres que sirven igual, algo que no se entiende solo), con tu propuesta.
 - Lo descartado no vuelve, ni entero ni en partes. Lo ya elegido no se discute.
 - Una lámina que se mueve lleva su `demo()` en cada opción.
 - No abras la lámina, no lances otros agentes, no hagas commits.
@@ -45,4 +47,4 @@ Si algo no entra (una referencia que no sale, un detalle fino), decilo y entreg�
 - La `foto` de todas las opciones juntas se mira una vez; una opción sola, únicamente si ahí no se lee bien.
 
 Terminado = `foto` sin problemas y cada aviso arreglado o con su razón. Respondé en 10 renglones o menos: nombre de la
-lámina, qué trae cada opción y de dónde sale, los textos nuevos y lo que no pudiste resolver.
+lámina, qué trae cada opción y de dónde sale, los textos en duda y lo que no pudiste resolver.

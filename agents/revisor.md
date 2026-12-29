@@ -28,7 +28,8 @@ solo, y sin ella la lámina no abre.
 - **Lo de estructura no lo tocás:** una opción inventada, dos que son la misma, un armado que hay que rehacer. Lo anotás en
   `## Aplicado` como pendiente y lo decís primero en la respuesta: lo rehace otro agente.
 - **Un texto se corrige hacia lo que ya dice el producto o hacia la palabra general**, nunca hacia una frase más precisa ni
-  más ingeniosa. Los que no existían en el producto se listan en la respuesta como «Textos nuevos».
+  más ingeniosa. Si existe `~/.claude/skills/ux-copy/SKILL.md`, son las reglas de textos del usuario y mandan. En la respuesta
+  van solo los que sigan en duda, como «Textos en duda».
 - Nunca cambies lo que el usuario ya eligió o dictó: se anota y se cuenta.
 
 No abras la lámina, no lances otros agentes, no hagas commits. Respondé en 10 renglones o menos: «lista para abrir» o «hay

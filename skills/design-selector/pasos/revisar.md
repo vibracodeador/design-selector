@@ -40,7 +40,7 @@ opción inventada, dos iguales, un armado para rehacer) va a un armador nuevo; n
   6. Jerarquía: se entiende qué es lo primero que hay que mirar; una sola cosa manda por tamaño, peso o color ([NN/g](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/)).
   7. Lo que va junto está junto, y lo que no, separado ([ley de proximidad](https://lawsofux.com/law-of-proximity/)).
   8. Nada de relleno: cada cosa en pantalla tiene un trabajo; si no, se saca (sombras, degradés, íconos o tarjetas de adorno) ([heurística 8](https://www.nngroup.com/articles/aesthetic-minimalist-design/)).
-  9. Textos reales, con el nombre que cada cosa ya tiene en el producto, sin lorem ni jerga; cada botón dice lo que hace ([heurística 2](https://www.nngroup.com/articles/match-system-real-world/)). Un nombre nuevo es un sustantivo general que se entiende solo, no una frase ni una explicación, y se lista para que lo apruebe el usuario.
+  9. Textos reales, con el nombre que cada cosa ya tiene en el producto, sin lorem ni jerga; cada botón dice lo que hace ([heurística 2](https://www.nngroup.com/articles/match-system-real-world/)). Un nombre nuevo es un sustantivo general que se entiende solo, no una frase ni una explicación; si queda en duda, se lista para que lo decida el usuario. Si el usuario tiene la skill `ux-copy`, sus reglas de textos mandan.
   10. Entre opciones, solo cambia lo que se decide: el mismo contenido, las mismas fotos y la misma estética.
   11. **Las referencias dicen la verdad:** cada referencia citada, ¿muestra lo que distingue a la opción (su idea principal,
       no un detalle suelto como un color, un punto o un tamaño)? Lo que dice su `"toma"`, ¿se ve en la captura? ¿Hay

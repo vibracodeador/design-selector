@@ -32,7 +32,8 @@ Si el pedido trae 2 o 3 opciones, cambian solo en lo que quedó sin decidir. Si 
 no lo hagas: respondé «es otra lámina» y por qué.
 
 Los textos que dictó el usuario van letra por letra. No inventes otros: usá los que ya tiene el producto y, si falta uno,
-la palabra general, y nombralo en la respuesta como texto nuevo.
+la palabra general. Si existe `~/.claude/skills/ux-copy/SKILL.md`, son las reglas de textos del usuario y mandan. Nombralo en
+la respuesta solo si te quedó una duda.
 
 No abras la lámina, no lances otros agentes, no hagas commits. Respondé en 6 renglones o menos: qué cambió, punto por punto,
 y lo que no quedó.
