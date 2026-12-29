@@ -53,7 +53,7 @@ test("demo: el primer clic en un campo de la opción deja escribir ahí, sin red
   const a = await abrir(t);
   if (!a) return;
   await a.pg.mouse.click(100, 60 + 30);
-  await a.pg.keyboard.press("Control+A");
+  await a.pg.keyboard.press("ControlOrMeta+A");
   await a.pg.keyboard.type("Se cortó la luz", { delay: 25 });
   assert.equal(await a.opcion.inputValue("#motivo"), "Se cortó la luz");
   assert.equal(await a.opcion.evaluate(() => document.documentElement.dataset.demo), "parada");
