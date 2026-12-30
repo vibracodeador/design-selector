@@ -87,13 +87,14 @@ test("abrir guarda en el banco las referencias de una lámina recién cuando est
   cambiar("conref", l => {
     l.referencias = [{ nombre: "linear", url, tipo: "producto", muestra: "La barra de costado con sus grupos", toma: "Los grupos con su título", piezas: ["barra lateral"] }];
     l.opciones[1].fuente = `los grupos de ${url}`;
+    l.opciones[1].cambios[0].de = "linear";
   });
   fs.mkdirSync(path.join(dir("conref"), "referencias"), { recursive: true });
   fs.writeFileSync(path.join(dir("conref"), "referencias", "linear.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64"));
   let r = correr("abrir", "conref", "--sin-revisar", "--sin-navegador");
   assert.equal(r.status, 0, r.stderr);
   assert.ok(!fs.existsSync(ficha), "sin revisar no entra");
-  fs.writeFileSync(path.join(dir("conref"), "revision.md"), REVISION.replace("## Distintas", "## Referencias\nBien.\n\n## Distintas"));
+  fs.writeFileSync(path.join(dir("conref"), "revision.md"), REVISION.replace("## Distintas", "## Referencias\n- A2 ← linear: sí\n\n## Distintas"));
   r = correr("abrir", "conref", "--sin-navegador");
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /En el banco: linear/);

@@ -92,3 +92,11 @@ Desde la 0.25.0 el tope del pedido va en pasos (14 y 10), los agentes traen `max
 avisa los textos largos que antes frenaba `abrir` con la lámina ya revisada. La 0.26.0 separa por tamaño: un arreglo va
 directo al código, y un valor o un detalle, a `variantes` (una imagen numerada, sin agentes).
 Cuánto ahorra, todavía sin medir.
+
+## Citas que no corresponden a su opción (30/12/2026, antes de la 0.28.0)
+
+En las 20 láminas más nuevas con referencias de tres proyectos (80 citas), leyendo lo que toma cada referencia contra lo que
+trae la opción que la cita: **8 no tienen nada que ver**, en 4 láminas; otras 2 son un detalle suelto. 5 de las 8 están en
+dos correcciones, que se abrían con la revisión de la vuelta anterior. En las otras dos láminas el revisor había puesto
+«sí» a casi todas: comparaba la captura con su `toma`, no con la opción. La cuenta es por texto, sin mirar cada captura, así que
+puede haber más. Para medir después: la misma cuenta sobre 20 láminas hechas con la 0.28.0.

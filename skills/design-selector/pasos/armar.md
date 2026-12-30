@@ -147,8 +147,8 @@ usá pointer events y dibujá vos lo que sigue al mouse).
     { "nombre": "atlassian-peligro", "tipo": "sistema", "url": "https://atlassian.design/components/modal-dialog/examples", "clic": { "boton": "Open modal", "despues": "^Danger$" }, "capturar": "[role=dialog], [role=alertdialog]" }
   ],
   "opciones": [
-    { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://…; proyecto: los puntos de abajo que ya tiene la galería",
-      "cambios": [{ "texto": "Una flecha a cada lado, encima de las notas", "marca": ".flecha" }, { "texto": "Sin puntos abajo", "marca": ".galeria-pie" }],
+    { "id": "F1", "rotulo": "Flechas grandes a los costados", "fuente": "usuario: la página que trajo, https://www.apple.com/store; proyecto: los puntos de abajo que ya tiene la galería",
+      "cambios": [{ "texto": "Una flecha a cada lado, encima de las notas", "marca": ".flecha", "de": "apple-store" }, { "texto": "Sin puntos abajo", "marca": ".galeria-pie" }],
       "fundamentos": [{ "nombre": "Ley de Fitts", "texto": "Un blanco grande y cerca se toca más rápido.", "url": "https://lawsofux.com/fittss-law/" }] },
     { "id": "F2", "rotulo": "…", "fuente": "https://www.w3.org/WAI/ARIA/apg/… y https://… (estándar publicado + un sitio que lo usa)", "estandar": true, "recomendada": true,
       "cambios": [{ "texto": "…", "marca": ".clase" }], "fundamentos": [{ "nombre": "Ley de Jakob", "texto": "…", "url": "https://lawsofux.com/jakobs-law/" }] },
@@ -169,6 +169,13 @@ usá pointer events y dibujá vos lo que sigue al mouse).
   Señalá lo más chico que se entienda (nunca `body` ni la pantalla entera). Lo que se quitó se señala donde estaba; lo
   que no se puede ver (una duración, una curva) señala el elemento que se mueve; un estado que solo aparece en la demo,
   el elemento que lo dispara. En `eleccion.json`, `cambio` sigue siendo el texto; el largo máximo (90) cuenta el `texto`.
+- `de`, en un renglón de `cambios`: el `nombre` de la referencia de la que sale (o una lista; si dos
+  opciones toman cosas distintas de la misma, `{ "nombre": "…", "toma": "…" }` con lo que toma esta). Va solo si lo rodeado por su
+  `marca` hace lo que se ve en esa captura. **El primer renglón es el que distingue a la opción**, y en una opción de afuera
+  tiene que salir de un diseño real. `abrir` no muestra la lámina (código 4) si una opción cita un link y ningún renglón
+  sale de ahí, si una referencia la citan todas las opciones (lo que comparten no distingue a ninguna) o si no alcanzan
+  los diseños reales que muestran lo que distingue. Si ninguna referencia muestra la idea, se busca otra o la opción dice
+  que sale del proyecto: **nunca una cita para llegar al mínimo**.
 - `ancho`: el ancho real de la muestra en píxeles (una opción puede tener el suyo, por ejemplo un celular a 390).
   De a una, la vista ajustada (por defecto) la muestra entera y centrada si achicarla hasta un 40 % alcanza; si no,
   llena el ancho y se baja. Una opción de hasta 600 de ancho (celular, video vertical) se ve siempre entera. El botón

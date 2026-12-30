@@ -102,6 +102,9 @@ bloquean: [fuentes.md](../fuentes.md).
   captura. Si lo único que coincide es un detalle suelto (un color, un punto, un tamaño), no se busca ni se cita
   referencia: el detalle es del proyecto (`proyecto: …`) o del usuario (`usuario: …`). Buscar referencias es para lo que
   viene de afuera; una opción hecha de lo del usuario y lo que el producto ya tiene no la necesita.
+- **Y qué renglón de la opción sale de ahí: `"de": "<nombre>"`** en ese renglón de `cambios` (`armar.md`). La prueba es
+  poner la captura al lado de la opción (`foto <nombre> --pares`): si no hacen lo mismo, la cita no va, aunque la
+  referencia sea buena y su `toma` sea cierta.
 - **Cada link de una `fuente` tiene su referencia con captura**, y cada referencia la usa alguna opción: `abrir` no abre
   si falta (código 4), ni si una opción de afuera no cita ningún diseño real capturado, ni con menos diseños reales que
   opciones de afuera (con tope 3; sin ninguna de afuera, no se pide ninguno). Si la

@@ -14,15 +14,6 @@
       "toma": "Columnas en una hoja, sin tarjetas"
     },
     {
-      "nombre": "calendly",
-      "url": "https://calendly.com/pricing",
-      "ancho": 1440,
-      "alto": 1000,
-      "tipo": "producto",
-      "muestra": "Cuatro tarjetas; Teams marcada «Popular plan» con una banda azul arriba y el botón oscuro",
-      "toma": "La banda de color sobre el plan marcado"
-    },
-    {
       "nombre": "github",
       "url": "https://github.com/pricing",
       "ancho": 1440,
@@ -48,15 +39,6 @@
       "tipo": "producto",
       "muestra": "Se cobra por profesional: Independiente, Equipo por miembro y Empresa a medida",
       "toma": "Empresa a medida, para hablar con alguien"
-    },
-    {
-      "nombre": "notion",
-      "url": "https://www.notion.com/pricing",
-      "ancho": 1440,
-      "alto": 1000,
-      "tipo": "producto",
-      "muestra": "Dos paneles: Free y Plus en uno blanco, Business y Enterprise en uno gris; Business con «Recommended» y botón negro",
-      "toma": "Tarjetas cortas: precio y botón"
     },
     {
       "nombre": "github-tabla",
@@ -122,18 +104,26 @@
       "id": "P1",
       "rotulo": "Tres columnas en una hoja, Pro en el medio y levantado",
       "recomendada": true,
-      "fuente": "Pro al medio y marcado «Popular», como https://www.vagaro.com/pro/pricing; el plan marcado con una banda de color arriba, como https://calendly.com/pricing; las columnas sobre una misma hoja, sin tarjetas, como https://linear.app/pricing",
+      "fuente": "Pro al medio y marcado «Popular», como https://www.vagaro.com/pro/pricing; las columnas sobre una misma hoja, sin tarjetas, como https://linear.app/pricing",
       "cambios": [
         {
           "texto": "Los tres planes lado a lado, en una sola hoja",
-          "marca": ".tres"
+          "marca": ".tres",
+          "de": "linear"
         },
         {
           "texto": "Pro en el medio, levantado, con borde caoba y «Recomendado»",
-          "marca": ".plan-pro"
+          "marca": ".plan-pro",
+          "de": "vagaro"
         },
-        { "texto": "Cada plan con todo lo que trae (4 o 5 renglones): con tan pocas cosas no hace falta tabla", "marca": ".trae" },
-        { "texto": "Por mes / por año arriba a la derecha, con el 20 % escrito", "marca": ".periodo" }
+        {
+          "texto": "Cada plan con todo lo que trae (4 o 5 renglones): con tan pocas cosas no hace falta tabla",
+          "marca": ".trae"
+        },
+        {
+          "texto": "Por mes / por año arriba a la derecha, con el 20 % escrito",
+          "marca": ".periodo"
+        }
       ],
       "fundamentos": [
         {
@@ -151,12 +141,26 @@
     {
       "id": "P2",
       "rotulo": "Tarjetas cortas arriba y una tabla con todo debajo",
-      "fuente": "tarjetas cortas con el precio y el botón, como https://www.notion.com/pricing; debajo, la comparación por grupos, como las tablas de https://linear.app/pricing y https://github.com/pricing",
+      "fuente": "una tabla con todo debajo de los planes, con las filas por grupos, como https://linear.app/pricing y https://github.com/pricing",
       "cambios": [
-        { "texto": "Las tarjetas solo dicen para quién es cada plan, el precio y el botón", "marca": ".plan" },
-        { "texto": "Debajo, una tabla con todo lo que trae cada plan", "marca": ".tabla" },
-        { "texto": "Las filas agrupadas en Agenda, Clientes y El negocio", "marca": ".grupo" },
-        { "texto": "Lo que un plan no trae se ve como una raya, no queda vacío", "marca": ".no" }
+        {
+          "texto": "Debajo, una tabla con todo lo que trae cada plan",
+          "marca": ".tabla",
+          "de": "github-tabla"
+        },
+        {
+          "texto": "Las tarjetas solo dicen para quién es cada plan, el precio y el botón",
+          "marca": ".plan"
+        },
+        {
+          "texto": "Las filas agrupadas en Agenda, Clientes y El negocio",
+          "marca": ".grupo",
+          "de": "linear-tabla"
+        },
+        {
+          "texto": "Lo que un plan no trae se ve como una raya, no queda vacío",
+          "marca": ".no"
+        }
       ],
       "fundamentos": [
         {
@@ -176,10 +180,24 @@
       "rotulo": "Una sola tabla, con el precio y el botón en cada columna",
       "fuente": "una sola tabla con el precio y el botón arriba de cada columna y las funciones por grupos, como «Compare plans» de https://github.com/pricing, que también le da fondo propio a la columna recomendada",
       "cambios": [
-        { "texto": "Sin tarjetas: los planes son las columnas de una tabla", "marca": ".tabla" },
-        { "texto": "Precio, para quién es y botón en la cabeza de cada columna", "marca": "thead th" },
-        { "texto": "La columna de Pro con fondo caoba claro de punta a punta", "marca": ".col-pro" },
-        { "texto": "Todo se compara renglón por renglón, desde el primer vistazo", "marca": "tbody" }
+        {
+          "texto": "Sin tarjetas: los planes son las columnas de una tabla",
+          "marca": ".tabla",
+          "de": "github-tabla"
+        },
+        {
+          "texto": "Precio, para quién es y botón en la cabeza de cada columna",
+          "marca": "thead th"
+        },
+        {
+          "texto": "La columna de Pro con fondo caoba claro de punta a punta",
+          "marca": ".col-pro",
+          "de": "github"
+        },
+        {
+          "texto": "Todo se compara renglón por renglón, desde el primer vistazo",
+          "marca": "tbody"
+        }
       ],
       "fundamentos": [
         {
@@ -197,12 +215,32 @@
     {
       "id": "P4",
       "rotulo": "Primero «¿cuántas personas atienden?» y después un solo plan",
-      "fuente": "primero cuántos atienden, como el selector de agendas de https://www.vagaro.com/pro/pricing y el contador de https://www.mangomint.com/pricing/; según eso, un solo precio al lado, como su «Your price»; los salones grandes, a hablar con alguien, como Empresa en https://www.fresha.com/pricing; lo demás plegado, como «Details +» de https://squareup.com/us/en/appointments/pricing",
+      "fuente": "primero cuántos atienden, como el selector de agendas de https://www.vagaro.com/pro/pricing y el contador de https://www.mangomint.com/pricing/; según eso, un solo precio al lado, como su «Your price»; los salones grandes, a hablar con alguien, como Empresa en https://www.fresha.com/pricing",
       "cambios": [
-        { "texto": "Arriba, una pregunta: Solo yo, De 2 a 6 o Más de 6", "marca": ".tamanos" },
-        { "texto": "Según la respuesta se ve un plan grande y otro al costado como alternativa", "marca": ".plan.grande, .otra" },
-        { "texto": "Más de 6 lleva a escribir, en vez de a un plan", "marca": "[data-tamano=mas]" },
-        { "texto": "Los tres planes juntos quedan plegados abajo, a un toque", "marca": ".todos" }
+        {
+          "texto": "Arriba, una pregunta: Solo yo, De 2 a 6 o Más de 6",
+          "marca": ".tamanos",
+          "de": [
+            {
+              "nombre": "vagaro",
+              "toma": "Primero elegís cuántos atienden"
+            },
+            "mangomint"
+          ]
+        },
+        {
+          "texto": "Según la respuesta se ve un plan grande y otro al costado como alternativa",
+          "marca": ".plan.grande, .otra"
+        },
+        {
+          "texto": "Más de 6 lleva a escribir, en vez de a un plan",
+          "marca": "[data-tamano=mas]",
+          "de": "fresha"
+        },
+        {
+          "texto": "Los tres planes juntos quedan plegados abajo, a un toque",
+          "marca": ".todos"
+        }
       ],
       "fundamentos": [
         {
@@ -222,10 +260,23 @@
       "rotulo": "Elegís el plan a la izquierda y la agenda muestra qué cambia",
       "fuente": "la lista a la izquierda que cambia la pantalla del producto a la derecha, como «Everything you get» de https://www.mangomint.com/pricing/, con los planes en vez de las funciones",
       "cambios": [
-        { "texto": "Los planes en una lista a la izquierda; el elegido se tiñe con su color", "marca": ".planes-lista" },
-        { "texto": "A la derecha, un sábado de la agenda con ese plan", "marca": ".agenda" },
-        { "texto": "Pro suma «Confirmó» y la seña en cada turno; Equipo, una columna por profesional", "marca": ".dia" },
-        { "texto": "Debajo de la agenda, lo que cada plan agrega: la ficha de color o la caja del día", "marca": ".pie-agenda" }
+        {
+          "texto": "Los planes en una lista a la izquierda; el elegido se tiñe con su color",
+          "marca": ".planes-lista",
+          "de": "mangomint-incluye"
+        },
+        {
+          "texto": "A la derecha, un sábado de la agenda con ese plan",
+          "marca": ".agenda"
+        },
+        {
+          "texto": "Pro suma «Confirmó» y la seña en cada turno; Equipo, una columna por profesional",
+          "marca": ".dia"
+        },
+        {
+          "texto": "Debajo de la agenda, lo que cada plan agrega: la ficha de color o la caja del día",
+          "marca": ".pie-agenda"
+        }
       ],
       "fundamentos": [
         {
@@ -246,10 +297,26 @@
       "ancho": 390,
       "fuente": "los planes como renglones que se eligen, uno marcado y el botón grande debajo, como https://www.headspace.com/subscriptions; el detalle de cada plan plegado, como «Details» de https://squareup.com/us/en/appointments/pricing",
       "cambios": [
-        { "texto": "Cada plan es un renglón con su precio; solo uno abierto a la vez", "marca": ".acordeon" },
-        { "texto": "Empieza abierto Pro, el recomendado", "marca": ".plan-pro" },
-        { "texto": "Una barra abajo con el plan abierto y su botón, siempre al alcance del pulgar", "marca": ".barra-fija" },
-        { "texto": "Por mes / por año ocupa el ancho, arriba de los planes", "marca": ".periodo" }
+        {
+          "texto": "Cada plan es un renglón con su precio; solo uno abierto a la vez",
+          "marca": ".acordeon",
+          "de": [
+            "headspace-celular",
+            "square-celular"
+          ]
+        },
+        {
+          "texto": "Empieza abierto Pro, el recomendado",
+          "marca": ".plan-pro"
+        },
+        {
+          "texto": "Una barra abajo con el plan abierto y su botón, siempre al alcance del pulgar",
+          "marca": ".barra-fija"
+        },
+        {
+          "texto": "Por mes / por año ocupa el ancho, arriba de los planes",
+          "marca": ".periodo"
+        }
       ],
       "fundamentos": [
         {

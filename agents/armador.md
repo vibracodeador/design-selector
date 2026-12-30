@@ -20,7 +20,8 @@ lámina) · `node S banco [palabras]` · `node S banco usar <nombre> <ref…>` �
 
 **Reglas que no se negocian:**
 - Nada inventado: cada parte dice en `fuente` de dónde sale (`usuario:`, `proyecto:` o el link de un diseño real
-  capturado). Una referencia se cita solo si su captura muestra lo que distingue a la opción.
+  capturado). Una referencia se cita solo si su captura muestra lo que distingue a la opción, y el renglón de `cambios`
+  que lo hace lleva `"de": "<su nombre>"`. Si ninguna captura muestra la idea, buscás otra; no citás una para completar.
 - Antes de salir a la web, `banco` con las palabras de la pieza y con un sinónimo. Lo nuevo que captures lleva `muestra`,
   `toma` y `piezas` (2 a 4 palabras para encontrarlo después).
 - Opciones distintas de verdad, todas útiles, con el mismo contenido real. Una sola `recomendada`.

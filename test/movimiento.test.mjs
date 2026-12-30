@@ -78,8 +78,8 @@ test("abrir se niega (código 7) si una lámina animada tiene una opción sin de
     titulo: "T · Mover", pregunta: "¿Cómo se mueve?",
     referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", toma: "La forma de la barra", muestra: "La primera forma, entera" }, { nombre: "sitio-dos", url: "https://dos.example", tipo: "producto", toma: "La forma de la barra", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", toma: "La forma de la barra", muestra: "La tercera forma, entera" }],
     opciones: [
-      { id: "T1", rotulo: "Se desliza", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: [{ texto: "Desliza", marca: "button" }, { texto: "Con curva", marca: "button" }], fundamentos: fund },
-      { id: "T2", rotulo: "Salta", fuente: "como https://tres.example", cambios: [{ texto: "Salta", marca: "button" }, { texto: "Sin curva", marca: "button" }], fundamentos: fund },
+      { id: "T1", rotulo: "Se desliza", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: [{ texto: "Desliza", marca: "button", de: ["sitio-uno", "sitio-dos"] }, { texto: "Con curva", marca: "button" }], fundamentos: fund },
+      { id: "T2", rotulo: "Salta", fuente: "como https://tres.example", cambios: [{ texto: "Salta", marca: "button", de: "sitio-tres" }, { texto: "Sin curva", marca: "button" }], fundamentos: fund },
     ],
   });
   fs.writeFileSync(path.join(d, "lamina.json"), JSON.stringify(l));
@@ -90,7 +90,7 @@ test("abrir se niega (código 7) si una lámina animada tiene una opción sin de
   fs.writeFileSync(path.join(d, "referencias", "sitio-tres.png"), PNG);
   fs.writeFileSync(path.join(d, "T1.html"), `<button>x</button><script data-demo-opcion></script>`);
   fs.writeFileSync(path.join(d, "T2.html"), `<button>x</button>`);
-  fs.writeFileSync(path.join(d, "revision.md"), "# Revisión\n\n## T1\nNada.\n\n## T2\nNada.\n\n## Referencias\nSe ven.\n\n## Distintas\nSí.\n\n## Aplicado\nNada.\n");
+  fs.writeFileSync(path.join(d, "revision.md"), "# Revisión\n\n## T1\nNada.\n\n## T2\nNada.\n\n## Referencias\n- T1 ← sitio-uno: sí\n- T1 ← sitio-dos: sí\n- T2 ← sitio-tres: sí\n\n## Distintas\nSí.\n\n## Aplicado\nNada.\n");
   const r = correr("abrir", "anim", "--sin-navegador");
   assert.equal(r.status, 7, r.stderr);
   assert.match(r.stderr, /no tienen demo[\s\S]*T2/);

@@ -28,6 +28,11 @@ láminas o pedidos anteriores, ni archivos enteros de la lámina. Si te falta un
 Nadie la revisa después de vos: abre con la revisión de la anterior más la automática. Por eso el paso 4 no se saltea, y si
 un punto del usuario no quedó o algo se ve mal, va primero en la respuesta.
 
+**Las citas no se heredan solas.** `corregir` lista qué renglón sale de qué referencia. Si lo que cambiaste ya no hace lo de
+su captura, sacá el `de`, el link de la `fuente` y la referencia: una opción sin cita está bien, una con la cita de otra no.
+Si dejás una cita en un renglón nuevo, en el paso 3 sumá `foto <nombre> --pares`, miralo y escribí en `revision.md`, bajo
+`## Referencias`, `- A1 ← nombre: sí`; si no es sí, se saca.
+
 Si el pedido trae 2 o 3 opciones, cambian solo en lo que quedó sin decidir. Si lo pedido obliga a rehacer la pantalla entera,
 no lo hagas: respondé «es otra lámina» y por qué.
 

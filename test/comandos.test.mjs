@@ -16,7 +16,7 @@ const dir = n => path.join(raiz, "laminas", n);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
 
 // La revisión de diseño por agente que `abrir` exige: una sección por opción y lo aplicado.
-const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Referencias\nSe ven.\n\n## Distintas\nSí.\n\n## Aplicado\nNada que arreglar.\n";
+const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Referencias\n- A1 ← sitio-uno: sí\n- A1 ← Sitio Dos: sí\n- A2 ← sitio-tres: sí\n\n## Distintas\nSí.\n\n## Aplicado\nNada que arreglar.\n";
 function completar(n, idioma, { revision = REVISION } = {}) {
   const f = path.join(dir(n), "lamina.json"), l = JSON.parse(fs.readFileSync(f, "utf8"));
   const fund = [{ nombre: "Ley de Fitts", texto: "Un blanco grande se toca más rápido.", url: "https://lawsofux.com/fittss-law/" }];
@@ -24,8 +24,8 @@ function completar(n, idioma, { revision = REVISION } = {}) {
     titulo: "A · Botón de pagar", pregunta: "¿Dónde va el botón?", idioma,
     referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", toma: "La forma de la barra", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", toma: "La forma de la barra", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", toma: "La forma de la barra", muestra: "La tercera forma, entera" }],
     opciones: [
-      { id: "A1", rotulo: "Botón abajo, ancho completo", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: [{ texto: "Ancho completo", marca: "body > *" }, { texto: "Fijo abajo", marca: "body > *" }], fundamentos: fund },
-      { id: "A2", rotulo: "Botón a la derecha", fuente: "como https://tres.example", cambios: [{ texto: "A la derecha", marca: "body > *" }, { texto: "Más chico", marca: "body > *" }], fundamentos: fund },
+      { id: "A1", rotulo: "Botón abajo, ancho completo", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: [{ texto: "Ancho completo", marca: "body > *", de: ["sitio-uno", "Sitio Dos"] }, { texto: "Fijo abajo", marca: "body > *" }], fundamentos: fund },
+      { id: "A2", rotulo: "Botón a la derecha", fuente: "como https://tres.example", cambios: [{ texto: "A la derecha", marca: "body > *", de: "sitio-tres" }, { texto: "Más chico", marca: "body > *" }], fundamentos: fund },
     ],
   });
   fs.writeFileSync(f, JSON.stringify(l));

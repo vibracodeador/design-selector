@@ -17,6 +17,10 @@ el pedido, si trae una), `lamina.json`, `armar.mjs` y lo propio de `estilo.css`.
 una captura por opción; si se mueve, su tira de cuadros. Capturas propias, a escala 1 y recortadas. Sacá y leé juntas
 todas las que no dependan entre sí: cada paso relee todo lo anterior.
 
+**Las referencias se juzgan contra la opción, no contra lo que dicen de sí mismas:** `node <carpeta de la skill>/scripts/laminas.mjs
+foto <nombre> --pares` deja cada captura al lado de la opción que la cita, con su parte rodeada. En `## Referencias`, un renglón
+por pareja: `- A1 ← nombre: sí` o `: no, <qué se ve en cada lado>`. «A medias» es no, y un no se saca o se cambia.
+
 **Tu presupuesto son 10 pasos** (un paso = una respuesta tuya con herramientas, lleve una o seis): uno o dos para leer y
 mirar todo junto, uno para escribir `revision.md`, el resto para corregir. Escribila antes del 6: al paso 20 se te corta
 solo, y sin ella la lámina no abre.

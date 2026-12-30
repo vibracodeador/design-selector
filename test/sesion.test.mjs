@@ -14,7 +14,7 @@ let raiz, url;
 const correr = (...a) => spawnSync(process.execPath, [S, ...a], { cwd: raiz, encoding: "utf8", timeout: 60000, env: { ...process.env, LAMINAS_SIN_RED: "1", LAMINAS_RAIZ: raiz } });
 const dir = n => path.join(raiz, "laminas", n);
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
-const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Referencias\nSe ven.\n\n## Distintas\nSí.\n\n## Aplicado\nNada que arreglar.\n";
+const REVISION = "# Revisión\n\n## A1\nNada.\n\n## A2\nNada.\n\n## Referencias\n- A1 ← sitio-uno: sí\n- A1 ← Sitio Dos: sí\n- A2 ← sitio-tres: sí\n\n## Distintas\nSí.\n\n## Aplicado\nNada que arreglar.\n";
 
 // Una lámina lista para abrir (investigada y revisada), con su título
 function lamina(n, titulo) {
@@ -25,8 +25,8 @@ function lamina(n, titulo) {
     titulo, pregunta: "¿Cuál?",
     referencias: [{ nombre: "sitio-uno", url: "https://uno.example", tipo: "producto", toma: "La forma de la barra", muestra: "La primera forma, entera" }, { nombre: "Sitio Dos", url: "https://dos.example", tipo: "producto", toma: "La forma de la barra", muestra: "La segunda forma, entera" }, { nombre: "sitio-tres", url: "https://tres.example", tipo: "producto", toma: "La forma de la barra", muestra: "La tercera forma, entera" }],
     opciones: [
-      { id: "A1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: [{ texto: "Ancho completo", marca: "button" }, { texto: "Fijo abajo", marca: "button" }], fundamentos: fund },
-      { id: "A2", rotulo: "Segunda", fuente: "como https://tres.example", cambios: [{ texto: "Más chico", marca: "button" }, { texto: "A la derecha", marca: "button" }], fundamentos: fund },
+      { id: "A1", rotulo: "Primera", fuente: "como https://uno.example y https://dos.example", recomendada: true, cambios: [{ texto: "Ancho completo", marca: "button", de: ["sitio-uno", "Sitio Dos"] }, { texto: "Fijo abajo", marca: "button" }], fundamentos: fund },
+      { id: "A2", rotulo: "Segunda", fuente: "como https://tres.example", cambios: [{ texto: "Más chico", marca: "button", de: "sitio-tres" }, { texto: "A la derecha", marca: "button" }], fundamentos: fund },
     ],
   });
   fs.writeFileSync(f, JSON.stringify(l));

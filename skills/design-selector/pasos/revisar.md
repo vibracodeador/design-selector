@@ -42,8 +42,11 @@ opción inventada, dos iguales, un armado para rehacer) va a un armador nuevo; n
   8. Nada de relleno: cada cosa en pantalla tiene un trabajo; si no, se saca (sombras, degradés, íconos o tarjetas de adorno) ([heurística 8](https://www.nngroup.com/articles/aesthetic-minimalist-design/)).
   9. Textos reales, con el nombre que cada cosa ya tiene en el producto, sin lorem ni jerga; cada botón dice lo que hace ([heurística 2](https://www.nngroup.com/articles/match-system-real-world/)). Un nombre nuevo es un sustantivo general que se entiende solo, no una frase ni una explicación; si queda en duda, se lista para que lo decida el usuario. Si el usuario tiene la skill `ux-copy`, sus reglas de textos mandan.
   10. Entre opciones, solo cambia lo que se decide: el mismo contenido, las mismas fotos y la misma estética.
-  11. **Las referencias dicen la verdad:** cada referencia citada, ¿muestra lo que distingue a la opción (su idea principal,
-      no un detalle suelto como un color, un punto o un tamaño)? Lo que dice su `"toma"`, ¿se ve en la captura? ¿Hay
+  11. **Las referencias dicen la verdad:** `foto <nombre> --pares` pone cada captura al lado de la opción que la cita, con su
+      parte rodeada. Por cada pareja, **¿la opción hace lo que se ve en la captura?** No alcanza con que la captura muestre
+      lo que dice su `"toma"`: «capas separadas hacia arriba» es cierto en la captura y no tiene nada que ver con una
+      opción de dos columnas. Y lo que dice «Se toma» tiene que ser lo que toma
+      **esta** opción, no otra que usa la misma referencia. Tampoco un detalle suelto (un color, un punto, un tamaño) ni «algo parecido». ¿Hay
       cambios de la opción atribuidos a una referencia que no los muestra (lo demás lo inventó quien armó la lámina)? Si
       falla, la referencia se saca o la fuente pasa a `usuario:` o `proyecto:`; nunca se deja una cita de relleno.
 - **Lo que se mueve** (lámina con `"animada": true` o con opciones que llaman a `demo()`): una captura quieta no dice
@@ -87,9 +90,10 @@ muestra o de una pieza del producto que existe); si falla, la rehace un armador 
 > `<salida de descartes, o «nada»>`. Carpeta de la skill: `<ruta>`. La revisión automática dejó sin arreglar: `<renglones o «nada»>`. Juzgá cada
 > opción por separado: jerarquía (qué se mira primero), agrupamiento y alineación de los controles, piezas sueltas o
 > raras, textos cortados, áreas de toque, contraste sobre fotos o mapas, y si entre opciones cambia solo lo que se
-> decide. Abrí también cada captura de `<carpeta>/referencias/` (no `hoja.png`) y comprobá que se vea lo que dice su `"muestra"`
-> en `lamina.json` y lo que dice su `"toma"` (punto 11), y que la opción que la cita use de verdad ese patrón y no atribuya
-> a la referencia cambios que ahí no están: va en una sección `## Referencias`, un renglón por referencia («sí» o qué falta).
+> decide. Corré `node <S> foto <nombre> --pares` y mirá las hojas que deja: cada captura al lado de la opción que la cita, con su
+> parte rodeada (punto 11). Va en una sección `## Referencias`, un renglón por pareja: `- A1 ← nombre: sí`, o
+> `- A1 ← nombre: no, <qué se ve en cada lado>`. «A medias» es no. Un no se arregla sacando la cita (`de`, link y
+> referencia) o cambiándola por otra que sí lo muestre; nunca reescribiendo `toma` para que cierre.
 > Sección `## Distintas`: ¿las opciones son distintas entre sí (qué las separa, a la vista) y ninguna es genérica o
 > inventada, es decir, sin captura que muestre lo que propone ni pieza del producto que exista (abrí el archivo que dice
 > su `proyecto:`)? Un renglón por opción. No hagas commits. Escribí `<carpeta>/revision.md` (≤ 8 KB) con una sección `## <id>`
@@ -102,7 +106,7 @@ muestra o de una pieza del producto que existe); si falla, la rehace un armador 
   después, una `foto` para confirmar. Lo que choca con algo que el usuario ya eligió no se cambia solo: se le cuenta.
 - `abrir` no abre (código 6, `--igual` no vale; con `--sin-revisar`, solo si el usuario pidió verla ya, la página dice
   «Revisando») hasta que `revision.md`
-  tiene la sección de cada opción, `## Referencias`, `## Distintas` (con 2 o más) y `## Aplicado`.
+  tiene la sección de cada opción, `## Referencias` (con un «sí» por cada pareja que siga citada), `## Distintas` (con 2 o más) y `## Aplicado`.
 - **Una sola pasada.** El revisor vuelve solo si lo corregido fue **estructural**: se agregó o rehízo una opción, cambió
   su armado o de dónde sale. Textos, espacios, tamaños y colores no.
 - Si el usuario eligió antes de terminar, lo que frene se arregla al aplicar lo elegido y se le dice.

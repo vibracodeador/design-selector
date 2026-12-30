@@ -12,6 +12,7 @@ const USO = `Uso (desde la raíz del proyecto):
   node laminas.mjs preparar                     instala Playwright y Chromium una sola vez (en ~/.design-selector)
   node laminas.mjs foto <nombre> [--opcion A1] [--ancho 1440] [--alto 900] [--entera] [--salida x.png]   captura de la parte visible (ancho x alto); --entera, la página entera
   node laminas.mjs foto <nombre> [--opcion A1] --cuadros 6 --cada 400   una tira de cuadros de la opción en movimiento (después de que arranca su demo)
+  node laminas.mjs foto <nombre> --pares        cada referencia al lado de la parte de la opción que sale de ella, para comparar
   node laminas.mjs variantes <pedido.json> [--salida x.png]   lo chico, sin lámina: la pieza real con cada cambio aplicado, numeradas en una sola imagen
   node laminas.mjs sesion <nombre> <lámina> <lámina>… [--titulo "…"]   junta láminas de una decisión cada una: se eligen en pestañas y al final se decide la sesión entera
   node laminas.mjs abrir [nombre] [--sin-revisar] [--igual] [--sin-navegador]   revisa cada opción y, si no hay problemas, abre la lámina (o la sesión) en el navegador; sin --sin-revisar exige revision.md del revisor; con él, la página avisa que se está revisando
@@ -34,6 +35,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { controlarFuentes, controlarReferencias, controlarMarcas, renglon, comprobarEnlaces, enlacesDe, controlarRevision, ARCHIVO_REVISION } from "./control.mjs";
 import { RAIZ, PUERTO, CARPETA, LETRAS, TOKENS, ANCHO, CONF, DIR_BANCO, dirDe, leerLamina, capturasDe, listar, esSesion, leerSesion, listarSesiones, eleccionEnSesion } from "./config.mjs";
+import { controlarPares, paresDe, paresSinVer, hojasDePares } from "./pares.mjs";
 import { guardarEstetica } from "./estetica.mjs";
 import { nuevaLamina } from "./nueva.mjs";
 import { corregirLamina, TOPE_CORRECCION } from "./corregir.mjs";
@@ -214,13 +216,15 @@ function servir() {
 }
 
 // Lo que le falta a la revisión del agente (vacío = revisada). Una corrección vale con la revisión de la lámina de la que
-// salió: lo que cambia lo pidió el usuario, y la revisión automática corre igual.
+// salió: lo que cambia lo pidió el usuario, y la revisión automática corre igual. Lo que no hereda es una cita puesta en
+// un renglón que cambió: esa se compara de nuevo.
 function revisionPendiente(l, vistas = new Set()) {
   const f = path.join(dirDe(l.nombre), ARCHIVO_REVISION);
-  const falta = controlarRevision(l, fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null);
+  const texto = fs.existsSync(f) ? fs.readFileSync(f, "utf8") : null;
+  const falta = [...controlarRevision(l, texto), ...(texto == null || l.confirmacion ? [] : paresSinVer(l, texto))];
   if (!falta.length || !l.corrige || l.opciones.length > TOPE_CORRECCION || vistas.has(l.nombre)) return falta;
   const previa = leerLamina(l.corrige);
-  return previa && !revisionPendiente(previa, vistas.add(l.nombre)).length ? [] : falta;
+  return previa && !revisionPendiente(previa, vistas.add(l.nombre)).length ? paresSinVer(l, texto, paresDe(previa)) : falta;
 }
 
 // ---------- comandos ----------
@@ -450,6 +454,8 @@ try {
           if (sin.length) console.log(pre(l) + 'Referencias capturadas sin abrir el componente (avisale al usuario o corregilas con "clic" y "capturar" en lamina.json):\n' + sin.map(x => `- ${x.nombre}`).join("\n"));
         } catch {}
       }
+      // Una que el usuario ya eligió se vuelve a abrir como estaba, aunque sea de antes de esta regla.
+      if (!l.eleccion) faltan.push(...controlarPares(l, capturasDe(l)));
       const sinMarca = controlarMarcas(l);
       if (faltan.length || sinMarca.length) { console.error(`No se abre: ${faltan.length ? `${cual(l)} no está investigada` : `a ${cual(l)} le faltan marcas`}.\n- ` + [...faltan, ...sinMarca].join("\n- ")); process.exit(4); }
       // Una lámina de algo que se mueve (animada: true): cada opción lo muestra andando (demo), nunca un cuadro quieto.
@@ -609,6 +615,14 @@ try {
       } finally { await b.close(); }
       process.exit(0);
     }
+    if (args.includes("--pares")) {
+      const b = await lanzar(cargarPlaywright());
+      try {
+        const r = await hojasDePares(b, l, capturasDe(l), dirDe(l.nombre), x => `${BASE}/l/${encodeURIComponent(l.nombre)}/o/${encodeURIComponent(x.id)}?quieto=1`);
+        console.log(r.pares ? `${r.pares} pareja(s) de referencia y opción:\n${r.hojas.join("\n")}\nPor cada una: lo rodeado en la opción, ¿es lo que se ve en la captura? Contestalo en «## Referencias» de ${ARCHIVO_REVISION}: «- A1 ← nombre: sí» o «: no, <qué se ve>».` : "Ningún renglón sale de una referencia: no hay nada que comparar.");
+      } finally { await b.close(); }
+      process.exit(0);
+    }
     const h = o ? "" : huella(l);
     const rev = await revisarLamina(l, o, { ancho: Number(opt("ancho", 1440)), alto: Number(opt("alto", 900)), entera, salida });
     if (!o && !args.includes("--ancho") && !args.includes("--alto")) guardarRevAuto(l, h, rev);
@@ -617,9 +631,9 @@ try {
     const marcas = [...controlarMarcas({ opciones: o ? [o] : l.opciones }), ...rev.marcas];
     if (marcas.length) console.log(`Marcas (abrir no muestra la lámina así):\n- ${marcas.join("\n- ")}`);
     // Lo mismo que frena `abrir` (largos, fuentes, referencias), sin salir a la red: se arregla ahora y no después de revisada.
-    if (!o && !l.confirmacion) {
+    if (!o) {
       const refs = capturasDe(l);
-      const faltan = [...controlarFuentes(l, { capturadas: refs.filter(r => r.capturas.length || r.video).length }), ...controlarReferencias(l, refs)];
+      const faltan = [...(l.confirmacion ? [] : [...controlarFuentes(l, { capturadas: refs.filter(r => r.capturas.length || r.video).length }), ...controlarReferencias(l, refs)]), ...controlarPares(l, refs)];
       if (faltan.length) console.log(`Textos y fuentes (abrir no muestra la lámina así):\n- ${faltan.join("\n- ")}`);
     }
   } else if (cmd === "nueva") {
@@ -641,6 +655,7 @@ try {
     try { r = corregirLamina(n, anterior, { eleccion: previa?.eleccion, pedidas: String(opt("opcion", "")).split(",").map(x => x.trim()).filter(Boolean) }); } catch (e) { console.error(e.message); process.exit(1); }
     console.log(`${r.dir}\nParte de ${r.quedan.join(", ")}${r.salieron.length ? ` (salieron ${r.salieron.join(", ")}; en armar.mjs no hace falta borrarlas)` : ""}.`);
     console.log(`\nLo que dijo el usuario sobre «${anterior}»:\n${resumen(previa.eleccion)}`);
+    if (r.citas.length) console.log(`\nCitas que siguen (si cambiás ese renglón y ya no hace lo de la referencia, sacá su "de", el link de la "fuente" y la referencia):${r.citas.map(p => `\n- ${p.id} ← ${p.nombre}: «${p.texto}»`).join("")}`);
     console.log(`\nArchivos (leé por rango, solo lo que cambia) y renglones que nombran ${r.quedan.join(", ")}:${r.archivos.map(a => `\n- ${a.archivo} (${a.renglones} renglones)${a.donde.length ? `: ${a.donde.slice(0, 12).join(", ")}${a.donde.length > 12 ? "…" : ""}` : ""}`).join("")}`);
   } else if (cmd === "banco") {
     const sub = libres[0];
