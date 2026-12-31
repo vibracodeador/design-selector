@@ -102,6 +102,11 @@ bloquean: [fuentes.md](../fuentes.md).
   captura. Si lo único que coincide es un detalle suelto (un color, un punto, un tamaño), no se busca ni se cita
   referencia: el detalle es del proyecto (`proyecto: …`) o del usuario (`usuario: …`). Buscar referencias es para lo que
   viene de afuera; una opción hecha de lo del usuario y lo que el producto ya tiene no la necesita.
+- **Y en qué parte de la captura se ve: `"zona": [x, y, ancho, alto]`**, al lado de `toma`, en píxeles del archivo (si al
+  mirarla la ves achicada, pasalos a su tamaño real). La página acerca la captura hasta ahí y la rodea, con el mismo número
+  que aparece sobre la opción al pasar el mouse. Rodeá la pieza entera, con su título y su botón si «Se toma» habla de
+  ellos, sin cortar renglones por la mitad. Obligatoria si la captura mide más de 900 px de lado (código 4); una
+  referencia en video va entera. Se controla mirando `foto <nombre> --pares`.
 - **Y qué renglón de la opción sale de ahí: `"de": "<nombre>"`** en ese renglón de `cambios` (`armar.md`). La prueba es
   poner la captura al lado de la opción (`foto <nombre> --pares`): si no hacen lo mismo, la cita no va, aunque la
   referencia sea buena y su `toma` sea cierta.

@@ -147,7 +147,7 @@ plegado de Square. Turnero es inventado.
 
 Cada opción se ve entera, con el panel para decidir: qué trae, por qué funciona y de dónde sale.
 
-![Una opción abierta: los planes a la izquierda y un sábado de la agenda a la derecha; en el panel, sus cambios con casillas, los fundamentos con link y de dónde sale](docs/opcion.png)
+![Una opción abierta: los planes a la izquierda y un sábado de la agenda a la derecha; en el panel, de dónde sale, con la captura acercada a lo que se toma, y sus cambios con casillas](docs/opcion.png)
 
 Podés juntar partes de varias: marcás lo que querés de cada una, le escribís qué cambiarías y sumás cambios para todas.
 

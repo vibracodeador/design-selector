@@ -11,7 +11,8 @@
       "alto": 1000,
       "tipo": "producto",
       "muestra": "Cuatro columnas sobre un mismo fondo negro, sin tarjetas; Business se distingue por su botón claro",
-      "toma": "Columnas en una hoja, sin tarjetas"
+      "toma": "Columnas en una hoja, sin tarjetas",
+      "zona": [60, 250, 1330, 580]
     },
     {
       "nombre": "github",
@@ -20,7 +21,8 @@
       "alto": 1000,
       "tipo": "producto",
       "muestra": "Tres columnas; Enterprise con fondo propio y «Recommended» arriba",
-      "toma": "La columna recomendada con fondo propio"
+      "toma": "La columna recomendada con fondo propio",
+      "zona": [933, 457, 424, 543]
     },
     {
       "nombre": "vagaro",
@@ -29,7 +31,8 @@
       "alto": 1000,
       "tipo": "producto",
       "muestra": "Arriba elegís cuántas agendas (Just me, 2… 7+); abajo, tres tarjetas y la del medio marcada «Popular»",
-      "toma": "Pro al medio, marcado «Popular»"
+      "toma": "Pro al medio, marcado «Popular»",
+      "zona": [470, 470, 484, 530]
     },
     {
       "nombre": "fresha",
@@ -38,7 +41,8 @@
       "alto": 1000,
       "tipo": "producto",
       "muestra": "Se cobra por profesional: Independiente, Equipo por miembro y Empresa a medida",
-      "toma": "Empresa a medida, para hablar con alguien"
+      "toma": "Empresa a medida, para hablar con alguien",
+      "zona": [947, 515, 358, 474]
     },
     {
       "nombre": "github-tabla",
@@ -47,7 +51,8 @@
       "cuantas": 1,
       "tipo": "producto",
       "muestra": "La tabla «Compare plans»: precio y botón arriba de cada columna, y las funciones por grupos",
-      "toma": "Una sola tabla, con precio y botón por columna"
+      "toma": "Una sola tabla, con precio y botón por columna",
+      "zona": [0, 0, 1280, 470]
     },
     {
       "nombre": "linear-tabla",
@@ -56,7 +61,8 @@
       "cuantas": 1,
       "tipo": "producto",
       "muestra": "Tabla de funciones por grupos (Core, Code), una columna por plan, sobre fondo negro",
-      "toma": "La comparación por grupos debajo"
+      "toma": "La comparación por grupos debajo",
+      "zona": [20, 320, 1304, 480]
     },
     {
       "nombre": "mangomint",
@@ -65,7 +71,8 @@
       "ancho": 1440,
       "alto": 1000,
       "muestra": "Contás locales y usuarios con + y −, y al lado sale el precio («Your price», $200/mo) con su botón",
-      "toma": "Contar cuántos atienden y ver el precio al lado"
+      "toma": "Contar cuántos atienden y ver el precio al lado",
+      "zona": [300, 429, 840, 142]
     },
     {
       "nombre": "mangomint-incluye",
@@ -76,7 +83,8 @@
       "selector": "section[class*=pricingFeatureAccordion]",
       "cuantas": 1,
       "muestra": "Lista a la izquierda con el elegido en color; a la derecha, la pantalla del producto: la agenda del salón",
-      "toma": "Lista a la izquierda que cambia la pantalla"
+      "toma": "Lista a la izquierda que cambia la pantalla",
+      "zona": [0, 265, 840, 425]
     },
     {
       "nombre": "headspace-celular",
@@ -85,7 +93,8 @@
       "ancho": 390,
       "alto": 1100,
       "muestra": "En el celular, los planes son renglones: Annual marcado con tilde y «Best value», el botón grande debajo",
-      "toma": "Planes como renglones, botón grande abajo"
+      "toma": "Planes como renglones, botón grande abajo",
+      "zona": [20, 225, 350, 392]
     },
     {
       "nombre": "square-celular",
@@ -96,7 +105,8 @@
       "selector": "[class*=PwNextPricingPlanCards]",
       "cuantas": 1,
       "muestra": "En el celular, cada plan en su tarjeta, con el detalle plegado en «Details +»",
-      "toma": "El detalle de cada plan plegado"
+      "toma": "El detalle de cada plan plegado",
+      "zona": [0, 400, 360, 383]
     }
   ],
   "opciones": [
@@ -223,7 +233,8 @@
           "de": [
             {
               "nombre": "vagaro",
-              "toma": "Primero elegís cuántos atienden"
+              "toma": "Primero elegís cuántos atienden",
+              "zona": [513, 366, 399, 89]
             },
             "mangomint"
           ]

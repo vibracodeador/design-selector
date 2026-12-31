@@ -73,6 +73,15 @@ export function leerSesion(n) {
 }
 export const listarSesiones = () => (fs.existsSync(CARPETA) ? fs.readdirSync(CARPETA) : []).map(n => { try { return leerSesion(n); } catch { return null; } }).filter(Boolean);
 
+// Ancho y alto de un PNG, de su encabezado (null si no es un PNG)
+export function medidasPng(f) {
+  try {
+    const b = Buffer.alloc(24), d = fs.openSync(f, "r");
+    try { fs.readSync(d, b, 0, 24, 0); } finally { fs.closeSync(d); }
+    return b.toString("latin1", 1, 4) === "PNG" ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null;
+  } catch { return null; }
+}
+
 // Las capturas de cada referencia que ya bajó `investigar` (referencias/<nombre>.png o <nombre>-1.png…)
 export function capturasDe(l) {
   const dir = path.join(dirDe(l.nombre), "referencias");
@@ -83,7 +92,8 @@ export function capturasDe(l) {
     const s = slug(r.nombre || sitio(r.url));
     const capturas = hay.filter(f => f === s + ".png" || (f.startsWith(s + "-") && /^-\d+\.png$/.test(f.slice(s.length))) || f === `${s}-tira.png`);
     const video = hay.find(f => f.startsWith(s + ".") && /\.(webm|mp4|mov|gif)$/i.test(f));
-    return { nombre: r.nombre, url: r.url, capturas, ...(video ? { video } : {}), ...(r.tipo ? { tipo: String(r.tipo) } : {}), ...(r.autor ? { autor: String(r.autor) } : {}), ...(r.muestra ? { muestra: String(r.muestra) } : {}), ...(r.toma ? { toma: String(r.toma) } : {}), ...(r.sinCaptura ? { sinCaptura: String(r.sinCaptura) } : {}) };
+    const medidas = capturas.length && !video ? medidasPng(path.join(dir, capturas[0])) : null;
+    return { nombre: r.nombre, url: r.url, capturas, ...(medidas ? { medidas } : {}), ...(r.zona ? { zona: r.zona } : {}), ...(video ? { video } : {}), ...(r.tipo ? { tipo: String(r.tipo) } : {}), ...(r.autor ? { autor: String(r.autor) } : {}), ...(r.muestra ? { muestra: String(r.muestra) } : {}), ...(r.toma ? { toma: String(r.toma) } : {}), ...(r.sinCaptura ? { sinCaptura: String(r.sinCaptura) } : {}) };
   });
 }
 

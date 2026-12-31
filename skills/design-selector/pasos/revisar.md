@@ -42,11 +42,11 @@ opción inventada, dos iguales, un armado para rehacer) va a un armador nuevo; n
   8. Nada de relleno: cada cosa en pantalla tiene un trabajo; si no, se saca (sombras, degradés, íconos o tarjetas de adorno) ([heurística 8](https://www.nngroup.com/articles/aesthetic-minimalist-design/)).
   9. Textos reales, con el nombre que cada cosa ya tiene en el producto, sin lorem ni jerga; cada botón dice lo que hace ([heurística 2](https://www.nngroup.com/articles/match-system-real-world/)). Un nombre nuevo es un sustantivo general que se entiende solo, no una frase ni una explicación; si queda en duda, se lista para que lo decida el usuario. Si el usuario tiene la skill `ux-copy`, sus reglas de textos mandan.
   10. Entre opciones, solo cambia lo que se decide: el mismo contenido, las mismas fotos y la misma estética.
-  11. **Las referencias dicen la verdad:** `foto <nombre> --pares` pone cada captura al lado de la opción que la cita, con su
+  11. **Las referencias dicen la verdad:** `foto <nombre> --pares` pone cada captura, con su `zona` rodeada, al lado de la opción que la cita, con su
       parte rodeada. Por cada pareja, **¿la opción hace lo que se ve en la captura?** No alcanza con que la captura muestre
       lo que dice su `"toma"`: «capas separadas hacia arriba» es cierto en la captura y no tiene nada que ver con una
       opción de dos columnas. Y lo que dice «Se toma» tiene que ser lo que toma
-      **esta** opción, no otra que usa la misma referencia. Tampoco un detalle suelto (un color, un punto, un tamaño) ni «algo parecido». ¿Hay
+      **esta** opción, no otra que usa la misma referencia. Lo rodeado en la captura tiene que ser eso y verse entero: si no, se corrige la `zona`. Tampoco un detalle suelto (un color, un punto, un tamaño) ni «algo parecido». ¿Hay
       cambios de la opción atribuidos a una referencia que no los muestra (lo demás lo inventó quien armó la lámina)? Si
       falla, la referencia se saca o la fuente pasa a `usuario:` o `proyecto:`; nunca se deja una cita de relleno.
 - **Lo que se mueve** (lámina con `"animada": true` o con opciones que llaman a `demo()`): una captura quieta no dice

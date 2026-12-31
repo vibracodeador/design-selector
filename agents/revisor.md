@@ -18,7 +18,7 @@ una captura por opción; si se mueve, su tira de cuadros. Capturas propias, a es
 todas las que no dependan entre sí: cada paso relee todo lo anterior.
 
 **Las referencias se juzgan contra la opción, no contra lo que dicen de sí mismas:** `node <carpeta de la skill>/scripts/laminas.mjs
-foto <nombre> --pares` deja cada captura al lado de la opción que la cita, con su parte rodeada. En `## Referencias`, un renglón
+foto <nombre> --pares` deja cada captura al lado de la opción que la cita, con su parte rodeada en las dos (si en la captura rodea otra cosa o corta la pieza, corregí su `zona`). En `## Referencias`, un renglón
 por pareja: `- A1 ← nombre: sí` o `: no, <qué se ve en cada lado>`. «A medias» es no, y un no se saca o se cambia.
 
 **Tu presupuesto son 10 pasos** (un paso = una respuesta tuya con herramientas, lleve una o seis): uno o dos para leer y

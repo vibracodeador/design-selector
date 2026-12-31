@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { CONF, FONDO, esc, dirDe, listar, capturasDe, listarSesiones, eleccionEnSesion } from "./config.mjs";
 import { textosDe } from "./textos.mjs";
+import { vistaDe, recorteDe } from "./pares.mjs";
 
 // Los avisos de «esto cambió» van por una conexión que queda abierta, y el navegador deja 6 por servidor entre TODAS las
 // pestañas: con 6 láminas o sesiones abiertas, elegir quedaba trabado sin decir nada. Por eso solo escucha la pestaña que
@@ -162,12 +163,19 @@ body.comparar .etq{opacity:1;visibility:visible;transition-delay:.18s}
 @media (hover:hover){.fund a:hover,.fila a:hover{text-decoration:underline}}
 .fund p{color:var(--t2);text-wrap:pretty}
 .filas{display:grid;gap:4px;margin:0 -8px}
-.fila{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:start;padding:6px 8px;border-radius:9px}
-.fila .mini{display:block;width:132px;height:96px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--l);background:var(--l2)}
-.fila img,.fila video{width:100%;height:100%;object-fit:contain;display:block}
-.fila .mini.no{display:grid;place-items:center;padding:8px;color:var(--t2);text-align:center;font-size:13px;line-height:1.3}
-.fila .muestra{display:block;color:var(--t2)}.fila .toma{display:block;color:var(--t)}.fila .toma b{font-weight:600}
-.fila a.nom{display:block;min-height:24px;padding-top:2px;font-weight:600;color:var(--t);text-decoration:none;overflow-wrap:anywhere}
+/* De dónde sale: cada captura al ancho del panel, acercada a lo que se toma, con el número que sale sobre la opción */
+.fila{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px 10px;align-items:start;padding:6px 8px;border-radius:9px}
+.fila.fijo{box-shadow:inset 0 0 0 2px var(--a)}
+.fila .num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--a);color:var(--sa);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.fila .tx,.fila .mini{grid-column:1/-1}.fila .num+.tx{grid-column:2}
+.fila .mini{display:block;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--l);background:var(--l2)}
+.fila .mini:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.fila .mini>img,.fila video{width:100%;max-height:230px;object-fit:contain;display:block}.fila video{aspect-ratio:16/10}
+.recorte{position:relative;display:block;overflow:hidden}.recorte img{position:absolute;max-width:none;display:block}
+.recorte .zona{position:absolute;border-radius:6px;outline:2px solid #4f6bff;box-shadow:0 0 0 3px #fff}
+.fila .mini.no{padding:10px 12px;color:var(--t2);font-size:13px;line-height:1.4}
+.fila .toma{display:block;color:var(--t);font-size:13px;line-height:1.4}.fila .toma b{font-weight:600}
+.fila a.nom{display:inline-flex;align-items:center;min-height:24px;font-weight:600;color:var(--t);text-decoration:none;overflow-wrap:anywhere}
 .fila .sitio{color:var(--t3)}
 .op{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:baseline;min-height:38px;padding:9px 8px;margin:0 -8px;border-radius:9px;color:var(--t2);transition:background-color .15s;text-wrap:pretty}
 .op .pastillas{flex-wrap:nowrap}
@@ -242,7 +250,7 @@ const ICONOS = {
 
 export function docLamina(l, { revisando = false } = {}) {
   const t0 = textosDe(l.idioma, CONF.idioma), t = l.directo ? { ...t0, ...t0.directo } : t0;
-  const datos = JSON.stringify({ nombre: l.nombre, directo: !!l.directo, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, salen, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], salen: (salen || []).flat(), fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, revisando, columnas: l.columnas || 0, T: t, IC: { x: ICONOS.x, volver: ICONOS.volver } }).replace(/</g, "\\u003c");
+  const datos = JSON.stringify({ nombre: l.nombre, directo: !!l.directo, titulo: l.titulo, pregunta: l.pregunta || "", ajuste: l.ajuste || "", opciones: l.opciones.map(({ id, rotulo, ancho, fuente, estandar, recomendada, cambios, marcas, salen, fundamentos, ajuste }) => ({ id, rotulo, ancho, fuente, estandar, recomendada, ajuste, cambios: cambios || [], marcas: marcas || [], salen: salen || [], fundamentos: fundamentos || [] })), refs: capturasDe(l), eleccion: l.eleccion, revisando, columnas: l.columnas || 0, T: t, IC: { x: ICONOS.x, volver: ICONOS.volver } }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="${esc(l.idioma || CONF.idioma || "es")}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(l.titulo)} · ${esc(t.laminas)}</title><style>${SHELL_CSS}</style></head><body>
 <button class="ib bpc" data-accion="completa" aria-pressed="false" aria-label="${esc(t.completa)}" title="${esc(t.completaTitulo)}">${ICONOS.completa}</button>
@@ -325,7 +333,7 @@ const URLS = /(https?:\\/\\/[^\\s,;)]+)/g;
 const sitio = u => { try { return new URL(u).hostname.replace(/^www\\./, ""); } catch { return u; } };
 const nombreDe = n => (n.charAt(0).toUpperCase() + n.slice(1)).replace(/-/g, " ");
 // La fuente sin direcciones: cada dirección pasa a su fila en «De dónde sale»
-const prosa = f => { let t = String(f || "").replace(/\\s*\\(\\s*https?:\\/\\/[^\\s)]+\\s*\\)/g, "").replace(URLS, "").replace(/^propia:\\s*/i, "").replace(/\\busuario:\\s*/gi, T.loQueTrajiste).replace(/\\bproyecto:\\s*/gi, T.delSistema).replace(/\\s+([,.;])/g, "$1").replace(/\\(\\s*\\)/g, "").replace(/:\\s*(?=[,.;]|$)/g, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
+const prosa = (f, nombrar) => { let t = String(f || "").replace(/\\s*\\(\\s*https?:\\/\\/[^\\s)]+\\s*\\)/g, "").replace(URLS, nombrar).replace(/^propia:\\s*/i, "").replace(/\\busuario:\\s*/gi, T.loQueTrajiste).replace(/\\bproyecto:\\s*/gi, T.delSistema).replace(/\\s+([,.;])/g, "$1").replace(/\\(\\s*\\)/g, "").replace(/:\\s*(?=[,.;]|$)/g, "").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
 const pastillas = o => { const p = [], f = o.fuente || ""; if (o.recomendada) p.push(["recomendada", T.recomendada]); if (/\\busuario:/i.test(f)) p.push(["tuya", T.tuya]); if (/\\bproyecto:/i.test(f)) p.push(["", T.delProyecto]); const sitios = [...new Set((f.match(URLS) || []).map(sitio))]; if (sitios.length) p.push(["", T.deSitio + " " + sitios.slice(0, 2).join(", ") + (sitios.length > 2 ? " +" + (sitios.length - 2) : "")]); if (o.estandar) p.push(["estandar", T.estandar]); return p; };
 const htmlPas = (o, extra = "") => '<span class="pastillas">' + pastillas(o).map(([c, t]) => '<span class="pastilla ' + c + '">' + t + "</span>").join("") + extra + "</span>";
 // "entera" si eligió la opción, "partes" si eligió cambios sueltos de ella
@@ -343,6 +351,47 @@ function conFoco(fn) {
 }
 function sinAnimar() { document.body.classList.add("sin-anim"); clearTimeout(sinAnimar.t); sinAnimar.t = setTimeout(() => document.body.classList.remove("sin-anim"), 160); }
 function avisar(t) { const a = $("aviso"); a.textContent = t; a.classList.add("ver"); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove("ver"), 2400); }
+
+${vistaDe}
+${recorteDe}
+const mismoLink = (u, r) => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""));
+// De dónde sale una opción: una tarjeta por referencia (dos si toma de ella cosas distintas), en el orden de sus
+// renglones. "is" son los renglones que salen de ahí y se pueden señalar; con alguno, lleva número.
+function citasDe(o) {
+  if (o.citas) return o.citas;
+  const urls = (o.fuente || "").match(URLS) || [], lista = [], igual = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  o.salen.forEach((ds, i) => ds.forEach(d => {
+    const r = D.refs.find(x => igual(x.nombre, d.nombre)); if (!r) return;
+    const toma = d.toma || r.toma, zona = d.zona || (d.toma ? null : r.zona) || null;
+    let c = lista.find(x => x.r === r && x.toma === toma && String(x.zona) === String(zona));
+    if (!c) lista.push(c = { r, toma, zona, is: [] });
+    if (o.marcas[i] && !c.is.includes(i)) c.is.push(i);
+  }));
+  // Una lámina de antes de "de": las que cita la fuente, sin número
+  if (!lista.length) for (const r of D.refs) if (urls.some(u => mismoLink(u, r))) lista.push({ r, toma: r.toma, zona: r.zona || null, is: [] });
+  for (const u of new Set(urls)) if (!lista.some(c => mismoLink(u, c.r))) lista.push({ r: { nombre: sitio(u), url: u, capturas: [], suelta: true }, is: [] });
+  lista.sort((a, b) => !a.is.length - !b.is.length);
+  lista.forEach((c, i) => { c.n = c.is.length ? i + 1 : 0; });
+  return o.citas = lista;
+}
+function htmlCita(o, c) {
+  const r = c.r, n = r.suelta ? r.nombre : nombreDe(r.nombre), dir = activo + "referencias/", cap = r.capturas[0];
+  const abre = (f, t) => '<a class="mini" href="' + dir + encodeURIComponent(f) + '" target="_blank" rel="noopener" aria-label="' + escH(t + " " + n) + '">';
+  const foto = r.video ? abre(r.video, T.verVideo) + '<video data-src="' + dir + encodeURIComponent(r.video) + '" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></a>'
+    : cap ? abre(cap, T.verCaptura) + (r.medidas ? recorteDe(dir + encodeURIComponent(cap), c.zona, r.medidas, escH(r.muestra || "")) : '<img src="' + dir + encodeURIComponent(cap) + '" alt="' + escH(r.muestra || "") + '">') + "</a>"
+    : '<span class="mini no">' + T.sinCaptura + (r.sinCaptura ? ": " + escH(r.sinCaptura) : "") + "</span>";
+  return '<div class="fila"' + (c.n ? ' data-cm="' + escH(o.id) + "|" + c.is.join(",") + "|" + c.n + '"' : "") + ">" + (c.n ? '<span class="num">' + c.n + "</span>" : "") +
+    '<span class="tx"><a class="nom" href="' + escH(r.url) + '" target="_blank" rel="noopener">' + escH(n) + "</a>" + (r.autor ? '<span class="sitio meta"> · ' + escH(r.autor) + "</span>" : "") +
+    (c.toma ? '<span class="toma"><b>' + escH(T.toma) + "</b>" + escH(c.toma) + "</span>" : r.muestra ? '<span class="toma">' + escH(r.muestra) + "</span>" : "") + "</span>" + foto + "</div>";
+}
+function htmlDeDonde(o) {
+  if (!o.fuente) return "";
+  const cs = citasDe(o), nombrar = u => { const c = cs.find(x => mismoLink(u, x.r)); return c && !c.r.suelta ? nombreDe(c.r.nombre) : sitio(u); };
+  // Lo que ya dicen las tarjetas no se repite: debajo queda lo que sale del proyecto o de lo que trajo el usuario
+  const dicho = p => cs.length && cs.every(c => c.toma) && !/\\b(usuario|proyecto|propia):/i.test(p);
+  const texto = o.fuente.split(/;\\s+/).filter(p => !dicho(p)).join("; ");
+  return "<section><h3>" + T.deDonde + (cs.length ? '<span class="cuenta">' + cs.length + "</span>" : "") + "</h3>" + (cs.length ? '<div class="filas">' + cs.map(c => htmlCita(o, c)).join("") + "</div>" : "") + (texto ? '<p class="texto">' + escH(prosa(texto, nombrar)) + "</p>" : "") + "</section>";
+}
 
 // Los cambios de una opción, cada uno con su casilla y el campo para pedirle algo (aparece al marcar)
 function htmlCambios(o) {
@@ -474,19 +523,11 @@ function pintarPanel() {
     const lasNotas = ns.length ? '<section><h3>' + T.tusNotas + '</h3><ul class="marcados">' + ns.map(([id, v]) => '<li><span><span class="de">' + escH(id) + "</span> " + escH(v) + "</span></li>").join("") + "</ul></section>" : "";
     cuerpo.innerHTML = preg + '<section><h3>' + T.loQueMarcaste + (ks.length ? '<span class="cuenta">' + ks.length + "</span>" : "") + "</h3>" + lo + "</section>" + lasNotas + lista + teclas;
   } else {
-    const urls = (o.fuente || "").match(URLS) || [];
-    // Con dos capturas de la misma página va la que usa esta opción, con lo que esta opción toma de ella.
-    const sale = r => o.salen.find(x => x.nombre.toLowerCase() === String(r.nombre || "").trim().toLowerCase());
-    const refs = D.refs.filter(r => urls.some(u => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))) && (!o.salen.length || sale(r))).map(r => ({ ...r, toma: sale(r)?.toma || r.toma }));
-    const sueltas = urls.filter(u => !refs.some(r => u.startsWith(r.url) || r.url.startsWith(u.replace(/[).,]+$/, ""))));
-    const fila = (n, u, cap, vid, r) => '<div class="fila">' + (vid ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(vid) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verVideo) + ' ' + escH(n) + '"><video data-src="' + activo + "referencias/" + encodeURIComponent(vid) + '" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true"></video></a>' : cap ? '<a class="mini" href="' + activo + "referencias/" + encodeURIComponent(cap) + '" target="_blank" rel="noopener" aria-label="' + escH(T.verCaptura) + ' ' + escH(n) + '"><img src="' + activo + "referencias/" + encodeURIComponent(cap) + '" alt="" loading="lazy"></a>' : '<span class="mini no">' + T.sinCaptura + '</span>') + '<span><a class="nom" href="' + escH(u) + '" target="_blank" rel="noopener">' + escH(n) + '</a><span class="sitio meta">' + escH(sitio(u)) + (r?.autor ? " · " + escH(r.autor) : "") + "</span>" + (r?.toma ? '<span class="toma"><b>' + escH(T.toma) + "</b>" + escH(r.toma) + "</span>" : "") + (r?.muestra || r?.sinCaptura ? '<span class="muestra">' + escH(r.muestra || r.sinCaptura) + "</span>" : "") + "</span></div>";
-    const fuentes = refs.map(r => fila(nombreDe(r.nombre), r.url, r.capturas[0], r.video, r)).concat(sueltas.map(u => fila(sitio(u), u)));
     cuerpo.innerHTML = preg +
       '<div class="tit"><div class="fila-id"><span class="id">' + escH(o.id) + "</span>" + bDescOp(o) + "</div><h2>" + escH(o.rotulo || "") + "</h2></div>" +
-      '<dl class="props"><dt>' + T.tipo + '</dt><dd>' + htmlPas(o) + '</dd><dt>' + T.estado + '</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" +
+      '<dl class="props"><dt>' + T.tipo + '</dt><dd>' + htmlPas(o) + '</dd><dt>' + T.estado + '</dt><dd id="estado">' + estadoDe(o) + "</dd></dl>" + htmlDeDonde(o) +
       "<section><h3>" + T.queTrae + "</h3>" + htmlCambios(o) + "</section>" +
       (o.fundamentos.length ? "<section><h3>" + T.porQue + "</h3>" + o.fundamentos.map(f => '<div class="fund">' + (f.url ? '<a href="' + escH(f.url) + '" target="_blank" rel="noopener">' + escH(f.nombre) + "</a>" : "<b>" + escH(f.nombre) + "</b>") + '<p class="meta">' + escH(f.texto || "") + "</p></div>").join("") + "</section>" : "") +
-      (o.fuente ? '<section><h3>' + T.deDonde + (fuentes.length ? '<span class="cuenta">' + fuentes.length + "</span>" : "") + "</h3>" + (fuentes.length ? '<div class="filas">' + fuentes.join("") + "</div>" : "") + '<p class="texto">' + escH(prosa(o.fuente)) + "</p></section>" : "") +
       lista + teclas;
     videosDeLasReferencias(cuerpo);
   }
@@ -737,6 +778,8 @@ if (SESION) addEventListener("message", ev => { if (ev.origin === location.origi
 if (D.revisando && !FOTO) { const mirar = setInterval(() => fetch("/api/revision/" + encodeURIComponent(D.nombre)).then(r => r.json()).then(r => { if (!r.pendiente) { clearInterval(mirar); $("revisando").hidden = true; } }).catch(() => {}), 3000); }
 // Resaltar en la muestra lo que corresponde a un renglón de «cambios» (su "marca": un selector CSS). Se ve mientras el
 // mouse está encima o el renglón tiene foco, y queda fijo al hacer clic o tocar, hasta elegir otro o tocarlo de nuevo.
+// Las tarjetas de «De dónde sale» hacen lo mismo con la parte que sale de esa captura, y ahí aparece su número.
+// La clave es <opción>|<renglón>; la de una tarjeta, <opción>|<renglones>|<número>.
 // Se dibuja dentro del documento de la opción: un velo que oscurece el resto y un contorno azul, blanco y oscuro (se ve
 // sobre cualquier fondo) que sigue a cada elemento aunque se mueva.
 const REDUCIDO = matchMedia("(prefers-reduced-motion: reduce)");
@@ -744,6 +787,7 @@ const resalte = { hover: null, foco: null, fijo: null, mostrado: null, fila: nul
 const MARCA_CSS = "#__ds-marca{position:absolute;left:0;top:0;pointer-events:none;z-index:2147483647;animation:__ds-ent .16s ease-out}" +
   "#__ds-marca .velo{position:absolute;left:0;top:0;background:rgba(14,16,40,.45)}" +
   "#__ds-marca .aro{position:absolute;border-radius:8px;outline:3px solid #4f6bff;box-shadow:0 0 0 5px #fff,0 0 0 7px #10122b,0 0 26px 8px rgba(91,115,255,.6);animation:__ds-pulso 1.1s ease-in-out infinite}" +
+  "#__ds-marca .num{position:absolute;display:grid;place-items:center;box-sizing:border-box;border-radius:50%;border-style:solid;border-color:#fff;background:#3346c4;color:#fff;font-family:system-ui,sans-serif;font-weight:700;line-height:1;letter-spacing:0}" +
   "@keyframes __ds-ent{from{opacity:0}to{opacity:1}}" +
   "@keyframes __ds-pulso{50%{box-shadow:0 0 0 5px #fff,0 0 0 7px #10122b,0 0 36px 14px rgba(91,115,255,.85)}}" +
   "@media (prefers-reduced-motion:reduce){#__ds-marca,#__ds-marca .aro{animation:none}}";
@@ -760,7 +804,8 @@ function dibujarMarca(m) {
   // Con 8 px de margen al borde, para que el contorno de algo pegado al costado no quede afuera
   const cajas = marcados(d, m.sel).map(e => { const r = e.getBoundingClientRect(), x = Math.max(r.left + w.scrollX - 5, 8), y = Math.max(r.top + w.scrollY - 5, 8);
     return { x, y, w: Math.max(Math.min(r.right + w.scrollX + 5, W - 8) - x, 8), h: Math.max(Math.min(r.bottom + w.scrollY + 5, H - 8) - y, 8) }; });
-  const firma = JSON.stringify([W, H, cajas]);
+  // Los números miden siempre lo mismo en pantalla, con cualquier zoom del diseño
+  const z = Math.max(m.f.getBoundingClientRect().width / (m.f.offsetWidth || 1), .1), firma = JSON.stringify([W, H, cajas, m.nums, z.toFixed(3)]);
   if (firma === m.firma) return;
   m.firma = firma;
   let raiz = d.getElementById("__ds-marca");
@@ -775,13 +820,19 @@ function dibujarMarca(m) {
   cajas.forEach((b, i) => { const a = aros[i] || raiz.appendChild(Object.assign(d.createElement("div"), { className: "aro" }));
     Object.assign(a.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); });
   aros.slice(cajas.length).forEach(a => a.remove());
+  raiz.querySelectorAll(".num").forEach(n => n.remove());
+  const lado = 26 / z;
+  if (cajas.length) m.nums.forEach((n, i) => { const e = raiz.appendChild(Object.assign(d.createElement("div"), { className: "num", textContent: n }));
+    Object.assign(e.style, { width: lado + "px", height: lado + "px", fontSize: 13 / z + "px", borderWidth: 2 / z + "px", left: Math.max(Math.min(cajas[0].x - lado / 2 + i * lado * 1.08, W - lado - 2), 2) + "px", top: Math.max(cajas[0].y - lado / 2, 2) + "px" }); });
 }
 function ponerMarca(k, adrede) {
   quitarMarca();
-  const [id, i] = k.split("|"), n = D.opciones.findIndex(x => x.id === id), sel = D.opciones[n]?.marcas?.[+i];
+  const [id, is, num] = k.split("|"), n = D.opciones.findIndex(x => x.id === id), o = D.opciones[n], sel = is.split(",").map(i => o?.marcas?.[+i]).filter(Boolean).join(",");
+  // Comparando, las capturas no están a la vista: un número no señalaría nada
+  const nums = comparar || !o ? [] : num ? [+num] : citasDe(o).filter(c => c.is.includes(+is)).map(c => c.n);
   const f = cartas[n]?.c.querySelector("iframe"), d = f?.contentDocument;
   if (!sel || !d || !d.body || !marcados(d, sel).length) return;
-  const m = resalte.mostrado = { k, d, f, sel };
+  const m = resalte.mostrado = { k, d, f, sel, nums };
   dibujarMarca(m);
   const seguir = () => { if (resalte.mostrado !== m) return; dibujarMarca(m); requestAnimationFrame(seguir); };
   requestAnimationFrame(seguir);
@@ -812,7 +863,7 @@ function traer(adrede) {
   if (dx || (dy && comp)) zona.scrollBy({ left: dx, top: comp ? dy : 0, behavior });
   if (dy && !comp) scrollBy({ top: dy, behavior });
 }
-const pintarFijo = () => document.querySelectorAll("li.cambio[data-cm]").forEach(li => li.classList.toggle("fijo", li.dataset.cm === resalte.fijo));
+const pintarFijo = () => document.querySelectorAll("[data-cm]").forEach(li => li.classList.toggle("fijo", li.dataset.cm === resalte.fijo));
 // El mouse encima gana, después el foco y, si no, lo que quedó fijo con un clic o un toque
 function evaluar() {
   pintarFijo();
@@ -824,14 +875,14 @@ function evaluar() {
 function olvidarMarca() { resalte.hover = resalte.foco = resalte.fijo = null; evaluar(); }
 function rehacerMarca(f) { if (resalte.mostrado?.f === f && resalte.mostrado.d !== f.contentDocument) { resalte.mostrado = null; evaluar(); } }
 // El renglón que se está usando (no se saca de la vista al mostrar lo marcado)
-const cmDe = ev => { const li = ev.target.closest?.("li.cambio[data-cm]"); if (li) resalte.fila = li; return li?.dataset.cm || null; };
+const cmDe = ev => { const li = ev.target.closest?.("[data-cm]"); if (li) resalte.fila = li; return li?.dataset.cm || null; };
 document.addEventListener("mouseover", ev => { const k = cmDe(ev); if (k !== resalte.hover) { resalte.hover = k; evaluar(); } });
 document.documentElement.addEventListener("mouseleave", () => { resalte.hover = null; evaluar(); });
 // Clic o toque en el renglón (su casilla recibe también los del texto): lo deja fijo, o lo suelta si ya lo estaba.
 // Escribir su nota lo deja fijo.
 document.addEventListener("click", ev => {
   const k = cmDe(ev), t = ev.target;
-  if (!k || !(t.matches('input[type="checkbox"], .cnota') || t.closest("label")?.querySelector("input:disabled"))) return;
+  if (!k || !(t.matches('input[type="checkbox"], .cnota') || t.closest("label")?.querySelector("input:disabled") || (t.closest(".fila") && !t.closest("a")))) return;
   if (k === resalte.fijo && !t.matches(".cnota")) return olvidarMarca();
   resalte.fijo = k; evaluar(); traer(true);
   // Marcar la casilla puede reacomodar las cartas: se vuelve a mirar cuando terminan de moverse

@@ -120,7 +120,7 @@ node S parar                                             # apaga el servidor (de
   afuera). `abrir` lo controla (código 4). Lo del proyecto lo explora **un agente** (no el chat principal).
 - **«Estándar» solo con guía publicada** que lo fije (APG, Material, HIG, WCAG), con su link y otro sitio que la use.
 - **De dónde sale cada cosa, a la vista:** cada link de una `fuente` tiene su captura, la captura dice qué `muestra`
-  (mirada de verdad), la referencia dice en `toma` (≤ 60 letras) qué se copió de ahí y el renglón de la opción que lo hace
+  (mirada de verdad), la referencia dice en `toma` (≤ 60 letras) qué se copió de ahí y en `zona` en qué parte de la captura se ve, y el renglón de la opción que lo hace
   lleva `"de": "<referencia>"` (el revisor los compara lado a lado; una cita que no corresponde se saca, no se completa el mínimo con ella); la página lo pone junto a la
   captura y las pastillas dicen el origen real («Idea tuya», «Del sistema actual», «De <sitio>»), nunca «Con
   referencias». `abrir` no abre si falta (código 4).
